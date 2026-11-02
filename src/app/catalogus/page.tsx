@@ -12,6 +12,7 @@ import {
   buildFacets,
   facetLabel,
   sortProducts,
+  fold,
   type FacetKey,
   type SortKey,
 } from '@/lib/catalog';
@@ -99,7 +100,9 @@ export default async function CatalogPage({
   const narrowed = onlyInStock ? matched.filter((p) => p.inStock) : matched;
   const sorted = sortProducts(narrowed, sort);
   // On a brand page the brand's own parts lead; a Renault housing that also fits the Opel Vivaro comes after.
-  const own = (p: (typeof sorted)[number]) => p.makes[0]?.toLowerCase() === filters.make?.toLowerCase();
+  /* fold(), for the same CITROEN/Citroën reason as the filter itself: a plain
+     lowercase compare put nothing first for two of the makes we stock most. */
+  const own = (p: (typeof sorted)[number]) => !!filters.make && fold(p.makes[0] ?? '') === fold(filters.make);
   const results = filters.make && !sort ? [...sorted.filter(own), ...sorted.filter((p) => !own(p))] : sorted;
 
   const page = Math.max(1, Number(Array.isArray(sp.page) ? sp.page[0] : sp.page) || 1);

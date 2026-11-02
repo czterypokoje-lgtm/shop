@@ -247,7 +247,15 @@ export interface Filters {
 function matches(p: CatalogProduct, f: Filters): boolean {
   if (f.category && p.category?.toLowerCase() !== f.category.toLowerCase()) return false;
   if (f.subcategory && p.subcategory?.toLowerCase() !== f.subcategory.toLowerCase()) return false;
-  if (f.make && !p.makes.some(m => m.toLowerCase() === f.make!.toLowerCase())) return false;
+  /*
+   * fold(), not toLowerCase(): the catalogue says "Citroën" and "Škoda" and
+   * the RDW register says CITROEN and SKODA, so a lowercase comparison made
+   * ?make=CITROEN return nothing at all — an empty catalogue for two of the
+   * makes we stock the most of, reached from any link built out of a plate
+   * lookup. fitment.ts has carried a comment about this exact mismatch for a
+   * while; the filter had not been told.
+   */
+  if (f.make && !p.makes.some(m => fold(m) === fold(f.make!))) return false;
   if (f.manufacturer && p.manufacturer?.toLowerCase() !== f.manufacturer.toLowerCase()) return false;
   if (f.condition && p.condition?.toLowerCase() !== f.condition.toLowerCase()) return false;
   if (f.buttons && p.buttons !== f.buttons) return false;
@@ -271,7 +279,7 @@ function matches(p: CatalogProduct, f: Filters): boolean {
 }
 
 /** Lowercase without accents: "C-Elysée" and "c-elysee" are the same car. */
-const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[-\s]+/g, ' ');
+export const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[-\s]+/g, ' ');
 
 export function filterProducts<T extends CatalogProduct>(products: T[], filters: Filters): T[] {
   return products.filter((p) => matches(p, filters));
