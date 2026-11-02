@@ -1,5 +1,5 @@
 'use client';
-import { formatPrice, FREE_SHIPPING_FROM } from '@/lib/money';
+import ShippingBar from '@/components/webshop/ShippingBar';
 import { withBase } from '@/lib/base';
 import Link from 'next/link';
 import { readCart, CART_EVENT } from '@/lib/cart';
@@ -181,11 +181,9 @@ export default function WebshopNavigation() {
       </div>
 
       {/* The real rule, from lib/money.ts: €4,99 shipping, free above
-          FREE_SHIPPING_FROM. Delivery-time text dropped on request — the
-          threshold itself stays. */}
-      <div className="shop-shipping-bar">
-        Gratis verzending vanaf {formatPrice(FREE_SHIPPING_FROM)}
-      </div>
+          FREE_SHIPPING_FROM. Now says how far this basket is from it rather
+          than only quoting the number — see ShippingBar. */}
+      <ShippingBar />
 
       {/*
         The category bar.
