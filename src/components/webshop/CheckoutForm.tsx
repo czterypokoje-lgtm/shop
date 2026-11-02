@@ -84,6 +84,43 @@ export default function CheckoutForm({
   const [error, setError] = useState<string | null>(null);
   const [honeypot, setHoneypot] = useState('');
   const [postcode, setPostcode] = useState('');
+  const [housenumber, setHousenumber] = useState('');
+  const [street, setStreet] = useState('');
+  const [city, setCity] = useState('');
+  /* 'auto' once the register answered, so the customer is told where the
+     street came from and can still overrule it. */
+  const [addressFrom, setAddressFrom] = useState<'typed' | 'auto'>('typed');
+
+  /*
+   * Postcode + huisnummer fills in the street and the town.
+   *
+   * Four address fields typed by hand, at the last step, on a phone, is where
+   * carts are abandoned — and every Dutch shop this customer has used asks
+   * for two. The lookup runs against our own /api/adres (the Kadaster's open
+   * register behind it), debounced so it does not fire on every keystroke,
+   * and it only ever *fills* fields: both stay editable, and a failed or slow
+   * lookup leaves the form exactly as it behaved before.
+   */
+  useEffect(() => {
+    const pc = postcode.replace(/\s+/g, '');
+    if (!/^[1-9][0-9]{3}[a-zA-Z]{2}$/.test(pc) || !housenumber.trim()) return;
+    const t = setTimeout(() => {
+      void fetch('/api/adres', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ postcode: pc, housenumber }),
+      })
+        .then((r) => r.json())
+        .then((d) => {
+          if (!d?.found) return;
+          setStreet(d.street);
+          setCity(d.city);
+          setAddressFrom('auto');
+        })
+        .catch(() => { /* the customer types it themselves, as before */ });
+    }, 500);
+    return () => clearTimeout(t);
+  }, [postcode, housenumber]);
   const byAppointment = needsTechnician && /^\s*[1-9][0-9]{3}/.test(postcode) && !inCoreArea(postcode);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -154,10 +191,13 @@ export default function CheckoutForm({
 
         <div className={styles.pair}>
           <label><span className={styles.label}>Postcode *</span><input name="postcode" required autoComplete="postal-code" placeholder="1011 AB" value={postcode} onChange={(e) => setPostcode(e.target.value)} pattern="\s*[1-9][0-9]{3}\s?[a-zA-Z]{2}\s*" title="Nederlandse postcode, bijv. 1011 AB" className={styles.field} /></label>
-          <label><span className={styles.label}>Huisnummer *</span><input name="housenumber" required autoComplete="address-line2" inputMode="text" className={styles.field} /></label>
+          <label><span className={styles.label}>Huisnummer *</span><input name="housenumber" required autoComplete="address-line2" inputMode="text" value={housenumber} onChange={(e) => setHousenumber(e.target.value)} className={styles.field} /></label>
         </div>
-        <label><span className={styles.label}>Straat *</span><input name="street" required autoComplete="address-line1" className={styles.field} /></label>
-        <label><span className={styles.label}>Plaats *</span><input name="city" required autoComplete="address-level2" className={styles.field} /></label>
+        <label><span className={styles.label}>Straat *</span><input name="street" required autoComplete="address-line1" value={street} onChange={(e) => { setStreet(e.target.value); setAddressFrom('typed'); }} className={styles.field} /></label>
+        <label><span className={styles.label}>Plaats *</span><input name="city" required autoComplete="address-level2" value={city} onChange={(e) => { setCity(e.target.value); setAddressFrom('typed'); }} className={styles.field} /></label>
+        {addressFrom === 'auto' && (
+          <p className={styles.small}>Straat en plaats zijn opgezocht bij uw postcode. Klopt er iets niet? Pas het gewoon aan.</p>
+        )}
 
         {needsKenteken && (
           <div className={styles.warn}>

@@ -9,6 +9,7 @@ import { isB2B } from '@/lib/b2b';
 import ProductRelatedSearches from '@/components/webshop/ProductRelatedSearches';
 import ProductBundleSection from '@/components/webshop/ProductBundleSection';
 import ProductBuyBox from '@/components/webshop/ProductBuyBox';
+import { deliveryWindow } from '@/lib/delivery';
 import VehicleFitmentWidget from '@/components/webshop/VehicleFitmentWidget';
 import ProductAccordions from '@/components/webshop/ProductAccordions';
 import ProductGallery from '@/components/webshop/ProductGallery';
@@ -296,6 +297,7 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
 
           <div className="shop-product-buy">
             <ProductBuyBox
+              delivery={deliveryWindow()}
               slug={entry.slug}
               title={entry.titleNl}
               subtitle={answer.summary.split(/(?<=\.) /)[0]}
