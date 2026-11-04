@@ -12,7 +12,8 @@
  * navigation, every product tile, the buy box, the basket, the terms, the
  * FAQ, llms.txt and the Google feed — and all of them read it from here, so
  * the threshold is changed in one line and can never disagree with what the
- * basket actually charges.
+ * basket actually charges. Nothing else about those places changed: the bar
+ * states the number the way it always did.
  */
 export const SHIPPING_COST = 4.99;
 export const FREE_SHIPPING_FROM = 29.99;

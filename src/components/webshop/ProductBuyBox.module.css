@@ -98,19 +98,3 @@
 .payLogos { flex-wrap: wrap; }
 .serviceHint { margin: .5rem 0 0; font-size: .85rem; color: #64748b; min-height: 1em; }
 .h3Sub { font-weight: 500; font-size: .85rem; color: #64748b; }
-
-/* The delivery window under the stock line. The dates carry the weight, so
-   the cut-off sentence sits quieter underneath rather than competing. */
-.delivery {
-  margin: .55rem 0 0;
-  font-size: .95rem;
-  line-height: 1.5;
-  color: var(--webshop-dark, #0f172a);
-}
-.delivery strong { white-space: nowrap; }
-.deliveryNote {
-  display: block;
-  margin-top: .15rem;
-  font-size: .82rem;
-  color: #64748b;
-}

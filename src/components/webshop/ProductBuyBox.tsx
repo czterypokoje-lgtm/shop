@@ -55,7 +55,7 @@ const CATEGORY_NOTE: Record<string, string> = {
     'op het gewenste voertuig gezet.',
 };
 
-export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice, description, slug, category, inStock = true, rating = 0, reviewCount = 0, delivery }: { title: string, subtitle?: string, brand?: string, price: number, oldPrice: number, description?: string, slug?: string, needsProgramming?: boolean, category?: string, inStock?: boolean, rating?: number, reviewCount?: number, /* Computed on the server (src/lib/delivery.ts) and passed down: working it out here too would let the server and the browser disagree across the cut-off minute. */ delivery?: { from: string; to: string; cutoffNote: string } }) {
+export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice, description, slug, category, inStock = true, rating = 0, reviewCount = 0 }: { title: string, subtitle?: string, brand?: string, price: number, oldPrice: number, description?: string, slug?: string, needsProgramming?: boolean, category?: string, inStock?: boolean, rating?: number, reviewCount?: number }) {
   const services = servicesFor(category);
   // Frezen and overzetten are two separate jobs (tick one or both); a technician visit does everything.
   const [cut, setCut] = useState(false);
@@ -100,25 +100,8 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
           {inStock ? <polyline points="20 6 9 17 4 12" /> : <><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></>}
         </svg>
-        {inStock ? 'Op voorraad' : 'Uitverkocht'}
+        {inStock ? 'Op voorraad · levertijd 3–5 werkdagen' : 'Uitverkocht'}
       </div>
-
-      {/*
-        * A day, not a count of working days.
-        *
-        * "Levertijd 3-5 werkdagen" asks the customer to do the arithmetic,
-        * and nobody does — so nothing about the page says "order it now". A
-        * named window plus the cut-off does, and both come from figures we
-        * already had. A window rather than one promised date: despatch is
-        * genuinely 3 to 5 working days, and a date we miss costs more than a
-        * vague one ever did.
-        */}
-      {inStock && delivery && (
-        <p className={styles.delivery}>
-          In huis tussen <strong>{delivery.from}</strong> en <strong>{delivery.to}</strong>
-          <span className={styles.deliveryNote}>{delivery.cutoffNote}</span>
-        </p>
-      )}
 
       <hr className={styles.rule} />
 
