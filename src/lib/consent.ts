@@ -208,6 +208,15 @@ export function loadWebshopClarity(): void {
   if (document.getElementById('ms-clarity-webshop')) return;
   webshopClarityRequested = true;
 
+  // The tag calls window.clarity() as soon as it runs; without this queue it throws and nothing records.
+  if (!window.clarity) {
+    const q = ((...args: unknown[]) => {
+      q.q.push(args);
+    }) as { q: unknown[][] } & ((...args: unknown[]) => void);
+    q.q = [];
+    window.clarity = q;
+  }
+
   const s = document.createElement('script');
   s.id = 'ms-clarity-webshop';
   s.async = true;
