@@ -153,12 +153,9 @@ export function applyConsent(state: ConsentState | null): void {
   });
 
   /*
-   * One Clarity project per page. Both projects used to load here; Clarity
-   * runs a single recorder per page, so one of the two never received the
-   * shop's sessions -- the dedicated webshop project stayed empty. The shop
-   * now records only into its own project (z2c9g6qdhj); the service site keeps
-   * y9gjejwp8z. A visitor moving from a service page into the shop becomes two
-   * recordings, one per project; GA4 still has the whole journey.
+   * One Clarity project per page: Clarity runs a single recorder per page. The
+   * shop records into y6cltt94dd, the project the service site uses through
+   * GTM, so a visitor's whole journey sits in one project.
    */
   if (statistics) loadWebshopClarity();
   if (marketing) loadOpenAIPixel();
@@ -192,14 +189,11 @@ export function loadClarity(): void {
 }
 
 /**
- * A second, webshop-only Clarity project (23 Oct) -- this repo only ever
- * serves /webshop, so loading it here needs no path check to stay scoped to
- * the shop. Added alongside the shared project above, not instead of it: it
- * does not replace the cross-site session continuity, it is a clean,
- * unambiguous second signal with no legacy data or other project's history
- * to second-guess while that's being sorted out.
+ * The Clarity project the shop records into: the same one the service site
+ * loads through GTM. Filter by /webshop URLs in Clarity to see the shop alone.
+ * The separate webshop project (z2c9g6qdhj) never showed any data.
  */
-const WEBSHOP_CLARITY_ID = 'z2c9g6qdhj';
+const WEBSHOP_CLARITY_ID = 'y6cltt94dd';
 let webshopClarityRequested = false;
 
 export function loadWebshopClarity(): void {
