@@ -120,7 +120,7 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
           <svg className={styles.tag} width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.4 11.6 12.4 2.6A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7c0 .5.2 1 .6 1.4l9 9a2 2 0 0 0 2.8 0l7-7a2 2 0 0 0 0-2.8ZM6.5 8a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z" /></svg>
           <span>
             {servicePriceTotal >= FREE_SHIPPING_FROM
-              ? <><b className={styles.offer}>Gratis verzending</b> bij deze bestelling</>
+              ? <><b className={styles.benefit}>✓ Gratis verzending</b> bij deze bestelling</>
               : <>Nog <b className={styles.offer}>{formatPrice(FREE_SHIPPING_FROM - servicePriceTotal)}</b> tot gratis verzending <span className={styles.shipNote}>(verzending {formatPrice(SHIPPING_COST)})</span></>}
           </span>
         </div>

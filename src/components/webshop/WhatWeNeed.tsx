@@ -24,7 +24,7 @@ import styles from './WhatWeNeed.module.css';
  */
 export default function WhatWeNeed({ service }: { service: ServiceOption }) {
   const needs = SERVICE_NEEDS[service];
-  const [source, setSource] = useState<'card' | 'dealer' | null>(null);
+  const [source, setSource] = useState<'card' | 'dealer' | 'langs' | null>(null);
 
   // "Alleen product" asks nothing of anybody; stay out of the way.
   if (!needs.kenteken && !needs.oldKey) return null;
@@ -51,18 +51,30 @@ export default function WhatWeNeed({ service }: { service: ServiceOption }) {
                         aria-pressed={source === 'dealer'} onClick={() => setSource('dealer')}>
                   Via de dealer
                 </button>
+                <button type="button" className={source === 'langs' ? styles.tabOn : styles.tab}
+                        aria-pressed={source === 'langs'} onClick={() => setSource('langs')}>
+                  Langskomen
+                </button>
               </div>
               {source === 'card' && (
                 <p className={styles.answer}>
                   Bij de auto hoort een <b>security card</b> met de sleutelcode erop. Die zit meestal
-                  in het handschoenenkastje, bij de autopapieren. Stuur ons een foto van de kaart,
-                  dan lezen wij de code er zelf af.
+                  in het handschoenenkastje, bij de autopapieren. Neem de code daarvan over en geef
+                  hem aan ons door.
+                </p>
+              )}
+              {source === 'langs' && (
+                <p className={styles.answer}>
+                  Liever niet zelf zoeken? Kom langs bij een van onze partners in
+                  <b> Amsterdam, Utrecht, Den Haag, Alkmaar of Apeldoorn</b> — daar wordt uw sleutel
+                  ter plekke gefreesd en ingeleerd.
                 </p>
               )}
               {source === 'dealer' && (
                 <p className={styles.answer}>
                   Heeft u de kaart niet meer? Bel de dealer van uw automerk met uw kenteken erbij —
-                  zij kunnen de sleutelcode voor u opzoeken.
+                  zij zoeken de sleutelcode voor u op. Dit is de enige manier om aan een code te
+                  komen die u niet al heeft.
                 </p>
               )}
             </div>
@@ -81,8 +93,10 @@ export default function WhatWeNeed({ service }: { service: ServiceOption }) {
         <p className={styles.warn}>
           <b>Let op:</b> wij frezen <b>exact de code die u doorgeeft</b>. Een gefreesde sleutel is
           op maat gemaakt — daarvoor geldt de bedenktijd niet en wij kunnen hem niet terugnemen.
-          Weet u de code niet zeker? <a href="https://wa.me/31611751231" className={styles.wa}>Stuur
-          ons eerst een foto via WhatsApp</a> — dat kost niets en wij controleren het voor u.
+          Wij kunnen <b>geen sleutelcode afleiden uit een foto</b>: de code moet van de security card
+          of van de dealer komen. Weet u hem niet zeker?
+          <a href="https://wa.me/31611751231" className={styles.wa}> App ons eerst</a> of kom langs bij
+          een partner — dan frezen wij niets op een code waar twijfel over bestaat.
         </p>
       )}
     </section>

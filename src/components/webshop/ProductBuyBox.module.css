@@ -98,3 +98,14 @@
 .payLogos { flex-wrap: wrap; }
 .serviceHint { margin: .5rem 0 0; font-size: .85rem; color: #64748b; min-height: 1em; }
 .h3Sub { font-weight: 500; font-size: .85rem; color: #64748b; }
+
+/*
+ * A benefit, stated in green and separate from the price.
+ *
+ * The Klarna pattern: cashback sits under the price in green, as its own fact.
+ * It reads as a gain without implying a former price — which matters here,
+ * because under the Omnibus Directive a strikethrough must be this shop's own
+ * lowest price from the previous 30 days, and `marketPrice` in this codebase
+ * is a COMPETITOR's price. Green benefit: safe. Fake "was": unlawful.
+ */
+.benefit { color: var(--shop-ok); font-weight: 700; }
