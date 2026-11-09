@@ -16,15 +16,15 @@
 .promo { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 1.4rem; align-items: start; }
 .promo p { margin: 0 0 1.1rem; font-size: 1.02rem; line-height: 1.45; color: #e5e7eb; }
 .promo b { color: #fff; }
-.promoTile { aspect-ratio: 1; background: var(--shop-accent, #b93c20); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #fff; border-radius: 4px; }
+.promoTile { aspect-ratio: 1; background: var(--shop-accent, var(--shop-accent)); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #fff; border-radius: 4px; }
 .promoTile strong { font-size: 1.9rem; line-height: 1; }
 .promoTile span { font-weight: 700; margin-top: .3rem; }
-.badge { aspect-ratio: 1; background: #fff; color: #0f172a; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem; border: 4px solid #f5d9a8; }
+.badge { aspect-ratio: 1; background: #fff; color: #0f172a; border-radius: var(--shop-radius); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem; border: 4px solid #f5d9a8; }
 .badge strong { font-size: 2.4rem; line-height: 1; }
 .badge span { color: #f59e0b; letter-spacing: .05em; }
 .badge small { font-size: .78rem; font-weight: 700; color: #475569; }
-.outline { display: block; text-align: center; padding: .8rem 1rem; border: 2px solid var(--shop-accent, #b93c20); color: #f26a2e; font-weight: 800; text-transform: uppercase; text-decoration: none; font-size: .95rem; letter-spacing: .02em; }
-.outline:hover { background: var(--shop-accent, #b93c20); color: #fff; }
+.outline { display: block; text-align: center; padding: .8rem 1rem; border: 2px solid var(--shop-accent, var(--shop-accent)); color: #f26a2e; font-weight: 800; text-transform: uppercase; text-decoration: none; font-size: .95rem; letter-spacing: .02em; }
+.outline:hover { background: var(--shop-accent, var(--shop-accent)); color: #fff; }
 
 .bottomGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5rem; padding-top: 2.75rem; }
 .tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }

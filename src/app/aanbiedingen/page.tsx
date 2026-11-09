@@ -71,7 +71,7 @@ export default async function OffersPage() {
             <p style={{ color: '#475569', marginTop: '0.75rem', lineHeight: 1.6 }}>
               Wij zetten hier alleen artikelen neer die daadwerkelijk onder onze normale prijs
               staan. Bekijk in de tussentijd de{' '}
-              <Link href="/catalogus" style={{ color: '#b93c20' }}>volledige catalogus</Link>,
+              <Link href="/catalogus" style={{ color: 'var(--shop-accent)' }}>volledige catalogus</Link>,
               of geef uw kenteken door — dan zoeken wij de juiste sleutel voor u op.
             </p>
           </div>

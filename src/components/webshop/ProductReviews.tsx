@@ -14,7 +14,7 @@ const Stars = ({ n, size }: { n: number; size?: 'lg' }) => (
 
 const fmt = (n: number) => n.toFixed(2).replace('.', ',');
 const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || '?';
-const AVATAR_COLOURS = ['#b93c20', '#0f766e', '#1d4ed8', '#7c3aed', '#b45309', '#be185d', '#334155'];
+const AVATAR_COLOURS = ['var(--shop-accent)', '#0f766e', '#1d4ed8', '#7c3aed', '#b45309', '#be185d', '#334155'];
 const colour = (name: string) => AVATAR_COLOURS[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % AVATAR_COLOURS.length];
 
 /** Shown straight away; the rest open with "Meer reviews tonen" (no JavaScript needed). */
