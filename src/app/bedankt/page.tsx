@@ -3,6 +3,7 @@ import { mollieKey } from '@/lib/mollieKey';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { createClient } from '@supabase/supabase-js';
+import { finalizeOrder } from '@/lib/orderFinalize';
 import { SITE_CONFIG, WHATSAPP_URL } from '@/config/site.config';
 import { formatPrice } from '@/lib/catalog';
 import PaidEffects from './PaidEffects';
@@ -28,9 +29,10 @@ async function lookup(orderNumber: string) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.storage_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.storage_SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key || !/^AS24-\d{2}-[A-Z0-9]{6}$/.test(orderNumber)) return null;
-  const { data } = await createClient(url, key)
+  const supabase = createClient(url, key);
+  const { data } = await supabase
     .from('orders')
-    .select('order_number, status, total_inc, items, mollie_payment_id')
+    .select('id, order_number, status, total_inc, items, mollie_payment_id')
     .eq('order_number', orderNumber)
     .maybeSingle();
   if (!data) return null;
@@ -46,6 +48,36 @@ async function lookup(orderNumber: string) {
       // Same check as the webhook: only "paid" when it is this amount.
       const p = res.ok ? await res.json() : null;
       if (p && (p.status !== 'paid' || p.amount?.value === Number(data.total_inc).toFixed(2))) status = p.status;
+
+      /*
+       * Mollie says paid and the amount agrees, so finish the order here.
+       *
+       * This page is the backstop for a webhook that never arrived. It used to
+       * be display-only, which left the webhook as the single thing in the
+       * system able to finalise an order — no cron, no reconciliation — so a
+       * lost POST meant the customer stood here reading "uw betaling is
+       * ontvangen" while the office never learned the order existed. The
+       * evidence to prevent that was already on this page; it just went unused.
+       *
+       * Nothing here trusts the URL: the write only happens on a status this
+       * server fetched from Mollie with its own key, for an amount matching our
+       * own row, through the same idempotent transition the webhook uses. Safe
+       * on every refresh — whichever of the two gets there first does the work
+       * and the other is told the row had already moved, so the customer cannot
+       * be e-mailed twice nor the stock decremented twice.
+       *
+       * Never allowed to break the page. Somebody who has just paid must see
+       * their confirmation even if the mail provider is down or the stock RPC
+       * has not been granted yet: the status above is already right for display,
+       * and a failed write is the office's problem, not the customer's.
+       */
+      if (status === 'paid') {
+        try {
+          await finalizeOrder(supabase, { orderId: data.id, paymentId: data.mollie_payment_id, next: 'paid' });
+        } catch (err) {
+          console.error('Thank-you page could not finalise order', data.order_number, err);
+        }
+      }
     } catch {}
   }
   return { ...data, status, items: (Array.isArray(data.items) ? data.items : []) as Line[] };

@@ -1,14 +1,7 @@
 import { NextResponse } from 'next/server';
 import { mollieKey as getMollieKey } from '@/lib/mollieKey';
 import { createClient } from '@supabase/supabase-js';
-import { sendMail, orderConfirmation, orderNotification } from '@/lib/email';
-import { notifySlackOrder } from '@/lib/slack';
-
-interface OrderLine {
-  title: string;
-  quantity: number;
-  lineTotal: number;
-}
+import { finalizeOrder } from '@/lib/orderFinalize';
 
 /**
  * Mollie payment webhook.
@@ -101,6 +94,12 @@ export async function POST(request: Request) {
      * Paid, but for this order and this amount? The payment is read back from
      * Mollie, so a mismatch means our own order row and payment disagree —
      * leave it pending for the office rather than ship on it.
+     *
+     * 500, not 200. This used to answer 200, which tells Mollie the webhook was
+     * handled and to stop retrying — so the one disagreement a human most needs
+     * to see became permanent and silent, with the order stuck on pending and
+     * nothing left to re-deliver it. A 500 keeps Mollie knocking, and the
+     * console.error above is what the office acts on.
      */
     if (
       next === 'paid' &&
@@ -109,48 +108,20 @@ export async function POST(request: Request) {
         payment.metadata?.orderId !== current.id)
     ) {
       console.error('Paid amount or order does not match', paymentId, payment.amount, current.total_inc);
-      return new NextResponse(null, { status: 200 });
-    }
-
-    // Only ever advance a pending order. A late "expired" callback must not
-    // undo an order that Mollie already reported as paid.
-    const { data: updated, error } = await supabase
-      .from('orders')
-      .update({ status: next, paid_at: next === 'paid' ? new Date().toISOString() : null, mollie_payment_id: paymentId })
-      .eq('id', current.id)
-      .eq('status', 'pending')
-      .select(
-        'order_number, name, email, phone, street, postcode, city, items, total_inc, shipping_cost, needs_technician'
-      );
-
-    if (error) {
-      console.error('Order status update failed', error);
       return new NextResponse(null, { status: 500 });
     }
 
     /*
-     * Confirm the order to the customer, and tell the office.
+     * Only ever advance a pending order. A late "expired" callback must not
+     * undo an order that Mollie already reported as paid.
      *
-     * Only on the row this call actually moved from pending to paid — Mollie
-     * retries until it gets a 200, and the update matching zero rows is how we
-     * know a retry has already been handled. Without that check every retry
-     * would send another confirmation.
-     *
-     * The mail is awaited but never fails the webhook: Mollie must not keep
-     * retrying a payment that is correctly recorded because an e-mail provider
-     * was briefly down.
+     * The transition, the stock write and the notifications live in
+     * finalizeOrder now, because /bedankt has to be able to do exactly the same
+     * thing when this webhook never arrives. It is idempotent on that single
+     * conditional update, so a retry finding the row already moved reports
+     * moved: false and sends nothing.
      */
-    const order = next === 'paid' ? updated?.[0] : undefined;
-    if (order) {
-      const items = Array.isArray(order.items) ? (order.items as OrderLine[]) : [];
-      const payload = { ...order, items } as Parameters<typeof orderConfirmation>[0];
-
-      await Promise.allSettled([
-        sendMail(orderConfirmation(payload)),
-        sendMail(orderNotification({ ...payload, phone: order.phone ?? null })),
-        notifySlackOrder({ ...payload, phone: order.phone ?? null }),
-      ]);
-    }
+    await finalizeOrder(supabase, { orderId: current.id, paymentId, next });
 
     return new NextResponse(null, { status: 200 });
   } catch (err) {
