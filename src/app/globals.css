@@ -2310,3 +2310,22 @@ summary:focus-visible,
   box-shadow: none;
   transform: translateY(1px);
 }
+
+/* ── Display face ──────────────────────────────────────────────────────
+ * A serif for product titles and section headings, sans for everything
+ * else — the pairing Etsy and Vestiaire both use, and the thing that stops
+ * a page reading as generated. IBM Plex Serif keeps it inside the family
+ * already loaded, so it is one extra Google Fonts family, not a new vendor.
+ * Restricted to headings on purpose: serif body copy at 15px would hurt
+ * scanning on a parts catalogue.
+ */
+:root { --font-display: 'IBM Plex Serif', Georgia, 'Times New Roman', serif; }
+
+h1, h2,
+.shop-section-title,
+[class*="ProductBuyBox-module"][class*="title"],
+[class*="page-module"][class*="title"] {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
