@@ -1,5 +1,6 @@
 'use client';
 import { CORE_PROVINCES } from '@/lib/serviceArea';
+import WhatWeNeed from './WhatWeNeed';
 import DeliveryPromise from './DeliveryPromise';
 import { PAYMENT_METHODS } from '@/lib/payments';
 import { LOGOS } from '@/components/webshop/PaymentMethods';
@@ -174,6 +175,8 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
           )}
         </div>
       )}
+
+      <WhatWeNeed service={purchaseType} />
 
       <button id="buy-cta" type="button" className={styles.cta} disabled={!inStock} onClick={handleAdd}>
         {!inStock ? 'Uitverkocht' : added ? 'Toegevoegd ✓' : 'In winkelmand'}
