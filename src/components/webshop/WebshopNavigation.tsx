@@ -292,7 +292,7 @@ export default function WebshopNavigation() {
               */}
               <summary>
                 {group.image && (
-                  <img src={group.image} alt="" loading="lazy" width={56} height={56}
+                  <img src={withBase(group.image)} alt="" loading="lazy" width={56} height={56}
                        className="shop-menu-thumb" />
                 )}
                 <span>{group.label}</span>
