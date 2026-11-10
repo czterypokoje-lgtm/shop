@@ -6,7 +6,7 @@ import CarFinder from './CarFinder';
 
 export default function MerkenHero() {
   return (
-    <div style={{ position: 'relative', fontFamily: 'Inter, sans-serif' }}>
+    <div style={{ position: 'relative', fontFamily: 'var(--font-main)' }}>
       
       {/* 1. Hero Image Background */}
       <div style={{ 
@@ -49,7 +49,6 @@ export default function MerkenHero() {
             <span style={{ 
               color: '#eab308', // Yellow quote mark
               fontSize: '4rem', 
-              fontFamily: 'Georgia, serif', 
               lineHeight: 1,
               marginTop: '-0.5rem'
             }}>
@@ -66,7 +65,7 @@ export default function MerkenHero() {
                 Vind de perfecte sleutel of accessoire speciaal voor jouw auto. Selecteer je merk om te beginnen en ontdek ons ruime aanbod.
               </p>
               <p style={{ color: '#cbd5e1', fontSize: '0.9rem' }}>
-                <span style={{ color: '#eab308', fontFamily: 'Caveat, cursive', fontSize: '1.5rem', marginRight: '0.5rem' }}>Autosleutel24</span> team
+                <span style={{ color: '#eab308', fontWeight: 600, marginRight: '0.5rem' }}>Autosleutel24</span> team
               </p>
             </div>
           </div>
@@ -139,7 +138,7 @@ export default function MerkenHero() {
                 <Link
                   key={href}
                   href={href}
-                  style={{ fontSize: '0.75rem', fontWeight: 700, color: accent ? '#b93c20' : '#475569', textDecoration: 'none', textTransform: 'uppercase', letterSpacing: '0.5px' }}
+                  style={{ fontSize: '0.75rem', fontWeight: 700, color: accent ? '#c2410c' : '#475569', textDecoration: 'none', textTransform: 'uppercase', letterSpacing: '0.5px' }}
                 >
                   {label}
                 </Link>

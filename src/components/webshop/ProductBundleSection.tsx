@@ -63,7 +63,7 @@ export default function ProductBundleSection({
         <span style={{ fontSize: '.92rem', color: '#334155' }}>
           Batterij los nodig? Wij hebben alle knoopcellen op voorraad.
         </span>
-        <Link href="/categorie/batterijen" style={{ color: '#b93c20', fontWeight: 700, textDecoration: 'none', fontSize: '.92rem' }}>
+        <Link href="/categorie/batterijen" style={{ color: '#c2410c', fontWeight: 700, textDecoration: 'none', fontSize: '.92rem' }}>
           Bekijk batterijen →
         </Link>
       </div>
@@ -83,8 +83,8 @@ export default function ProductBundleSection({
   return (
     <section aria-label="Complete set" style={{ border: '2px solid #111827', borderRadius: 12, padding: '1.25rem', display: 'flex', flexDirection: 'column', gap: '1rem', background: '#fff' }}>
       <div>
-        <p style={{ margin: 0, fontSize: '.75rem', fontWeight: 800, letterSpacing: '.06em', color: '#b93c20' }}>COMPLETE SET</p>
-        <h2 style={{ margin: '.2rem 0 0', fontSize: '1.1rem', color: '#0f172a' }}>Direct klaar voor gebruik: met de juiste batterij</h2>
+        <p style={{ margin: 0, fontSize: '.75rem', fontWeight: 800, letterSpacing: '.06em', color: '#c2410c' }}>COMPLETE SET</p>
+        <h2 style={{ margin: '.2rem 0 0', fontSize: '1.1rem', color: '#0f172a' }}>Compleet met de juiste batterij</h2>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: '.75rem' }}>
         <img src={mainProductImage || withBase('/images/product-placeholder.svg')} alt="" width={72} height={72} style={{ objectFit: 'contain' }} />

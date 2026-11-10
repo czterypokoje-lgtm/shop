@@ -28,7 +28,7 @@
   margin: -4px -6px;
   font: inherit;
   font-size: 0.8rem;
-  color: #b93c20;
+  color: #c2410c;
   text-decoration: underline;
   cursor: pointer;
   border-radius: 4px;
@@ -124,7 +124,7 @@
   line-height: 1;
   color: #fff;
 }
-.optOn .optBox { background: #b93c20; border-color: #b93c20; }
+.optOn .optBox { background: #c2410c; border-color: #c2410c; }
 
 .optLabel { flex: 1; min-width: 0; font-size: 0.88rem; }
 .optOn .optLabel { font-weight: 600; }
@@ -147,14 +147,14 @@
   text-decoration: underline;
   cursor: pointer;
 }
-.more:hover { color: #b93c20; }
+.more:hover { color: #c2410c; }
 
 .opt:focus-visible,
 .clear:focus-visible,
 .chip:focus-visible,
 .more:focus-visible,
 .groupHead:focus-visible {
-  outline: 2px solid #b93c20;
+  outline: 2px solid #c2410c;
   outline-offset: 2px;
 }
 

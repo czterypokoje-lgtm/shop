@@ -19,9 +19,16 @@ import type { ShopProduct } from '@/lib/shopCatalog';
  * claim to make on 944 product pages.
  */
 
+/** Nothing here is taught to a car, so nothing may say it has to be. */
+const NOT_PROGRAMMED = new Set([
+  'sleutels-zonder-chip', 'motorsleutels', 'woningsleutels', 'noodsleutels',
+  'batterijen', 'accessoires', 'sloten', 'frezen-en-tasters',
+]);
+
 /** What is physically in the box, by what the product is. */
 function boxContents(product: ShopProduct): string[] {
   const title = product.titleNl;
+  if (NOT_PROGRAMMED.has(product.category ?? '')) return [`1x ${title}`];
 
   switch (product.category) {
     case 'behuizingen':
@@ -32,19 +39,14 @@ function boxContents(product: ShopProduct): string[] {
       return [`1x ${title}`, 'Ongefreesde sleutelbaard — moet op uw slot worden gefreesd'];
     case 'transponders':
       return [`1x ${title}`, 'Losse transponder — moet op uw auto worden ingeleerd'];
-    case 'noodsleutels':
-      return [`1x ${title}`];
     default:
-      return [
-        `1x ${title}`,
-        'Batterij geplaatst',
-        'Moet op uw auto worden ingeleerd (programmeren)',
-      ];
+      return [`1x ${title}`, 'Moet op uw auto worden ingeleerd (programmeren)'];
   }
 }
 
 /** The programming question, answered for what this product actually is. */
 function programmingAnswer(product: ShopProduct): string {
+  if (NOT_PROGRAMMED.has(product.category ?? '')) return 'Nee. Dit artikel hoeft niet op uw auto te worden ingeleerd.';
   switch (product.category) {
     case 'behuizingen':
       return 'Nee. U zet de elektronica uit uw huidige sleutel over in deze behuizing; ' +

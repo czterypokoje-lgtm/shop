@@ -99,8 +99,8 @@ export default function CartView({ products }: { products: Slim[] }) {
 
               {l.requiresProgramming && l.service === 'product_only' && (
                 <div className={styles.warn}>
-                  Let op: deze sleutel moet nog op uw auto worden ingeleerd. Zonder programmering
-                  opent hij wel, maar start de auto niet.{' '}
+                  Let op: deze sleutel moet nog op uw auto worden ingeleerd. Zonder inleren opent en
+                  start hij de auto niet.{' '}
                   <Link href={`/product/${l.slug}`}>Laat het ons doen</Link>
                 </div>
               )}

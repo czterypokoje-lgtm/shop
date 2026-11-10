@@ -1,5 +1,5 @@
 import { SITE_CONFIG } from '@/config/site.config';
-import { FREE_SHIPPING_FROM } from '@/lib/money';
+import { formatPrice, FREE_SHIPPING_FROM } from '@/lib/money';
 import { withBase } from '@/lib/base';
 import styles from './ProductTrustBar.module.css';
 
@@ -29,7 +29,7 @@ export default function ProductTrustBar() {
         </svg>
         <span>
           <strong className={styles.title}>3–5 werkdagen in huis</strong>
-          <span className={styles.sub}>Gratis vanaf €{FREE_SHIPPING_FROM} · track &amp; trace</span>
+          <span className={styles.sub}>Gratis vanaf {formatPrice(FREE_SHIPPING_FROM)} · track &amp; trace</span>
         </span>
       </div>
       <div className={styles.item}>

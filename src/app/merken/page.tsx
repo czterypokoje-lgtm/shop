@@ -40,7 +40,7 @@ const PHOTOS = new Set(readdirSync(join(process.cwd(), 'public/images/brands')).
 export default function MerkenPage() {
 
   return (
-    <div style={{ background: '#f6f4eb', minHeight: '100vh', paddingBottom: '6rem', fontFamily: 'Inter, sans-serif' }}>
+    <div style={{ background: '#f6f4eb', minHeight: '100vh', paddingBottom: '6rem', fontFamily: 'var(--font-main)' }}>
       
       <MerkenHero />
 

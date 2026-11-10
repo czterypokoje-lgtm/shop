@@ -3,11 +3,17 @@ import { mollieKey as getMollieKey } from '@/lib/mollieKey';
 import { createClient } from '@supabase/supabase-js';
 import { sendMail, orderConfirmation, orderNotification } from '@/lib/email';
 import { notifySlackOrder } from '@/lib/slack';
+import { reportPurchase } from '@/lib/ga4';
+import { inCoreArea } from '@/lib/serviceArea';
+import { SERVICE_LABEL, SERVICE_NEEDS, type ServiceOption } from '@/lib/services';
 
 interface OrderLine {
   title: string;
   quantity: number;
   lineTotal: number;
+  service?: ServiceOption;
+  slug?: string;
+  unitPrice?: number;
 }
 
 /**
@@ -120,7 +126,7 @@ export async function POST(request: Request) {
       .eq('id', current.id)
       .eq('status', 'pending')
       .select(
-        'order_number, name, email, phone, street, postcode, city, items, total_inc, shipping_cost, needs_technician'
+        'order_number, name, email, phone, street, postcode, city, kenteken, internal_note, items, total_inc, shipping_cost, needs_technician'
       );
 
     if (error) {
@@ -145,10 +151,48 @@ export async function POST(request: Request) {
       const items = Array.isArray(order.items) ? (order.items as OrderLine[]) : [];
       const payload = { ...order, items } as Parameters<typeof orderConfirmation>[0];
 
+      /*
+       * A technician visit or a posted key is also a job for the service side,
+       * so it goes into the leads table the rest of the site writes to. Here and
+       * not at checkout: an abandoned payment is not a job.
+       */
+      const needsOldKey = items.some((i) => i.service && SERVICE_NEEDS[i.service].oldKey);
+      const lead = order.needs_technician || needsOldKey
+        ? supabase.from('leads').insert([
+            {
+              brand: 'Webshop',
+              model: items.map((i) => i.title).join(', ').slice(0, 80),
+              // Which of the two brought this lead in — a call-out or a parcel.
+              service: order.needs_technician
+                ? `${SERVICE_LABEL.mobile_tech}${inCoreArea(order.postcode) ? '' : ' (op afspraak, buiten werkgebied)'}`
+                : SERVICE_LABEL.send_in,
+              location: order.postcode,
+              postcode: order.postcode,
+              phone: order.phone,
+              name: order.name,
+              email: order.email,
+              source: 'webshop_service',
+            },
+          ]).then(({ error: leadError }) => { if (leadError) console.error('Lead insert failed', leadError); })
+        : undefined;
+
       await Promise.allSettled([
         sendMail(orderConfirmation(payload)),
         sendMail(orderNotification({ ...payload, phone: order.phone ?? null })),
         notifySlackOrder({ ...payload, phone: order.phone ?? null }),
+        lead,
+        reportPurchase({
+          clientId: payment.metadata?.gaClientId,
+          orderNumber: order.order_number,
+          value: Number(order.total_inc),
+          shipping: Number(order.shipping_cost),
+          items: items.map((i) => ({
+            item_id: i.slug ?? i.title,
+            item_name: i.title,
+            price: i.unitPrice ?? i.lineTotal / i.quantity,
+            quantity: i.quantity,
+          })),
+        }),
       ]);
     }
 

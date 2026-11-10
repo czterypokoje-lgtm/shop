@@ -3,7 +3,7 @@ import { CARRIERS, LOGOS } from '@/components/webshop/PaymentMethods';
 import ConsentPreferencesButton from '@/components/ConsentBanner/ConsentPreferencesButton';
 import { SITE_CONFIG, WHATSAPP_URL } from '@/config/site.config';
 import { PAYMENT_METHODS } from '@/lib/payments';
-import { FREE_SHIPPING_FROM } from '@/lib/money';
+import { formatPrice, FREE_SHIPPING_FROM } from '@/lib/money';
 import { withBase } from '@/lib/base';
 import styles from './WebshopFooter.module.css';
 
@@ -124,7 +124,7 @@ export default function WebshopFooter() {
           <section>
             <h4 className={styles.head}><Icon d={TRUCK} />Snel geleverd</h4>
             <ul className={styles.tiles}>{CARRIERS.map((c) => <Logo key={c.id} {...c} />)}</ul>
-            <p className={styles.note}>3–5 werkdagen · gratis vanaf €{FREE_SHIPPING_FROM} · met track &amp; trace</p>
+            <p className={styles.note}>3–5 werkdagen · gratis vanaf {formatPrice(FREE_SHIPPING_FROM)} · met track &amp; trace</p>
           </section>
           <section>
             <h4 className={styles.head}><Icon d={INFO} />Klantenservice</h4>

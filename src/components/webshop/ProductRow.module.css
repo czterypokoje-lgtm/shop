@@ -2,7 +2,7 @@
 .wrap { max-width: 1360px; margin: 0 auto; padding: 0 clamp(1rem, 3vw, 2rem); }
 .head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1.1rem; }
 .head h2 { margin: 0; font-size: clamp(1.3rem, 3vw, 1.8rem); color: #111827; letter-spacing: -0.01em; }
-.head a { color: #b93c20; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.head a { color: #c2410c; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .head a:hover { text-decoration: underline; }
 
 .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 4fr); gap: 1rem; align-items: stretch; }

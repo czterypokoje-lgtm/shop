@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
 import { formatPrice, FREE_SHIPPING_FROM } from '@/lib/money';
-import { addToCart } from '@/lib/cart';
+import { addToCart, SERVICE_EVENT, SERVICE_LABEL, SERVICE_SURCHARGE, type ServiceOption } from '@/lib/cart';
 
 /**
  * The compact buy bar that follows you down the page.
@@ -33,6 +33,7 @@ export default function StickyBuyBar({
 }) {
   const [visible, setVisible] = useState(false);
   const [added, setAdded] = useState(false);
+  const [service, setService] = useState<ServiceOption>('product_only');
   const timer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
@@ -54,8 +55,18 @@ export default function StickyBuyBar({
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
+  // This button used to add the bare product, dropping any service ticked above.
+  useEffect(() => {
+    const onChange = (e: Event) => {
+      const { detail } = e as CustomEvent<{ slug?: string; service: ServiceOption }>;
+      if (detail.slug === slug) setService(detail.service);
+    };
+    window.addEventListener(SERVICE_EVENT, onChange);
+    return () => window.removeEventListener(SERVICE_EVENT, onChange);
+  }, [slug]);
+
   const handleAdd = () => {
-    addToCart(slug, 'product_only', { name: title, price });
+    addToCart(slug, service, { name: title, price });
     setAdded(true);
     timer.current = window.setTimeout(() => setAdded(false), 2200);
   };
@@ -74,7 +85,8 @@ export default function StickyBuyBar({
           <span>✓ 14 dagen bedenktijd</span>
           <span>✓ Gratis advies via WhatsApp</span>
         </span>
-        <span className="shop-sticky-buy-price">{formatPrice(price)}</span>
+        <span className="shop-sticky-buy-price">{formatPrice(price + SERVICE_SURCHARGE[service])}</span>
+        {service !== 'product_only' && <span className="shop-sticky-buy-service">Incl. {SERVICE_LABEL[service].toLowerCase()}</span>}
       </div>
 
       <button

@@ -1,6 +1,6 @@
 /* ============================================================
    AUTOSLEUTEL EXPERT — DESIGN SYSTEM
-   Classic Automotive | Navy + Orange | IBM Plex Sans
+   Clean and trustworthy | One accent, green to buy | Inter
    Reference: AES Eindhoven aesthetic
    ============================================================ */
 
@@ -20,7 +20,10 @@ html {
 /* ---- DESIGN TOKENS ---- */
 :root {
   /* Typography */
-  --font-main: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* One typeface everywhere. Pages asked for Inter while only Plex was loaded, so every
+     page mixed two fonts; this is the only place that names one. */
+  --font-main: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: var(--font-main);
 
   /* Navy palette — classic automotive */
   --navy-900:  #071525;
@@ -661,8 +664,8 @@ details[open] summary { color: var(--orange-500); }
   --shop-line: #cbd5e1;
   --shop-line-soft: #e2e8f0;
   --shop-bg-soft: #f8fafc;
-  --shop-accent: #b93c20;
-  --shop-accent-dark: #9a3119;
+  --shop-accent: #c2410c;
+  --shop-accent-dark: #9a3412;
   --shop-accent-bg: #fffaf8;
   --shop-ok: #15803d;
   --shop-warn-ink: #92400e;
@@ -717,7 +720,7 @@ details[open] summary { color: var(--orange-500); }
 }
 
 .webshop-hero-title {
-  font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif; /* Sophisticated serif */
+  font-family: var(--font-main);
   font-size: clamp(2.5rem, 5vw, 4.5rem);
   font-weight: 700;
   line-height: 1.1;
@@ -814,11 +817,11 @@ details[open] summary { color: var(--orange-500); }
 .category-card-icon {
   display: flex; align-items: center; justify-content: center;
   width: 72px; height: 72px; border-radius: 50%;
-  background: #fdece7; color: #b93c20;
+  background: #fdece7; color: #c2410c;
 }
 .category-card-title { font-weight: 700; color: var(--webshop-dark); font-size: 1.05rem; line-height: 1.3; }
 .category-card-meta { font-size: .86rem; color: #64748b; margin-bottom: .7rem; }
-.category-card-meta strong { color: #b93c20; font-weight: 700; }
+.category-card-meta strong { color: #c2410c; font-weight: 700; }
 .category-card-btn {
   margin-top: auto; display: inline-flex; align-items: center; justify-content: center;
   min-height: 40px; padding: 0 1.4rem; border: 1.5px solid #1e293b; border-radius: 8px;
@@ -1067,11 +1070,11 @@ details[open] summary { color: var(--orange-500); }
     cursor: pointer;
     flex-shrink: 0;
   }
-  .shop-wishlist-heartOn { color: #b93c20; }
+  .shop-wishlist-heartOn { color: #c2410c; }
 
   .shop-shipping-badge {
     display: inline-block;
-    background: #b93c20;
+    background: #c2410c;
     color: #fff;
     font-size: .62rem;
     font-weight: 700;
@@ -1141,7 +1144,7 @@ details[open] summary { color: var(--orange-500); }
 .shop-header-nav > div { flex: 0 0 auto; }
 
 .shop-topbar {
-  background: #b93c20;
+  background: #c2410c;
   color: #fff;
   padding: 0.4rem 1.5rem;
   display: flex;
@@ -1226,10 +1229,11 @@ details[open] summary { color: var(--orange-500); }
   white-space: nowrap;
 }
 .shop-sticky-buy-price { font-size: 1.05rem; font-weight: 800; color: #0f172a; }
+.shop-sticky-buy-service { font-size: .75rem; color: #475569; }
 
 .shop-sticky-buy-btn {
   flex: 0 0 auto;
-  background: #b93c20;
+  background: #c2410c;
   color: #fff;
   border: none;
   border-radius: 6px;
@@ -1390,7 +1394,7 @@ details[open] summary { color: var(--orange-500); }
   white-space: nowrap;
 }
 .shop-sort-opt:hover { background: #f8fafc; }
-.shop-sort-optOn { color: #b93c20; font-weight: 700; }
+.shop-sort-optOn { color: #c2410c; font-weight: 700; }
 
 .shop-stock-toggle {
   display: flex;
@@ -1458,7 +1462,7 @@ details[open] summary { color: var(--orange-500); }
     color: #64748b;
   }
   .shop-filter-badge {
-    background: #b93c20;
+    background: #c2410c;
     color: #fff;
     border-radius: 999px;
     min-width: 20px;
@@ -1539,7 +1543,7 @@ details[open] summary { color: var(--orange-500); }
     justify-content: center;
     width: 100%;
     min-height: 48px;
-    background: #b93c20;
+    background: #c2410c;
     color: #fff;
     border-radius: 6px;
     font-weight: 700;
@@ -1812,7 +1816,7 @@ details[open] summary { color: var(--orange-500); }
   height: 42px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid #b93c20;
+  border: 2px solid #c2410c;
   flex-shrink: 0;
 }
 
@@ -1861,11 +1865,11 @@ details[open] summary { color: var(--orange-500); }
   font-size: .9rem;
   border-top: 1px solid #ecdcd4;
 }
-.shop-expert-action svg { color: #b93c20; flex-shrink: 0; }
+.shop-expert-action svg { color: #c2410c; flex-shrink: 0; }
 
 .shop-shipping-bar {
-  background: #b93c20;
-  color: #fff;
+  background: #f3f4f6;
+  color: var(--shop-ink);
   text-align: center;
   font-weight: 700;
   font-size: clamp(.85rem, 3.2vw, 1rem);
@@ -1965,12 +1969,12 @@ details[open] summary { color: var(--orange-500); }
   white-space: nowrap;
 }
 .shop-nav-link svg { opacity: .55; transition: transform .16s; }
-.shop-nav-link-accent { color: #b93c20; }
+.shop-nav-link-accent { color: #c2410c; }
 
 .shop-nav-item:hover > .shop-nav-link,
 .shop-nav-item:focus-within > .shop-nav-link {
-  color: #b93c20;
-  border-bottom-color: #b93c20;
+  color: #c2410c;
+  border-bottom-color: #c2410c;
 }
 .shop-nav-item:hover > .shop-nav-link svg,
 .shop-nav-item:focus-within > .shop-nav-link svg { transform: rotate(180deg); }
@@ -2069,7 +2073,7 @@ details[open] summary { color: var(--orange-500); }
   text-decoration: none;
 }
 .shop-nav-brand span { color: #94a3b8; font-weight: 500; font-size: .78rem; font-variant-numeric: tabular-nums; }
-.shop-nav-brand:hover { background: #f8fafc; color: #b93c20; }
+.shop-nav-brand:hover { background: #f8fafc; color: #c2410c; }
 
 .shop-nav-all {
   display: inline-block;
@@ -2079,7 +2083,7 @@ details[open] summary { color: var(--orange-500); }
   width: 100%;
   font-size: .85rem;
   font-weight: 700;
-  color: #b93c20;
+  color: #c2410c;
   text-decoration: none;
 }
 
@@ -2186,7 +2190,7 @@ body.as24-chat-open #floating-wa-btn { display: none !important; }
   border-bottom: 1px solid #ece3d8;
 }
 .webshop-hero-kicker {
-  display: inline-block; opacity: 1; color: #9a3119; background: #fbe7dc;
+  display: inline-block; opacity: 1; color: #9a3412; background: #fbe7dc;
   border-radius: 999px; padding: .35rem .8rem; font-size: .75rem; letter-spacing: .06em;
 }
 .webshop-hero .webshop-hero-title {
@@ -2197,7 +2201,7 @@ body.as24-chat-open #floating-wa-btn { display: none !important; }
 .webshop-hero form[class*="card"] { box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 12px 32px rgba(15, 23, 42, .08); border: 1px solid #ece3d8; }
 .webshop-hero-quick { color: #475569; font-weight: 500; }
 .webshop-hero-quick a { background: #fff; border: 1px solid #e6dccf; color: #1f2937; font-weight: 600; }
-.webshop-hero-quick a:hover { border-color: #b93c20; color: #b93c20; background: #fff; }
+.webshop-hero-quick a:hover { border-color: #c2410c; color: #c2410c; background: #fff; }
 .webshop-hero .webshop-hero-facts li { color: #334155; font-weight: 500; }
 .webshop-hero .webshop-hero-facts li::before { content: '✓ '; color: #16a34a; font-weight: 800; }
 .webshop-hero .webshop-hero-facts strong { color: #111827; }
@@ -2229,7 +2233,7 @@ body.as24-chat-open #floating-wa-btn { display: none !important; }
 @media (max-width: 767px) { .webshop-hero-badge { display: none; } }
 
 /* "Buy" is green everywhere (add to cart); orange stays the brand accent. */
-:root { --shop-buy: #2a7d2e; --shop-buy-dark: #1f6323; }
+:root { --shop-buy: #15803d; --shop-buy-dark: #166534; }
 .shop-sticky-buy-btn { background: var(--shop-buy); }
 .shop-sticky-buy-btn:hover:not(:disabled) { background: var(--shop-buy-dark); }
 .shop-sticky-buy-usps { display: none; }

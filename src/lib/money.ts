@@ -5,11 +5,10 @@
  */
 
 /**
- * Shipping: €4,99, free from €25 (the office's rule, October 2026) — matches
- * the market reference rather than undercutting or trailing it.
+ * Shipping: €4,99, free from €49,99 (the office's rule, November 2026).
  */
 export const SHIPPING_COST = 4.99;
-export const FREE_SHIPPING_FROM = 25.0;
+export const FREE_SHIPPING_FROM = 49.99;
 
 export function shippingFor(basketTotal: number): number {
   return basketTotal >= FREE_SHIPPING_FROM ? 0 : SHIPPING_COST;

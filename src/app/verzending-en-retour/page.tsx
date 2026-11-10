@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { SITE_CONFIG } from '@/config/site.config';
 import { SHIPPING_COST, FREE_SHIPPING_FROM, formatPrice } from '@/lib/catalog';
 import { SERVICE_SURCHARGE } from '@/lib/services';
+import VideoShelf from '@/components/webshop/ExplainerVideo';
 
 /**
  * Shipping, returns and warranty.
@@ -48,6 +49,7 @@ export default function ShippingReturnsPage() {
       </section>
 
       <div style={{ maxWidth: 760, margin: '0 auto', padding: '2.5rem 1.25rem 5rem' }}>
+        <VideoShelf first="levertijd" style={{ margin: '0 0 1rem' }} />
         <h2 style={{ ...h2, marginTop: 0 }}>Verzendkosten en levertijd</h2>
         <ul style={{ ...p, paddingLeft: '1.2rem' }}>
           <li>
@@ -130,7 +132,7 @@ export default function ShippingReturnsPage() {
         <ol style={{ ...p, paddingLeft: '1.2rem' }}>
           <li>
             Meld de retour binnen 14 dagen na ontvangst via{' '}
-            <a href={`mailto:${SITE_CONFIG.email}`} style={{ color: '#b93c20' }}>{SITE_CONFIG.email}</a>{' '}
+            <a href={`mailto:${SITE_CONFIG.email}`} style={{ color: '#c2410c' }}>{SITE_CONFIG.email}</a>{' '}
             of {SITE_CONFIG.phone}, met uw bestelnummer.
           </li>
           <li>
@@ -153,7 +155,7 @@ export default function ShippingReturnsPage() {
             href="https://www.consuwijzer.nl/thema/modelformulier-voor-herroeping"
             target="_blank"
             rel="noopener noreferrer"
-            style={{ color: '#b93c20' }}
+            style={{ color: '#c2410c' }}
           >
             modelformulier voor herroeping
           </a>{' '}
@@ -185,16 +187,16 @@ export default function ShippingReturnsPage() {
         <h2 style={h2}>Klacht of vraag</h2>
         <p style={p}>
           Bel {SITE_CONFIG.phone} of mail{' '}
-          <a href={`mailto:${SITE_CONFIG.email}`} style={{ color: '#b93c20' }}>{SITE_CONFIG.email}</a>.
+          <a href={`mailto:${SITE_CONFIG.email}`} style={{ color: '#c2410c' }}>{SITE_CONFIG.email}</a>.
           Wij reageren binnen twee werkdagen. Komen wij er samen niet uit, dan kunt u uw geschil voorleggen aan de bevoegde
           Nederlandse rechter.
         </p>
 
         <p style={{ ...p, marginTop: '2.5rem', fontSize: '.9rem', color: '#64748b' }}>
           Zie ook onze{' '}
-          <Link href="/algemene-voorwaarden" style={{ color: '#b93c20' }}>algemene voorwaarden</Link>{' '}
+          <Link href="/algemene-voorwaarden" style={{ color: '#c2410c' }}>algemene voorwaarden</Link>{' '}
           en ons{' '}
-          <Link href="/privacybeleid" style={{ color: '#b93c20' }}>privacybeleid</Link>.
+          <Link href="/privacybeleid" style={{ color: '#c2410c' }}>privacybeleid</Link>.
         </p>
       </div>
     </main>

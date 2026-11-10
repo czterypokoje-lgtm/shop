@@ -7,6 +7,7 @@ import { HomeBrands, HomeFavorites, HomeGuides } from '@/components/webshop/Home
 import { getShopProducts } from '@/lib/shopCatalog';
 import { HomeWhyUs, HomeServiceBanners } from '@/components/webshop/HomeService';
 import { HomeWhyBand, HomeReviewsBand } from '@/components/webshop/HomeTrustBands';
+import { VideoSection } from '@/components/webshop/ExplainerVideo';
 
 /*
  * The home page reads the merged catalogue — prices, hidden products and
@@ -50,6 +51,8 @@ export default async function WebshopPage() {
   return (
     <div>
       <WebshopHero count={all.length} />
+      {/* Straight under the hero: the questions that stop an order, answered on video. */}
+      <VideoSection />
       <HomeWhyUs />
 
       <HomeBrands products={all} />

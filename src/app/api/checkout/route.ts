@@ -11,7 +11,6 @@ import { getShopProductBySlug, overridesHealthy } from '@/lib/shopCatalog';
  */
 import {
   serviceTotal,
-  SERVICE_LABEL,
   SERVICE_NEEDS,
   SERVICE_OPTIONS,
   servicesFor,
@@ -227,7 +226,6 @@ export async function POST(request: Request) {
    * the technician option, so a new service cannot slip past it.
    */
   const needsKenteken = items.some((i) => SERVICE_NEEDS[i.service].kenteken);
-  const needsOldKey = items.some((i) => SERVICE_NEEDS[i.service].oldKey);
 
   const kenteken = clean(body.kenteken, 12);
   if (needsKenteken && !kenteken) {
@@ -236,6 +234,12 @@ export async function POST(request: Request) {
       { status: 400 }
     );
   }
+  // The confirmation promises a call within one working day.
+  if (needsTechnician && !phone) {
+    return NextResponse.json({ error: 'Voor een monteurbezoek hebben wij uw telefoonnummer nodig' }, { status: 400 });
+  }
+  const keyCode = clean(body.keyCode, 40);
+  const gaClientId = clean(body.gaClientId, 40);
 
   /* ── fail closed without a payment provider ── */
 
@@ -289,7 +293,11 @@ export async function POST(request: Request) {
           total_ex_vat: totalExVat,
           total_vat: Math.round((totalInc - totalExVat) * 100) / 100,
           needs_technician: needsTechnician,
-          ...(byAppointment ? { internal_note: 'Monteur buiten vast werkgebied: op afspraak. Klant bellen om een datum te plannen.' } : {}),
+          // A key code can cut a key for this car, so it stays in the CRM: never in mail, Slack or the logs.
+          internal_note: [
+            byAppointment && 'Monteur buiten vast werkgebied: op afspraak. Klant bellen om een datum te plannen.',
+            keyCode && `Sleutelcode: ${keyCode}`,
+          ].filter(Boolean).join('\n') || null,
         },
       ])
       .select('id, order_number')
@@ -318,7 +326,11 @@ export async function POST(request: Request) {
         redirectUrl: `${base}/bedankt?order=${order.order_number}`,
         // Mollie refuses a webhook it cannot reach; locally the webhook is called by hand.
         ...(/localhost|127\.0\.0\.1/.test(base) ? {} : { webhookUrl: `${base}/api/checkout/webhook` }),
-        metadata: { orderId: order.id, orderNumber: order.order_number },
+        metadata: {
+          orderId: order.id,
+          orderNumber: order.order_number,
+          ...(gaClientId && /^\d+\.\d+$/.test(gaClientId) ? { gaClientId } : {}),
+        },
       }),
       signal: AbortSignal.timeout(10000),
     });
@@ -340,28 +352,6 @@ export async function POST(request: Request) {
       .update({ mollie_payment_id: json.id })
       .eq('id', order.id);
     if (idError) console.error('Could not store Mollie payment id', order.id, idError);
-
-    // A mobile-technician order is also a job for the service side, so it goes
-    // into the same leads table the rest of the site writes to.
-    if (needsTechnician || needsOldKey) {
-      await supabase.from('leads').insert([
-        {
-          brand: 'Webshop',
-          model: items.map((i) => i.title).join(', ').slice(0, 80),
-          // Which of the two brought this lead in — a call-out or a parcel.
-          service: needsTechnician
-            ? `${SERVICE_LABEL.mobile_tech}${byAppointment ? ' (op afspraak, buiten werkgebied)' : ''}`
-            : SERVICE_LABEL.send_in,
-          location: postcode,
-          postcode,
-          phone,
-          name,
-          email,
-          source: 'webshop_service',
-        },
-      ]).then(undefined, (e) => console.error('Lead insert failed', e));
-    }
-
 
     return NextResponse.json({
       orderNumber: order.order_number,

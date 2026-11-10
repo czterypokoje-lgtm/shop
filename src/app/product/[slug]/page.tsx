@@ -24,6 +24,7 @@ import { getShopProductBySlug } from '@/lib/shopCatalog';
 import { productAnswer } from '@/lib/answers';
 import { isConsumerProduct } from '@/lib/focus';
 import ProductAnswers from '@/components/webshop/ProductAnswers';
+import { VideoSection, videoForCategory } from '@/components/webshop/ExplainerVideo';
 import { facetLabel, formatPrice, FREE_SHIPPING_FROM, SHIPPING_COST } from '@/lib/catalog';
 
 /** Categories that require programming after installation. */
@@ -222,7 +223,7 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
   };
 
   return (
-    <div className="shop-product-page" style={{ background: '#f9fafb', minHeight: '100vh', padding: '2rem 0', fontFamily: 'Inter, sans-serif' }}>
+    <div className="shop-product-page" style={{ background: '#f9fafb', minHeight: '100vh', padding: '2rem 0', fontFamily: 'var(--font-main)' }}>
       <TrackView event="view_item" tag={['page_type', 'product']} params={{ value: sellPrice ?? undefined, items: [{ item_id: entry.slug, item_name: entry.titleNl, item_brand: entry.makes[0], item_category: entry.category ?? undefined, price: sellPrice, item_variant: entry.inStock ? 'op_voorraad' : 'niet_op_voorraad' }] }} />
       {/* Plain <script>, not next/script: schema injected after hydration is
           absent from the HTML Googlebot fetches first. */}
@@ -345,6 +346,12 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
           </div>
         </div>
       </div>
+
+      {/*
+        Above the reviews and the written questions, straight after the fitment check: on a phone
+        the explainers were 6000px down, under every answer they are meant to replace.
+      */}
+      {videoForCategory(entry.category) && <VideoSection first={videoForCategory(entry.category)} background="transparent" />}
 
       <div style={{ padding: '0 1rem' }}>
         <ProductTrustBar />

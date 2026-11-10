@@ -4,9 +4,10 @@ import { PAYMENT_METHODS } from '@/lib/payments';
 import { LOGOS } from '@/components/webshop/PaymentMethods';
 import { withBase } from '@/lib/base';
 import { formatPrice, FREE_SHIPPING_FROM, SHIPPING_COST } from '@/lib/money';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   addToCart,
+  SERVICE_EVENT,
   servicesFor,
   SERVICE_SURCHARGE,
   SERVICE_LABEL,
@@ -63,6 +64,12 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
   const [tech, setTech] = useState(false);
   const purchaseType: ServiceOption = tech ? 'mobile_tech' : cut && send ? 'cut_and_send' : cut ? 'cut_only' : send ? 'send_in' : 'product_only';
   const [added, setAdded] = useState(false);
+
+  // The sticky bar has its own button: it must add what is ticked here.
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent(SERVICE_EVENT, { detail: { slug, service: purchaseType } }));
+  }, [slug, purchaseType]);
+
   const [openPanel, setOpenPanel] = useState<'description' | null>('description');
 
   const handleAdd = () => {

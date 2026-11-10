@@ -10,10 +10,13 @@
  * then.
  */
 
+import { SERVICE_LABEL, type ServiceOption } from '@/lib/services';
+
 interface OrderLine {
   title: string;
   quantity: number;
   lineTotal: number;
+  service?: ServiceOption;
 }
 
 const euro = (n: number) => `€${n.toFixed(2).replace('.', ',')}`;
@@ -28,16 +31,19 @@ export async function notifySlackOrder(order: {
   total_inc: number;
   needs_technician: boolean;
   items: OrderLine[];
+  kenteken?: string | null;
 }): Promise<void> {
   const url = process.env.SLACK_ORDERS_WEBHOOK_URL;
   if (!url) return; // Not configured — silent, like the rest of this webhook's optional side effects.
 
-  const lines = order.items.map((i) => `${i.quantity}× ${i.title}`).join('\n');
+  const lines = order.items
+    .map((i) => `${i.quantity}× ${i.title}${i.service && i.service !== 'product_only' ? ` (${SERVICE_LABEL[i.service]})` : ''}`)
+    .join('\n');
   const text = [
     `${order.needs_technician ? '🔧 *MONTEUR* — ' : '💰 '}*Nieuwe bestelling ${order.order_number}* — ${euro(order.total_inc)}`,
     lines,
     `${order.name} — ${order.email}${order.phone ? ` — ${order.phone}` : ''}`,
-    `${order.postcode} ${order.city}`,
+    `${order.postcode} ${order.city}${order.kenteken ? ` — kenteken ${order.kenteken}` : ''}`,
     order.needs_technician ? '_Bel de klant binnen één werkdag._' : undefined,
   ].filter(Boolean).join('\n');
 

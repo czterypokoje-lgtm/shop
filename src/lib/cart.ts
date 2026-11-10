@@ -14,6 +14,8 @@ import { shippingFor, VAT_RATE } from './money';
 
 export const CART_KEY = 'as24_cart_v1';
 export const CART_EVENT = 'as24:cart-changed';
+/** The buy box tells the sticky bar what is ticked, so both sell the same thing. */
+export const SERVICE_EVENT = 'as24:service-changed';
 
 /*
  * The service definitions live in ./services, which has no 'use client'

@@ -9,6 +9,7 @@ import { getShopProducts } from '@/lib/shopCatalog';
 import { isConsumerProduct } from '@/lib/focus';
 import { withBase } from '@/lib/base';
 import { SITE_CONFIG, WHATSAPP_URL } from '@/config/site.config';
+import VideoShelf, { videoForAdvice } from '@/components/webshop/ExplainerVideo';
 import s from '../Advies.module.css';
 
 export function generateStaticParams() {
@@ -47,6 +48,7 @@ export default async function AdviesArticle({ params }: { params: Promise<{ slug
   const cat = a.links[0]?.href.split('/').pop();
   const products = (await getShopProducts()).filter((p) => p.category === cat && p.image && isConsumerProduct(p)).slice(0, 4);
 
+  const video = videoForAdvice(a.slug);
   const base = SITE_CONFIG.domain;
   const url = `${base}/advies/${a.slug}`;
   const jsonLd = [
@@ -91,6 +93,8 @@ export default async function AdviesArticle({ params }: { params: Promise<{ slug
       </section>
 
       <div className={`${s.wrap} ${s.narrow}`}>
+        {/* The matching explainer first: most readers would rather watch the answer than read it. */}
+        {video && <VideoShelf first={video} style={{ margin: '0 0 2rem' }} />}
         <article className={s.body}>
           {a.sections.map((sec) => (
             <section key={sec.h2}>

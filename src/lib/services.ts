@@ -41,7 +41,7 @@ export const SERVICE_SURCHARGE: Record<ServiceOption, number> = {
   cut_only: 19.95,  // we cut the blade to a key code or kenteken and post it
   send_in: 29.95,   // the customer posts the old key, we move its electronics into the new one
   cut_and_send: 49.9, // both: two separate jobs, so both prices
-  mobile_tech: 169, // technician comes out, cuts and programmes on location
+  mobile_tech: 149, // technician comes out, cuts and programmes on location
 };
 
 export const SERVICE_LABEL: Record<ServiceOption, string> = {
@@ -83,7 +83,7 @@ export const SERVICE_OPTIONS: ServiceOption[] = [
  *
  * Offering all four everywhere would be worse than offering none: there is
  * nothing to transfer into a battery, nothing to programme on a blade, and a
- * customer who pays €169 for a technician to fit a rubber button pad has been
+ * customer who pays €149 for a technician to fit a rubber button pad has been
  * sold something we should not have listed.
  */
 const SERVICES_BY_CATEGORY: Record<string, ServiceOption[]> = {

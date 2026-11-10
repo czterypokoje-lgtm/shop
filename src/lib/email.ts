@@ -1,4 +1,5 @@
 import { SITE_CONFIG } from '@/config/site.config';
+import { SERVICE_LABEL, SERVICE_NEEDS, type ServiceOption } from '@/lib/services';
 
 /**
  * Transactional e-mail.
@@ -90,9 +91,29 @@ interface OrderLine {
   lineTotal: number;
   /** Supplier's article number; office mail only. */
   supplierCode?: string | null;
+  service?: ServiceOption;
 }
 
 const euro = (value: number) => `€${value.toFixed(2).replace('.', ',')}`;
+
+/** What we do with this line, for orders placed with a service. */
+const serviceNote = (i: OrderLine) =>
+  i.service && i.service !== 'product_only' ? ` (${SERVICE_LABEL[i.service]})` : '';
+
+const oldKeyExpected = (items: OrderLine[]) =>
+  items.some((i) => i.service && SERVICE_NEEDS[i.service].oldKey);
+
+/** Where a posted key goes. Set by the office; until then they mail it by hand. */
+const sendInAddress = () => process.env.SEND_IN_ADDRESS?.replace(/\\n/g, '\n').trim();
+
+function oldKeyInstructions(orderNumber: string): string {
+  const address = sendInAddress();
+  return [
+    'U stuurt uw oude sleutel naar ons op.',
+    address ? `Verzendadres:\n${address}` : 'Het verzendadres sturen wij u binnen één werkdag in een aparte e-mail.',
+    `Vermeld uw bestelnummer (${orderNumber}) en stuur een kopie van uw kentekenbewijs mee. Wij sturen alles binnen twee werkdagen na ontvangst terug, verzekerd en met track & trace.`,
+  ].join('\n\n');
+}
 
 /**
  * The confirmation the customer gets once Mollie reports the payment as paid.
@@ -114,7 +135,7 @@ export function orderConfirmation(order: {
   needs_technician: boolean;
 }): Mail {
   const lines = order.items
-    .map((i) => `  ${i.quantity}× ${i.title} — ${euro(i.lineTotal)}`)
+    .map((i) => `  ${i.quantity}× ${i.title}${serviceNote(i)} — ${euro(i.lineTotal)}`)
     .join('\n');
 
   const text = `Beste ${order.name},
@@ -135,9 +156,15 @@ ${order.street}
 ${order.postcode} ${order.city}
 
 ${
-  order.needs_technician
-    ? 'U heeft gekozen voor een monteurbezoek. Wij bellen u binnen één werkdag om een tijd af te spreken. Houd uw kenteken en een legitimatiebewijs bij de hand — zonder eigendomsbewijs werken wij niet aan een voertuig.'
-    : 'Uw bestelling is binnen 3 tot 5 werkdagen bij u. U ontvangt een bericht zodra het pakket onderweg is.'
+  [
+    order.needs_technician
+      ? 'U heeft gekozen voor een monteurbezoek. Wij bellen u binnen één werkdag om een tijd af te spreken. Houd uw kenteken en een legitimatiebewijs bij de hand — zonder eigendomsbewijs werken wij niet aan een voertuig.'
+      : null,
+    oldKeyExpected(order.items) ? oldKeyInstructions(order.order_number) : null,
+    !order.needs_technician && !oldKeyExpected(order.items)
+      ? 'Uw bestelling is binnen 3 tot 5 werkdagen bij u. U ontvangt een bericht zodra het pakket onderweg is.'
+      : null,
+  ].filter(Boolean).join('\n\n')
 }
 
 Bedenktijd: u mag de bestelling binnen 14 dagen na ontvangst retourneren, zolang het artikel ongebruikt is. Uit de verpakking halen en bekijken mag. Sleutels die wij op uw verzoek hebben gefreesd of ingeleerd zijn op maat gemaakt en vallen daarbuiten. Is een sleutel ingeleerd (of is dat geprobeerd), gefreesd, geopend of is er elektronica in overgezet, dan is hij niet meer te verkopen en krijgt u bij retour niets terug. De volledige regeling staat op ${SITE_CONFIG.domain}/verzending-en-retour#retour.
@@ -178,21 +205,24 @@ export function orderNotification(order: {
   total_inc: number;
   needs_technician: boolean;
   items: OrderLine[];
+  kenteken?: string | null;
+  internal_note?: string | null;
 }): Mail {
+  const oldKey = oldKeyExpected(order.items);
   const text = `Nieuwe betaalde bestelling: ${order.order_number}
 
-${order.items.map((i) => `  ${i.quantity}× ${i.title}${i.supplierCode ? `  → bestellen als ${i.supplierCode}` : ''}`).join('\n')}
+${order.items.map((i) => `  ${i.quantity}× ${i.title}${serviceNote(i)}${i.supplierCode ? `  → bestellen als ${i.supplierCode}` : ''}`).join('\n')}
 
 Totaal: ${euro(order.total_inc)}
 Klant: ${order.name} — ${order.email}${order.phone ? ` — ${order.phone}` : ''}
-Bezorging: ${order.postcode} ${order.city}
-${order.needs_technician ? 'MONTEURBEZOEK — bel de klant binnen één werkdag.' : ''}
+Bezorging: ${order.postcode} ${order.city}${order.kenteken ? `\nKenteken: ${order.kenteken}` : ''}
+${order.needs_technician ? 'MONTEURBEZOEK — bel de klant binnen één werkdag.' : ''}${oldKey ? `\nOUDE SLEUTEL OPSTUREN — ${sendInAddress() ? 'adres staat in de bevestiging aan de klant.' : 'mail de klant binnen één werkdag het verzendadres.'}` : ''}${order.internal_note?.includes('Sleutelcode:') ? '\nSleutelcode opgegeven: zie het CRM.' : ''}
 
 Open in het CRM: ${SITE_CONFIG.origin}/admin/orders`;
 
   return {
     to: SITE_CONFIG.email,
-    subject: `${order.needs_technician ? '[MONTEUR] ' : ''}Bestelling ${order.order_number} betaald`,
+    subject: `${order.needs_technician ? '[MONTEUR] ' : ''}${oldKey ? '[OPSTUREN] ' : ''}Bestelling ${order.order_number} betaald`,
     text,
     replyTo: order.email,
   };

@@ -27,7 +27,7 @@ export default async function SearchPage({
   const hits = query ? search(products, query) : [];
 
   return (
-    <div style={{ background: '#f6f4eb', minHeight: '100vh', paddingBottom: '6rem', fontFamily: 'Inter, sans-serif' }}>
+    <div style={{ background: '#f6f4eb', minHeight: '100vh', paddingBottom: '6rem', fontFamily: 'var(--font-main)' }}>
       {/* A search without results is a customer we are about to lose: its own event, to read what they wanted. */}
       {query && <TrackView event={hits.length ? 'search' : 'search_no_results'} tag={['page_type', 'search']} params={{ search_term: query, results: hits.length }} />}
       <div style={{ background: '#fff', padding: '1.5rem 0 2rem', borderBottom: '1px solid #e5e5e5' }}>
@@ -60,7 +60,7 @@ export default async function SearchPage({
             />
             <button
               type="submit"
-              style={{ background: '#b93c20', color: '#fff', border: 'none', padding: '0 1.5rem', borderRadius: '0 4px 4px 0', cursor: 'pointer', fontWeight: 700 }}
+              style={{ background: '#c2410c', color: '#fff', border: 'none', padding: '0 1.5rem', borderRadius: '0 4px 4px 0', cursor: 'pointer', fontWeight: 700 }}
             >
               Zoek
             </button>
@@ -77,7 +77,7 @@ export default async function SearchPage({
             <p style={{ color: '#475569', marginTop: '0.75rem', lineHeight: 1.6 }}>
               Zoek op de artikelcode van uw sleutel (bijvoorbeeld <strong>JPR105E</strong>),
               op merk, of op het soort onderdeel. Weet u het niet zeker?{' '}
-              <Link href="/contact" style={{ color: '#b93c20' }}>
+              <Link href="/contact" style={{ color: '#c2410c' }}>
                 Geef uw kenteken door
               </Link>{' '}
               — dan zoeken wij het voor u op.

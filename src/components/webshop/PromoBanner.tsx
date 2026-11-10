@@ -93,7 +93,7 @@ export default async function PromoBanner() {
       </div>
 
       <div style={{ textAlign: 'center', marginTop: '1.5rem' }}>
-        <Link href="/aanbiedingen" style={{ color: '#b93c20', fontWeight: 700, textDecoration: 'none' }}>
+        <Link href="/aanbiedingen" style={{ color: '#c2410c', fontWeight: 700, textDecoration: 'none' }}>
           Alle aanbiedingen bekijken →
         </Link>
       </div>

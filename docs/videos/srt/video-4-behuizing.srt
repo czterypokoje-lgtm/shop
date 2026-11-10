@@ -1,0 +1,255 @@
+1
+00:00:00,060 --> 00:00:01,500
+Je sleutel werkt nog prima,
+
+2
+00:00:01,860 --> 00:00:03,640
+maar de behuizing is gebroken,
+
+3
+00:00:03,900 --> 00:00:05,520
+de knoppen zijn doorgesleten
+
+4
+00:00:05,600 --> 00:00:07,100
+of de rubberlaag laat los.
+
+5
+00:00:07,780 --> 00:00:08,660
+Dan hoef je geen nieuwe
+
+6
+00:00:08,740 --> 00:00:09,220
+sleutel.
+
+7
+00:00:09,600 --> 00:00:10,940
+Je hebt alleen een nieuw jasje
+
+8
+00:00:11,000 --> 00:00:11,400
+nodig.
+
+9
+00:00:12,160 --> 00:00:13,260
+Het idee is simpel:
+
+10
+00:00:13,800 --> 00:00:14,940
+de elektronica blijft
+
+11
+00:00:14,960 --> 00:00:15,520
+dezelfde.
+
+12
+00:00:16,100 --> 00:00:17,380
+Je haalt de printplaat en de
+
+13
+00:00:17,420 --> 00:00:18,720
+transponder uit de oude
+
+14
+00:00:18,760 --> 00:00:20,720
+behuizing en zet ze over in de
+
+15
+00:00:20,760 --> 00:00:21,080
+nieuwe.
+
+16
+00:00:21,760 --> 00:00:22,860
+Omdat de chip hetzelfde
+
+17
+00:00:22,900 --> 00:00:24,100
+blijft, hoeft er niets
+
+18
+00:00:24,140 --> 00:00:25,040
+ingeleerd te worden.
+
+19
+00:00:25,400 --> 00:00:26,960
+De auto merkt er niets van.
+
+20
+00:00:27,700 --> 00:00:28,520
+Kun je dat zelf?
+
+21
+00:00:29,160 --> 00:00:29,860
+Meestal wel.
+
+22
+00:00:30,400 --> 00:00:31,800
+Je hebt een kleine kruiskop-
+
+23
+00:00:31,900 --> 00:00:33,580
+of torxschroevendraaier nodig,
+
+24
+00:00:34,080 --> 00:00:36,040
+soms een plat plastic hulpstuk
+
+25
+00:00:36,100 --> 00:00:37,400
+om de helften los te wippen,
+
+26
+00:00:37,880 --> 00:00:39,560
+en een rustige tafel met
+
+27
+00:00:39,620 --> 00:00:39,920
+licht.
+
+28
+00:00:40,620 --> 00:00:42,200
+Leg de oude behuizing open
+
+29
+00:00:42,380 --> 00:00:43,920
+naast de nieuwe, zodat je de
+
+30
+00:00:43,960 --> 00:00:45,660
+printplaat er precies zo in
+
+31
+00:00:45,720 --> 00:00:46,920
+legt als hij eruit kwam.
+
+32
+00:00:47,400 --> 00:00:49,300
+Maak een foto vóórdat je iets
+
+33
+00:00:49,340 --> 00:00:51,020
+losmaakt — dat is je
+
+34
+00:00:51,060 --> 00:00:51,820
+naslagwerk.
+
+35
+00:00:52,580 --> 00:00:54,080
+Twee dingen waar het misgaat.
+
+36
+00:00:54,600 --> 00:00:54,800
+Eén:
+
+37
+00:00:55,240 --> 00:00:56,120
+het sleutelblad.
+
+38
+00:00:56,560 --> 00:00:57,520
+Dat moet in de nieuwe
+
+39
+00:00:57,560 --> 00:00:59,460
+behuizing passen én op jouw
+
+40
+00:00:59,520 --> 00:01:00,520
+slot gefreesd worden.
+
+41
+00:01:01,040 --> 00:01:02,920
+Een ongefreesd blad gaat niet
+
+42
+00:01:02,960 --> 00:01:03,480
+in het slot.
+
+43
+00:01:04,120 --> 00:01:05,460
+Wij frezen het voor negentien
+
+44
+00:01:05,500 --> 00:01:07,280
+vijfennegentig — stuur het dan
+
+45
+00:01:07,340 --> 00:01:08,340
+mee in je bestelling.
+
+46
+00:01:08,860 --> 00:01:09,200
+Twee:
+
+47
+00:01:09,640 --> 00:01:11,200
+vergeet de transponder niet.
+
+48
+00:01:11,640 --> 00:01:13,180
+Dat is een los klein blokje
+
+49
+00:01:13,240 --> 00:01:15,040
+dat soms in het blad zelf of
+
+50
+00:01:15,080 --> 00:01:16,040
+in een houdertje zit.
+
+51
+00:01:16,640 --> 00:01:17,520
+Blijft hij in de oude
+
+52
+00:01:17,560 --> 00:01:19,200
+behuizing achter, dan start je
+
+53
+00:01:19,260 --> 00:01:19,800
+auto niet.
+
+54
+00:01:20,610 --> 00:01:22,150
+En nu de behuizing toch open
+
+55
+00:01:22,230 --> 00:01:22,430
+is:
+
+56
+00:01:22,810 --> 00:01:24,030
+zet er meteen een nieuwe
+
+57
+00:01:24,050 --> 00:01:24,750
+batterij in.
+
+58
+00:01:25,210 --> 00:01:26,690
+Die zit er vaak al jaren in,
+
+59
+00:01:27,170 --> 00:01:28,190
+en je wil de sleutel niet
+
+60
+00:01:28,230 --> 00:01:29,730
+volgend jaar weer openmaken.
+
+61
+00:01:30,310 --> 00:01:31,170
+Wil je het niet zelf doen?
+
+62
+00:01:31,670 --> 00:01:32,670
+Dan zetten wij hem voor je
+
+63
+00:01:32,770 --> 00:01:34,130
+over voor negenentwintig
+
+64
+00:01:34,190 --> 00:01:34,990
+vijfennegentig.

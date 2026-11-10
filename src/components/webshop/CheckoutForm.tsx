@@ -71,6 +71,7 @@ export default function CheckoutForm({
    */
   const needsKenteken = totals.lines.some((l) => SERVICE_NEEDS[l.service].kenteken);
   const needsOldKey = totals.lines.some((l) => SERVICE_NEEDS[l.service].oldKey);
+  const needsCut = totals.lines.some((l) => l.service === 'cut_only' || l.service === 'cut_and_send');
 
   // Funnel: begin_checkout when the form is shown, add_shipping_info on submit, add_payment_info when Mollie opens.
   const funnelItems = () => totals.lines.map((l) => ({ item_id: l.slug, item_name: l.title, item_variant: l.service, quantity: l.quantity, price: Math.round((l.lineTotal / l.quantity) * 100) / 100 }));
@@ -107,6 +108,9 @@ export default function CheckoutForm({
           postcode: fd.get('postcode'),
           city: fd.get('city'),
           kenteken: fd.get('kenteken'),
+          keyCode: fd.get('keyCode'),
+          // Only there after statistics consent; lets the server report a sale whose buyer never returns from the bank.
+          gaClientId: document.cookie.match(/(?:^|; )_ga=GA\d\.\d\.(\d+\.\d+)/)?.[1],
         }),
       });
       const json = await res.json();
@@ -150,7 +154,7 @@ export default function CheckoutForm({
 
         <label><span className={styles.label}>Naam *</span><input name="name" required autoComplete="name" className={styles.field} /></label>
         <label><span className={styles.label}>E-mailadres *</span><input name="email" type="email" required autoComplete="email" className={styles.field} /></label>
-        <label><span className={styles.label}>Telefoonnummer</span><input name="phone" type="tel" autoComplete="tel" className={styles.field} /></label>
+        <label><span className={styles.label}>{needsTechnician ? 'Telefoonnummer * (de monteur belt u hierop)' : 'Telefoonnummer'}</span><input name="phone" type="tel" required={needsTechnician} autoComplete="tel" className={styles.field} /></label>
 
         <div className={styles.pair}>
           <label><span className={styles.label}>Postcode *</span><input name="postcode" required autoComplete="postal-code" placeholder="1011 AB" value={postcode} onChange={(e) => setPostcode(e.target.value)} pattern="\s*[1-9][0-9]{3}\s?[a-zA-Z]{2}\s*" title="Nederlandse postcode, bijv. 1011 AB" className={styles.field} /></label>
@@ -167,6 +171,9 @@ export default function CheckoutForm({
                 : 'Voor frezen en overzetten hebben wij uw kenteken nodig — daarmee bepalen wij het juiste sleutelprofiel.'}
             </p>
             <label><span className={styles.label}>Kenteken *</span><input name="kenteken" required placeholder="XX-XXX-X" className={`${styles.field} ${styles.plate}`} /></label>
+            {needsCut && (
+              <label><span className={styles.label}>Sleutelcode (optioneel)</span><input name="keyCode" autoComplete="off" maxLength={40} className={styles.field} /></label>
+            )}
             <p className={styles.small}>
               Wij werken alleen aan een voertuig als u kunt aantonen dat het van u is. Onze
               monteur vraagt ter plaatse om een legitimatie; bij opsturen vragen wij een kopie
@@ -186,8 +193,8 @@ export default function CheckoutForm({
             <p>
               <strong>U stuurt uw oude sleutel naar ons op.</strong> Na uw betaling ontvangt u
               per e-mail het verzendadres en een korte instructie. Wij zetten de elektronica
-              over, frezen de baard en sturen alles binnen twee werkdagen na ontvangst terug —
-              verzekerd en met track &amp; trace.
+              over{needsCut ? ', frezen de baard' : ''} en sturen alles binnen twee werkdagen na
+              ontvangst terug — verzekerd en met track &amp; trace.
             </p>
           </div>
         )}

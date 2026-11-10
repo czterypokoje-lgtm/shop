@@ -162,9 +162,9 @@ export default async function CatalogPage({
               style={{
                 display: 'inline-flex', alignItems: 'center', gap: '.4rem',
                 padding: '.45rem .85rem', borderRadius: 999,
-                border: `1px solid ${active ? '#b93c20' : '#cbd5e1'}`,
+                border: `1px solid ${active ? '#c2410c' : '#cbd5e1'}`,
                 background: active ? '#fff7ed' : '#fff',
-                color: active ? '#b93c20' : '#0f172a',
+                color: active ? '#c2410c' : '#0f172a',
                 fontSize: '.85rem', fontWeight: 700, textDecoration: 'none',
               }}
             >

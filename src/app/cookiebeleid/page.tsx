@@ -49,6 +49,7 @@ const CATEGORIES = [
     rows: [
       ['_gcl_au', 'Google Ads', 'Meet conversies uit advertenties', '90 dagen'],
       ['IDE, test_cookie', 'Google DoubleClick', 'Advertentiemeting en -targeting', 'max. 1 jaar'],
+      ['_fbp, _fbc', 'Meta (Facebook en Instagram)', 'Meet conversies uit advertenties op Facebook en Instagram', '90 dagen'],
     ],
   },
 ];

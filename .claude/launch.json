@@ -1,6 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "shop", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 3000 }
+    { "name": "shop", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 3000 },
+    { "name": "key24-v3", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "/Users/mac/Documents/key24rework/v3", "run", "dev", "--", "-p", "3001"], "port": 3001 }
   ]
 }

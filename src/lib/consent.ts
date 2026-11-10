@@ -10,7 +10,8 @@
  * rely on consent given for a different set of purposes.
  */
 
-export const CONSENT_VERSION = 1;
+// 2: Meta (Facebook / Instagram) added to the marketing category.
+export const CONSENT_VERSION = 2;
 export const CONSENT_KEY = 'as24_consent';
 /** Mirrors the choice into a cookie so the server could read it later if needed. */
 export const CONSENT_COOKIE = 'as24_consent';
@@ -36,8 +37,21 @@ declare global {
     gtag?: (...args: unknown[]) => void;
     clarity?: (...args: unknown[]) => void;
     oaiq?: ((...args: unknown[]) => void) & { q: unknown[][] };
+    fbq?: MetaPixel;
+    _fbq?: MetaPixel;
+    /** Set once this page has initialised the Meta pixel. */
+    __as24MetaPixel?: true;
   }
 }
+
+/** Meta's own stub shape: calls queue up until fbevents.js loads and takes over. */
+type MetaPixel = ((...args: unknown[]) => void) & {
+  callMethod?: (...args: unknown[]) => void;
+  queue: unknown[][];
+  push: MetaPixel;
+  loaded: boolean;
+  version: string;
+};
 
 /**
  * The choice as recorded in the cookie: "10" is statistics yes, marketing no.
@@ -159,6 +173,52 @@ export function applyConsent(state: ConsentState | null): void {
    */
   if (statistics) loadWebshopClarity();
   if (marketing) loadOpenAIPixel();
+  if (marketing) loadMetaPixel();
+  // Consent withdrawn after the pixel loaded: tell it to stop sending.
+  else window.fbq?.('consent', 'revoke');
+}
+
+/**
+ * Meta (Facebook / Instagram) pixel. Like the OpenAI pixel it is not Consent
+ * Mode aware, so it is not loaded at all until marketing consent is granted.
+ *
+ * The ID comes from NEXT_PUBLIC_META_PIXEL_ID (Events Manager → Data sources);
+ * without it nothing loads, so the shop runs unchanged until a pixel exists.
+ * The pixel reports PageView on its own, including on client-side navigation;
+ * shop events (ViewContent, AddToCart, Purchase …) go through lib/track.ts.
+ */
+const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID;
+
+export function loadMetaPixel(): void {
+  if (typeof window === 'undefined' || !META_PIXEL_ID) return;
+  if (!PROD_HOSTNAMES.includes(window.location.hostname)) return;
+  if (window.__as24MetaPixel) {
+    window.fbq?.('consent', 'grant');
+    return;
+  }
+  window.__as24MetaPixel = true;
+
+  if (!window.fbq) {
+    const n = ((...args: unknown[]) => {
+      if (n.callMethod) n.callMethod(...args);
+      else n.queue.push(args);
+    }) as MetaPixel;
+    n.push = n;
+    n.loaded = true;
+    n.version = '2.0';
+    n.queue = [];
+    window.fbq = n;
+    window._fbq = n;
+
+    const s = document.createElement('script');
+    s.id = 'meta-pixel';
+    s.async = true;
+    s.src = 'https://connect.facebook.net/en_US/fbevents.js';
+    document.head.appendChild(s);
+  }
+
+  window.fbq('init', META_PIXEL_ID);
+  window.fbq('track', 'PageView');
 }
 
 /**

@@ -41,9 +41,9 @@ export default function AddToCartButton({
       disabled={disabled}
       style={{
         width: '100%',
-        background: disabled ? '#e2e8f0' : added ? '#15803d' : solid ? '#2a7d2e' : '#fff',
-        color: disabled ? '#94a3b8' : added || solid ? '#fff' : '#2a7d2e',
-        border: solid ? 'none' : '1px solid #2a7d2e',
+        background: disabled ? '#e2e8f0' : added ? '#15803d' : solid ? '#15803d' : '#fff',
+        color: disabled ? '#94a3b8' : added || solid ? '#fff' : '#15803d',
+        border: solid ? 'none' : '1px solid #15803d',
         borderRadius: 4,
         fontWeight: 700,
         fontSize: '0.9rem',
