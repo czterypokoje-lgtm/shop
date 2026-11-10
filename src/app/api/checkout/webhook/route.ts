@@ -1,20 +1,7 @@
 import { NextResponse } from 'next/server';
 import { mollieKey as getMollieKey } from '@/lib/mollieKey';
 import { createClient } from '@supabase/supabase-js';
-import { sendMail, orderConfirmation, orderNotification } from '@/lib/email';
-import { notifySlackOrder } from '@/lib/slack';
-import { reportPurchase } from '@/lib/ga4';
-import { inCoreArea } from '@/lib/serviceArea';
-import { SERVICE_LABEL, SERVICE_NEEDS, type ServiceOption } from '@/lib/services';
-
-interface OrderLine {
-  title: string;
-  quantity: number;
-  lineTotal: number;
-  service?: ServiceOption;
-  slug?: string;
-  unitPrice?: number;
-}
+import { finalizeOrder } from '@/lib/orderFinalize';
 
 /**
  * Mollie payment webhook.
@@ -107,6 +94,12 @@ export async function POST(request: Request) {
      * Paid, but for this order and this amount? The payment is read back from
      * Mollie, so a mismatch means our own order row and payment disagree —
      * leave it pending for the office rather than ship on it.
+     *
+     * 500, not 200. This used to answer 200, which tells Mollie the webhook was
+     * handled and to stop retrying — so the one disagreement a human most needs
+     * to see became permanent and silent, with the order stuck on pending and
+     * nothing left to re-deliver it. A 500 keeps Mollie knocking, and the
+     * console.error above is what the office acts on.
      */
     if (
       next === 'paid' &&
@@ -115,86 +108,20 @@ export async function POST(request: Request) {
         payment.metadata?.orderId !== current.id)
     ) {
       console.error('Paid amount or order does not match', paymentId, payment.amount, current.total_inc);
-      return new NextResponse(null, { status: 200 });
-    }
-
-    // Only ever advance a pending order. A late "expired" callback must not
-    // undo an order that Mollie already reported as paid.
-    const { data: updated, error } = await supabase
-      .from('orders')
-      .update({ status: next, paid_at: next === 'paid' ? new Date().toISOString() : null, mollie_payment_id: paymentId })
-      .eq('id', current.id)
-      .eq('status', 'pending')
-      .select(
-        'order_number, name, email, phone, street, postcode, city, kenteken, internal_note, items, total_inc, shipping_cost, needs_technician'
-      );
-
-    if (error) {
-      console.error('Order status update failed', error);
       return new NextResponse(null, { status: 500 });
     }
 
     /*
-     * Confirm the order to the customer, and tell the office.
+     * Only ever advance a pending order. A late "expired" callback must not
+     * undo an order that Mollie already reported as paid.
      *
-     * Only on the row this call actually moved from pending to paid — Mollie
-     * retries until it gets a 200, and the update matching zero rows is how we
-     * know a retry has already been handled. Without that check every retry
-     * would send another confirmation.
-     *
-     * The mail is awaited but never fails the webhook: Mollie must not keep
-     * retrying a payment that is correctly recorded because an e-mail provider
-     * was briefly down.
+     * The transition, the stock write and the notifications live in
+     * finalizeOrder now, because /bedankt has to be able to do exactly the same
+     * thing when this webhook never arrives. It is idempotent on that single
+     * conditional update, so a retry finding the row already moved reports
+     * moved: false and sends nothing.
      */
-    const order = next === 'paid' ? updated?.[0] : undefined;
-    if (order) {
-      const items = Array.isArray(order.items) ? (order.items as OrderLine[]) : [];
-      const payload = { ...order, items } as Parameters<typeof orderConfirmation>[0];
-
-      /*
-       * A technician visit or a posted key is also a job for the service side,
-       * so it goes into the leads table the rest of the site writes to. Here and
-       * not at checkout: an abandoned payment is not a job.
-       */
-      const needsOldKey = items.some((i) => i.service && SERVICE_NEEDS[i.service].oldKey);
-      const lead = order.needs_technician || needsOldKey
-        ? supabase.from('leads').insert([
-            {
-              brand: 'Webshop',
-              model: items.map((i) => i.title).join(', ').slice(0, 80),
-              // Which of the two brought this lead in — a call-out or a parcel.
-              service: order.needs_technician
-                ? `${SERVICE_LABEL.mobile_tech}${inCoreArea(order.postcode) ? '' : ' (op afspraak, buiten werkgebied)'}`
-                : SERVICE_LABEL.send_in,
-              location: order.postcode,
-              postcode: order.postcode,
-              phone: order.phone,
-              name: order.name,
-              email: order.email,
-              source: 'webshop_service',
-            },
-          ]).then(({ error: leadError }) => { if (leadError) console.error('Lead insert failed', leadError); })
-        : undefined;
-
-      await Promise.allSettled([
-        sendMail(orderConfirmation(payload)),
-        sendMail(orderNotification({ ...payload, phone: order.phone ?? null })),
-        notifySlackOrder({ ...payload, phone: order.phone ?? null }),
-        lead,
-        reportPurchase({
-          clientId: payment.metadata?.gaClientId,
-          orderNumber: order.order_number,
-          value: Number(order.total_inc),
-          shipping: Number(order.shipping_cost),
-          items: items.map((i) => ({
-            item_id: i.slug ?? i.title,
-            item_name: i.title,
-            price: i.unitPrice ?? i.lineTotal / i.quantity,
-            quantity: i.quantity,
-          })),
-        }),
-      ]);
-    }
+    await finalizeOrder(supabase, { orderId: current.id, paymentId, next, gaClientId: payment.metadata?.gaClientId });
 
     return new NextResponse(null, { status: 200 });
   } catch (err) {

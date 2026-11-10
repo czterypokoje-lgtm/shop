@@ -66,7 +66,7 @@ export default function ProductFitmentList({ product }: { product: ShopProduct }
           <div key={make}>
             <Link
               href={`/merk/${slugify(make)}`}
-              style={{ fontSize: '.9rem', fontWeight: 800, color: '#c2410c', textDecoration: 'none' }}
+              style={{ fontSize: '.9rem', fontWeight: 800, color: 'var(--shop-accent)', textDecoration: 'none' }}
             >
               {make}
             </Link>
@@ -92,7 +92,7 @@ export default function ProductFitmentList({ product }: { product: ShopProduct }
 
       <p style={{ fontSize: '.82rem', color: '#475569', margin: '1rem 0 0', lineHeight: 1.5 }}>
         Staat uw model er niet bij, of twijfelt u?{' '}
-        <Link href="/contact" style={{ color: '#c2410c' }}>Stuur ons uw kenteken</Link> — dan
+        <Link href="/contact" style={{ color: 'var(--shop-accent)' }}>Stuur ons uw kenteken</Link> — dan
         zoeken wij de juiste sleutel voor u op.
       </p>
     </section>

@@ -34,6 +34,17 @@ export interface MenuLink {
 
 export interface MenuGroup {
   label: string;
+  /**
+   * A real product photo for this group.
+   *
+   * Coolblue puts a picture beside every menu row because a shopper
+   * recognises the thing faster than they read the word. Here it does more
+   * than that: a customer often cannot name what they have — klapsleutel,
+   * smart key, transponder, behuizing — and picking by sight is the whole
+   * diagnostic. The picture is not decoration on this shop, it is the
+   * cheapest way to stop a wrong order.
+   */
+  image?: string;
   /** Where the heading itself goes — every heading is a real page. */
   href: string;
   /** Rendered as a brand grid rather than a list of links. */
@@ -58,6 +69,7 @@ const keep = (...links: (MenuLink | null)[]): MenuLink[] => links.filter((l): l 
 export const MENU: MenuGroup[] = [
   {
     label: 'Autosleutels',
+    image: '/images/products/p-c1b4c9c216ce.webp',
     href: '/categorie/afstandsbedieningen',
     columns: [
       {
@@ -78,6 +90,7 @@ export const MENU: MenuGroup[] = [
   },
   {
     label: 'Behuizingen',
+    image: '/images/products/p-df1b6316315e.webp',
     href: '/categorie/behuizingen',
     columns: [
       {
@@ -91,6 +104,7 @@ export const MENU: MenuGroup[] = [
   },
   {
     label: 'Onderdelen',
+    image: '/images/products/p-ab54e13e9338.webp',
     href: '/categorie/printplaten',
     columns: [
       {
@@ -106,6 +120,7 @@ export const MENU: MenuGroup[] = [
   },
   {
     label: 'Universele sleutels',
+    image: '/images/products/p-ec063bab16a0.webp',
     href: '/categorie/universal-remotes',
     columns: [
       {

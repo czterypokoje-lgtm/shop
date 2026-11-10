@@ -104,7 +104,7 @@ export default function TermsPage() {
           retour trekken wij de waardevermindering af. Wij mogen met terugbetalen wachten tot wij
           het artikel hebben ontvangen (BW 6:230r lid 4). Voor zakelijke klanten is herroeping
           uitgesloten. De volledige regeling staat op{' '}
-          <Link href="/verzending-en-retour" style={{ color: '#c2410c' }}>verzending en retour</Link>.
+          <Link href="/verzending-en-retour" style={{ color: 'var(--shop-accent)' }}>verzending en retour</Link>.
         </p>
 
         <h2 style={h2}>7. Garantie en conformiteit</h2>

@@ -39,9 +39,9 @@
 }
 
 .cta {
-  width: 100%; background: var(--shop-buy, #15803d); color: #fff; border: none; padding: 1.1rem 2rem;
-  font-size: 1.3rem; font-weight: 700; border-radius: 6px; cursor: pointer;
-  box-shadow: 0 4px 6px -1px rgba(42, 125, 46, 0.25);
+  width: 100%; background: var(--shop-buy, #2a7d2e); color: #fff; border: none; padding: 1.1rem 2rem;
+  font-size: 1.3rem; font-weight: 700; border-radius: var(--shop-radius); cursor: pointer;
+  box-shadow: inset 0 -2px 0 0 var(--shop-buy-dark);
 }
 .cta:hover:not(:disabled) { background: var(--shop-buy-dark, #166534); }
 .cta:disabled { background: var(--shop-line); box-shadow: none; cursor: not-allowed; }
@@ -98,3 +98,14 @@
 .payLogos { flex-wrap: wrap; }
 .serviceHint { margin: .5rem 0 0; font-size: .85rem; color: #64748b; min-height: 1em; }
 .h3Sub { font-weight: 500; font-size: .85rem; color: #64748b; }
+
+/*
+ * A benefit, stated in green and separate from the price.
+ *
+ * The Klarna pattern: cashback sits under the price in green, as its own fact.
+ * It reads as a gain without implying a former price — which matters here,
+ * because under the Omnibus Directive a strikethrough must be this shop's own
+ * lowest price from the previous 30 days, and `marketPrice` in this codebase
+ * is a COMPETITOR's price. Green benefit: safe. Fake "was": unlawful.
+ */
+.benefit { color: var(--shop-ok); font-weight: 700; }

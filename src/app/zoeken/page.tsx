@@ -60,7 +60,7 @@ export default async function SearchPage({
             />
             <button
               type="submit"
-              style={{ background: '#c2410c', color: '#fff', border: 'none', padding: '0 1.5rem', borderRadius: '0 4px 4px 0', cursor: 'pointer', fontWeight: 700 }}
+              style={{ background: 'var(--shop-accent)', color: '#fff', border: 'none', padding: '0 1.5rem', borderRadius: '0 4px 4px 0', cursor: 'pointer', fontWeight: 700 }}
             >
               Zoek
             </button>
@@ -77,7 +77,7 @@ export default async function SearchPage({
             <p style={{ color: '#475569', marginTop: '0.75rem', lineHeight: 1.6 }}>
               Zoek op de artikelcode van uw sleutel (bijvoorbeeld <strong>JPR105E</strong>),
               op merk, of op het soort onderdeel. Weet u het niet zeker?{' '}
-              <Link href="/contact" style={{ color: '#c2410c' }}>
+              <Link href="/contact" style={{ color: 'var(--shop-accent)' }}>
                 Geef uw kenteken door
               </Link>{' '}
               — dan zoeken wij het voor u op.

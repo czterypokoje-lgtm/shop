@@ -13,17 +13,17 @@
 .jump { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.25rem; }
 .jump a { background: #fff; border: 1px solid #e6dccf; border-radius: 999px; padding: .4rem .85rem; text-decoration: none; color: #1f2937; font-weight: 600; font-size: .92rem; }
 .jump a span { color: #94a3b8; font-weight: 500; }
-.jump a:hover { border-color: #c2410c; color: #c2410c; }
+.jump a:hover { border-color: var(--shop-accent); color: var(--shop-accent); }
 .group { margin: 1.5rem 0 2rem; scroll-margin-top: 90px; }
 .group h2 { font-size: clamp(1.2rem, 2.4vw, 1.5rem); color: #111827; margin: 0 0 1rem; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
-.faq { margin-top: 2.5rem; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 1.25rem 1.5rem; }
+.faq { margin-top: 2.5rem; background: #fff; border: 1px solid #e5e7eb; border-radius: var(--shop-radius); padding: 1.25rem 1.5rem; }
 .faq h2 { margin: 0 0 .75rem; font-size: 1.3rem; }
 .faq details { border-top: 1px solid #eef0f3; padding: .75rem 0; }
 .faq summary { cursor: pointer; font-weight: 700; color: #111827; }
 .faq p { margin: .5rem 0 0; color: #475569; line-height: 1.6; }
 .back { margin-top: 1.5rem; }
-.back a { color: #c2410c; font-weight: 700; text-decoration: none; }
+.back a { color: var(--shop-accent); font-weight: 700; text-decoration: none; }
 @media (max-width: 900px) {
   .heroGrid { grid-template-columns: minmax(0, 1fr); }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
