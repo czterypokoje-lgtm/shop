@@ -105,7 +105,7 @@ export default function AccountClient({ isB2B }: { isB2B: boolean }) {
           type="submit"
           disabled={loading}
           style={{
-            background: '#b93c20', color: '#fff', fontWeight: 700, fontSize: '1.1rem',
+            background: 'var(--shop-accent)', color: '#fff', fontWeight: 700, fontSize: '1.1rem',
             padding: '0.8rem', borderRadius: 8, border: 'none', cursor: 'pointer', marginTop: '0.5rem',
             opacity: loading ? 0.7 : 1
           }}
@@ -114,7 +114,7 @@ export default function AccountClient({ isB2B }: { isB2B: boolean }) {
         </button>
 
         <p style={{ fontSize: '0.85rem', color: '#64748b', textAlign: 'center', marginTop: '1rem' }}>
-          Consument? U heeft geen account nodig om te bestellen. <Link href="/catalogus" style={{ color: '#b93c20', fontWeight: 600 }}>Ga naar de catalogus</Link>.
+          Consument? U heeft geen account nodig om te bestellen. <Link href="/catalogus" style={{ color: 'var(--shop-accent)', fontWeight: 600 }}>Ga naar de catalogus</Link>.
         </p>
       </form>
     </div>

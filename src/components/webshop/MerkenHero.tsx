@@ -139,7 +139,7 @@ export default function MerkenHero() {
                 <Link
                   key={href}
                   href={href}
-                  style={{ fontSize: '0.75rem', fontWeight: 700, color: accent ? '#b93c20' : '#475569', textDecoration: 'none', textTransform: 'uppercase', letterSpacing: '0.5px' }}
+                  style={{ fontSize: '0.75rem', fontWeight: 700, color: accent ? 'var(--shop-accent)' : '#475569', textDecoration: 'none', textTransform: 'uppercase', letterSpacing: '0.5px' }}
                 >
                   {label}
                 </Link>

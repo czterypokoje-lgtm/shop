@@ -1,5 +1,7 @@
 'use client';
 import { CORE_PROVINCES } from '@/lib/serviceArea';
+import WhatWeNeed from './WhatWeNeed';
+import DeliveryPromise from './DeliveryPromise';
 import { PAYMENT_METHODS } from '@/lib/payments';
 import { LOGOS } from '@/components/webshop/PaymentMethods';
 import { withBase } from '@/lib/base';
@@ -100,7 +102,7 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
           {inStock ? <polyline points="20 6 9 17 4 12" /> : <><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></>}
         </svg>
-        {inStock ? 'Op voorraad · levertijd 3–5 werkdagen' : 'Uitverkocht'}
+        <DeliveryPromise inStock={inStock} />
       </div>
 
       <hr className={styles.rule} />
@@ -118,7 +120,7 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
           <svg className={styles.tag} width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.4 11.6 12.4 2.6A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7c0 .5.2 1 .6 1.4l9 9a2 2 0 0 0 2.8 0l7-7a2 2 0 0 0 0-2.8ZM6.5 8a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z" /></svg>
           <span>
             {servicePriceTotal >= FREE_SHIPPING_FROM
-              ? <><b className={styles.offer}>Gratis verzending</b> bij deze bestelling</>
+              ? <><b className={styles.benefit}>✓ Gratis verzending</b> bij deze bestelling</>
               : <>Nog <b className={styles.offer}>{formatPrice(FREE_SHIPPING_FROM - servicePriceTotal)}</b> tot gratis verzending <span className={styles.shipNote}>(verzending {formatPrice(SHIPPING_COST)})</span></>}
           </span>
         </div>
@@ -173,6 +175,8 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
           )}
         </div>
       )}
+
+      <WhatWeNeed service={purchaseType} />
 
       <button id="buy-cta" type="button" className={styles.cta} disabled={!inStock} onClick={handleAdd}>
         {!inStock ? 'Uitverkocht' : added ? 'Toegevoegd ✓' : 'In winkelmand'}

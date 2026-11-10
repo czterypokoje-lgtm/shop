@@ -130,7 +130,7 @@ export default function ShippingReturnsPage() {
         <ol style={{ ...p, paddingLeft: '1.2rem' }}>
           <li>
             Meld de retour binnen 14 dagen na ontvangst via{' '}
-            <a href={`mailto:${SITE_CONFIG.email}`} style={{ color: '#b93c20' }}>{SITE_CONFIG.email}</a>{' '}
+            <a href={`mailto:${SITE_CONFIG.email}`} style={{ color: 'var(--shop-accent)' }}>{SITE_CONFIG.email}</a>{' '}
             of {SITE_CONFIG.phone}, met uw bestelnummer.
           </li>
           <li>
@@ -153,7 +153,7 @@ export default function ShippingReturnsPage() {
             href="https://www.consuwijzer.nl/thema/modelformulier-voor-herroeping"
             target="_blank"
             rel="noopener noreferrer"
-            style={{ color: '#b93c20' }}
+            style={{ color: 'var(--shop-accent)' }}
           >
             modelformulier voor herroeping
           </a>{' '}
@@ -185,16 +185,16 @@ export default function ShippingReturnsPage() {
         <h2 style={h2}>Klacht of vraag</h2>
         <p style={p}>
           Bel {SITE_CONFIG.phone} of mail{' '}
-          <a href={`mailto:${SITE_CONFIG.email}`} style={{ color: '#b93c20' }}>{SITE_CONFIG.email}</a>.
+          <a href={`mailto:${SITE_CONFIG.email}`} style={{ color: 'var(--shop-accent)' }}>{SITE_CONFIG.email}</a>.
           Wij reageren binnen twee werkdagen. Komen wij er samen niet uit, dan kunt u uw geschil voorleggen aan de bevoegde
           Nederlandse rechter.
         </p>
 
         <p style={{ ...p, marginTop: '2.5rem', fontSize: '.9rem', color: '#64748b' }}>
           Zie ook onze{' '}
-          <Link href="/algemene-voorwaarden" style={{ color: '#b93c20' }}>algemene voorwaarden</Link>{' '}
+          <Link href="/algemene-voorwaarden" style={{ color: 'var(--shop-accent)' }}>algemene voorwaarden</Link>{' '}
           en ons{' '}
-          <Link href="/privacybeleid" style={{ color: '#b93c20' }}>privacybeleid</Link>.
+          <Link href="/privacybeleid" style={{ color: 'var(--shop-accent)' }}>privacybeleid</Link>.
         </p>
       </div>
     </main>

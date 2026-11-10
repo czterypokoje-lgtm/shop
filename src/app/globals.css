@@ -121,7 +121,7 @@ body {
   font-size: 1rem;
   line-height: 1.6;
   color: var(--color-text-primary);
-  background: var(--color-bg);
+  background: var(--shop-page);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
@@ -583,7 +583,7 @@ details[open] summary { color: var(--orange-500); }
   margin-top: 3rem;
   padding: 2rem;
   background: #f8fafc;
-  border-radius: 12px;
+  border-radius: var(--shop-radius);
   border: 1px solid #e2e8f0;
 }
 .seo-hub-grid {
@@ -619,7 +619,7 @@ details[open] summary { color: var(--orange-500); }
   padding: 2rem;
   background: #ffffff;
   border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  border-radius: var(--shop-radius);
   line-height: 1.8;
   color: #334155;
 }
@@ -668,7 +668,27 @@ details[open] summary { color: var(--orange-500); }
   --shop-warn-ink: #92400e;
   --shop-warn-bg: #fffbeb;
   --shop-warn-line: #fcd34d;
-  --shop-radius: 8px;
+
+  /* ── design-system additions ──────────────────────────────────────
+   * One radius. Twelve is what makes a UI read as assembled.          */
+  --shop-radius: 4px;
+  --shop-radius-pill: 999px;
+  /* The page is tinted and cards are white: that ground-figure
+   * relationship is where depth comes from, not borders on everything. */
+  --shop-page: #f8fafc;
+  --shop-surface: #ffffff;
+  --shop-sunk: #f1f5f9;
+  /* Control outlines need 3:1 to be legal. --shop-line is 1.42:1.      */
+  --shop-line-control: #7c8ba1;
+  /* The 2px lip under a primary button, and the pressed state.         */
+  --shop-accent-press: #a63317;
+  --shop-lip: inset 0 -2px 0 0 #a63317;
+  --shop-focus: #b93c20;
+  --shop-danger: #c0392b;
+  --shop-danger-bg: #fdecea;
+  --shop-ok-bg: #ecfdf3;
+  --shop-shadow-raised: 0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06);
+  --shop-shadow-overlay: 0 12px 32px rgba(15,23,42,.16);
 }
 
 .webshop-hero {
@@ -759,7 +779,7 @@ details[open] summary { color: var(--orange-500); }
   gap: 1.5rem 3rem;
   padding: 1.5rem;
   background: #fff;
-  border-radius: 12px;
+  border-radius: var(--shop-radius);
   box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
   margin-top: -2rem;
   position: relative;
@@ -798,7 +818,7 @@ details[open] summary { color: var(--orange-500); }
 .category-card {
   background: #fff;
   border: 1px solid #e8eaee;
-  border-radius: 14px;
+  border-radius: var(--shop-radius);
   padding: 1.25rem 1rem 1.1rem;
   display: flex;
   flex-direction: column;
@@ -821,7 +841,7 @@ details[open] summary { color: var(--orange-500); }
 .category-card-meta strong { color: #b93c20; font-weight: 700; }
 .category-card-btn {
   margin-top: auto; display: inline-flex; align-items: center; justify-content: center;
-  min-height: 40px; padding: 0 1.4rem; border: 1.5px solid #1e293b; border-radius: 8px;
+  min-height: 40px; padding: 0 1.4rem; border: 1.5px solid #1e293b; border-radius: var(--shop-radius);
   font-size: .9rem; font-weight: 600; color: #1e293b; background: #fff;
   transition: background .2s, color .2s, border-color .2s;
 }
@@ -834,7 +854,7 @@ details[open] summary { color: var(--orange-500); }
 
 .product-card {
   background: #fff;
-  border-radius: 16px;
+  border-radius: var(--shop-radius);
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
@@ -957,7 +977,7 @@ details[open] summary { color: var(--orange-500); }
   gap: 2rem;
   background: #fff;
   border: 1px solid #e5e5e5;
-  border-radius: 12px;
+  border-radius: var(--shop-radius);
   padding: 1.5rem;
   margin-bottom: 1rem;
 }
@@ -1232,7 +1252,7 @@ details[open] summary { color: var(--orange-500); }
   background: #b93c20;
   color: #fff;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--shop-radius);
   padding: 0.8rem 1.1rem;
   font-size: 0.95rem;
   font-weight: 700;
@@ -1288,7 +1308,7 @@ details[open] summary { color: var(--orange-500); }
   -webkit-overflow-scrolling: touch;
   background: #fff;
   border: 1px solid #e5e5e5;
-  border-radius: 12px;
+  border-radius: var(--shop-radius);
 }
 .shop-compare {
   border-collapse: collapse;
@@ -1373,7 +1393,7 @@ details[open] summary { color: var(--orange-500); }
   min-width: 200px;
   background: #fff;
   border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  border-radius: var(--shop-radius);
   box-shadow: 0 8px 20px rgba(15, 23, 42, .12);
   padding: .35rem;
   display: flex;
@@ -1383,7 +1403,7 @@ details[open] summary { color: var(--orange-500); }
 .shop-sort-opt, .shop-sort-optOn {
   display: block;
   padding: .5rem .6rem;
-  border-radius: 6px;
+  border-radius: var(--shop-radius);
   font-size: .85rem;
   text-decoration: none;
   color: #334155;
@@ -1445,7 +1465,7 @@ details[open] summary { color: var(--orange-500); }
     padding: .7rem 1rem;
     background: #fff;
     border: 1px solid #cbd5e1;
-    border-radius: 8px;
+    border-radius: var(--shop-radius);
     font: inherit;
     font-weight: 700;
     color: #0f172a;
@@ -1541,7 +1561,7 @@ details[open] summary { color: var(--orange-500); }
     min-height: 48px;
     background: #b93c20;
     color: #fff;
-    border-radius: 6px;
+    border-radius: var(--shop-radius);
     font-weight: 700;
     cursor: pointer;
   }
@@ -1763,7 +1783,7 @@ details[open] summary { color: var(--orange-500); }
   padding: .6rem .9rem;
   background: #fff;
   border: 1px solid #e2e8f0;
-  border-radius: 10px;
+  border-radius: var(--shop-radius);
   text-decoration: none;
   color: var(--webshop-dark);
   transition: border-color .15s, transform .15s;
@@ -1911,7 +1931,7 @@ details[open] summary { color: var(--orange-500); }
 }
 
 /* Every logo on the same white tile, so eight different marks read as one row. */
-.pay-tile { width: 76px; height: 48px; display: flex; align-items: center; justify-content: center; padding: 0 10px; box-sizing: border-box; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; margin: 0; transition: border-color .15s, box-shadow .15s; }
+.pay-tile { width: 76px; height: 48px; display: flex; align-items: center; justify-content: center; padding: 0 10px; box-sizing: border-box; background: #fff; border: 1px solid #e5e7eb; border-radius: var(--shop-radius); margin: 0; transition: border-color .15s, box-shadow .15s; }
 .pay-tile:hover { border-color: #cbd5e1; box-shadow: 0 4px 12px rgba(15, 23, 42, .08); }
 .pay-tile img { width: 100%; height: 30px; object-fit: contain; display: block; }
 .pay-strip--compact .pay-tile { width: 60px; height: 40px; padding: 0 8px; }
@@ -2023,7 +2043,7 @@ details[open] summary { color: var(--orange-500); }
   display: block;
   padding: .5rem .6rem;
   margin: 0 -.6rem;
-  border-radius: 7px;
+  border-radius: var(--shop-radius);
   text-decoration: none;
   color: #0f172a;
   transition: background .12s;
@@ -2062,7 +2082,7 @@ details[open] summary { color: var(--orange-500); }
   gap: .75rem;
   padding: .4rem .6rem;
   margin: 0 -.6rem;
-  border-radius: 7px;
+  border-radius: var(--shop-radius);
   font-size: .92rem;
   font-weight: 600;
   color: #0f172a;
@@ -2221,7 +2241,7 @@ body.as24-chat-open #floating-wa-btn { display: none !important; }
   .webshop-hero-visual { align-self: stretch; position: relative; display: flex; align-items: flex-end; justify-content: center; margin-bottom: -3rem; min-height: 100%; }
   .webshop-hero-visual::before { content: ''; position: absolute; inset: auto 0 0 6%; height: 82%; border-radius: 32px 32px 0 0; background: linear-gradient(160deg, #f8dfcf 0%, #f1c8b2 100%); z-index: 0; }
   .webshop-hero-visual img { position: relative; z-index: 1; height: clamp(520px, 44vw, 660px); max-height: none; width: auto; max-width: 100%; object-fit: contain; object-position: bottom; }
-  .webshop-hero-badge { position: absolute; z-index: 2; left: 0; bottom: 14%; display: flex; flex-direction: column; gap: .1rem; background: #fff; border-radius: 14px; padding: .75rem 1rem; box-shadow: 0 10px 28px rgba(15, 23, 42, .12); text-decoration: none; color: #111827; font-size: .85rem; }
+  .webshop-hero-badge { position: absolute; z-index: 2; left: 0; bottom: 14%; display: flex; flex-direction: column; gap: .1rem; background: #fff; border-radius: var(--shop-radius); padding: .75rem 1rem; box-shadow: 0 10px 28px rgba(15, 23, 42, .12); text-decoration: none; color: #111827; font-size: .85rem; }
   .webshop-hero-badge strong { font-size: 1rem; color: #15803d; }
   .webshop-hero-badge span { color: #475569; }
   .webshop-hero-badge:hover strong { text-decoration: underline; }
@@ -2242,4 +2262,86 @@ body.as24-chat-open #floating-wa-btn { display: none !important; }
   .shop-sticky-buy-usps b { color: #c2410c; }
   .shop-sticky-buy-price { order: 2; margin-left: auto; font-size: 1.3rem; }
   .shop-sticky-buy-btn { padding: .85rem 1.6rem; font-size: 1rem; }
+}
+
+/* ── Design system: button physics and focus ───────────────────────────
+ * A primary button is an object you press, not a painted rectangle. The
+ * lip is a 2px darker inset edge; on :active it is removed and the button
+ * drops 1px, so the press is felt rather than merely coloured.
+ * Pair with 2px extra bottom padding so the label stays optically centred.
+ */
+[class*="primary"]:active,
+[class*="submit"]:active,
+[class*="cta"]:active,
+[class*="favBtn"]:active,
+[class*="go"]:active {
+  box-shadow: none !important;
+  transform: translateY(1px);
+}
+
+/* Focus was styled in 2 of 30 stylesheets. The EU Accessibility Act covers
+ * e-commerce, so this is a legal floor, not a preference. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--shop-focus);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* The buy button keeps its green — that is the convention, and Coolblue's own
+ * CTA is green (#008A00) against an orange brand. It gains the same physics as
+ * every other primary: a 2px darker lip, removed on press. */
+.shop-sticky-buy-btn,
+.shop-buy-btn {
+  box-shadow: inset 0 -2px 0 0 var(--shop-buy-dark);
+  border-radius: var(--shop-radius);
+}
+.shop-sticky-buy-btn:active:not(:disabled),
+.shop-buy-btn:active:not(:disabled) {
+  box-shadow: none;
+  transform: translateY(1px);
+}
+
+/* ── Display face ──────────────────────────────────────────────────────
+ * A serif for product titles and section headings, sans for everything
+ * else — the pairing Etsy and Vestiaire both use, and the thing that stops
+ * a page reading as generated. IBM Plex Serif keeps it inside the family
+ * already loaded, so it is one extra Google Fonts family, not a new vendor.
+ * Restricted to headings on purpose: serif body copy at 15px would hurt
+ * scanning on a parts catalogue.
+ */
+:root { --font-display: 'IBM Plex Serif', Georgia, 'Times New Roman', serif; }
+
+h1, h2,
+.shop-section-title,
+[class*="ProductBuyBox-module"][class*="title"],
+[class*="page-module"][class*="title"] {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* ── Menu rows with a picture ──────────────────────────────────────────
+ * Coolblue sets a photo beside every category because recognition beats
+ * reading. On a car-key shop it earns more than speed: a customer who
+ * cannot name a klapsleutel can still point at one, so the picture is the
+ * first step of the fitment check rather than an ornament.
+ */
+.shop-menu-group > summary { display: flex; align-items: center; gap: 0.85rem; }
+.shop-menu-thumb {
+  flex: 0 0 56px;
+  width: 56px; height: 56px;
+  object-fit: contain;
+  background: var(--shop-sunk, #f1f5f9);
+  border-radius: var(--shop-radius);
+  padding: 4px;
 }

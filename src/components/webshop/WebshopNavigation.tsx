@@ -103,7 +103,7 @@ export default function WebshopNavigation() {
                the field takes focus, and it never zooms back out. */
             style={{ width: '100%', minWidth: 0, padding: '0.7rem 0.9rem', border: '2px solid #94a3b8', borderRadius: '4px 0 0 4px', fontSize: '16px', outline: 'none' }}
           />
-          <button type="submit" aria-label="Zoeken" style={{ background: '#b93c20', color: '#fff', border: 'none', padding: '0 1.5rem', borderRadius: '0 4px 4px 0', cursor: 'pointer' }}>
+          <button type="submit" aria-label="Zoeken" style={{ background: 'var(--shop-accent)', color: '#fff', border: 'none', padding: '0 1.5rem', borderRadius: '0 4px 4px 0', cursor: 'pointer' }}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
           </button>
         </form>
@@ -114,11 +114,11 @@ export default function WebshopNavigation() {
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
             <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Account</span>
           </Link>
-          <Link href="/winkelmand" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.25rem', textDecoration: 'none', color: '#b93c20' }}>
+          <Link href="/winkelmand" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.25rem', textDecoration: 'none', color: 'var(--shop-accent)' }}>
             <div style={{ position: 'relative' }}>
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
               {cartCount > 0 && (
-                <span style={{ position: 'absolute', top: '-6px', right: '-8px', background: '#b93c20', color: '#fff', fontSize: '0.7rem', fontWeight: 800, borderRadius: '50%', width: '18px', height: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{cartCount}</span>
+                <span style={{ position: 'absolute', top: '-6px', right: '-8px', background: 'var(--shop-accent)', color: '#fff', fontSize: '0.7rem', fontWeight: 800, borderRadius: '50%', width: '18px', height: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{cartCount}</span>
               )}
             </div>
             <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Winkelmand</span>
@@ -285,7 +285,18 @@ export default function WebshopNavigation() {
           */}
           {MENU.map((group) => (
             <details key={group.label} className="shop-menu-group">
-              <summary>{group.label}</summary>
+              {/*
+                Picture beside the label: the customer who cannot name what
+                they have picks it out by sight. Decorative to a screen reader
+                — the label already says it — so alt is empty.
+              */}
+              <summary>
+                {group.image && (
+                  <img src={group.image} alt="" loading="lazy" width={56} height={56}
+                       className="shop-menu-thumb" />
+                )}
+                <span>{group.label}</span>
+              </summary>
               {group.variant === 'brands' ? (
                 <Link href="/merken" className="shop-menu-link" onClick={() => setMenuOpen(false)}>
                   Alle merken
