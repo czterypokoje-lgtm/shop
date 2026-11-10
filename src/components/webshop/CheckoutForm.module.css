@@ -1,13 +1,46 @@
 .grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 1.5rem; align-items: start; }
-.card { background: #fff; border: 1px solid #e5e7eb; border-radius: var(--shop-radius); padding: 1.25rem; display: grid; gap: 0.9rem; }
-.summary { position: sticky; top: 20px; gap: 0; }
+.main { display: grid; gap: 1rem; min-width: 0; }
+.card { background: #fff; border: 1px solid var(--shop-line-soft); border-radius: var(--shop-radius); padding: 1.25rem; display: grid; gap: 0.9rem; }
+/* An author `display` beats the UA's [hidden] rule, so say it again here —
+   without this every step renders at once. */
+.panel[hidden] { display: none; }
+.panel { border: 1px solid var(--shop-line-soft); margin: 0; min-width: 0; }
+.summary { position: sticky; top: 20px; gap: 0; padding: 0; }
 .h2 { font-size: 1.05rem; font-weight: 800; color: var(--shop-ink); margin: 0 0 0.25rem; }
-.summary .h2 { margin-bottom: 0.9rem; }
+.h2:focus-visible { outline: 2px solid var(--shop-accent); outline-offset: 3px; border-radius: 3px; }
+.lede { font-size: 0.87rem; color: var(--shop-muted); margin: 0 0 0.3rem; line-height: 1.55; }
+
+/* ── progress ── */
+/* Progress, the Etsy way: monochrome, so no colour is spent on navigation
+   and the accent still means "press this" when it finally appears.
+   Done is a check, current is filled, upcoming is hollow. */
+.progress { list-style: none; display: flex; gap: 0; margin: 0 0 1.1rem; padding: 0; font-size: 0.82rem; }
+.progress li { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; flex: 1; min-width: 0; color: var(--shop-faint); position: relative; }
+/* the connecting rule, drawn behind the markers */
+.progress li::before { content: ""; position: absolute; top: 0.65rem; left: -50%; width: 100%; height: 2px; background: var(--shop-line-soft); }
+.progress li:first-child::before { display: none; }
+.progress li.done::before, .progress li.now::before { background: var(--shop-ink); }
+.dot { position: relative; z-index: 1; flex: 0 0 auto; width: 1.3rem; height: 1.3rem; border-radius: 50%;
+       background: var(--shop-bg-soft); border: 2px solid var(--shop-line); color: transparent;
+       display: grid; place-items: center; font-size: 0.7rem; font-weight: 700; }
+.stepName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.now { color: var(--shop-ink); font-weight: 700; }
+.now .dot { background: var(--shop-ink); border-color: var(--shop-ink); color: #fff; }
+.done { color: var(--shop-ink-2); }
+.done .dot { background: var(--shop-bg-soft); border-color: var(--shop-ink); color: var(--shop-ink); }
+
+/* ── fields ── */
 .label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--shop-ink-2); margin-bottom: 0.3rem; }
 .field { width: 100%; padding: 0.7rem 0.8rem; border: 1.5px solid var(--shop-line); border-radius: var(--shop-radius); font-size: 1rem; font-family: inherit; box-sizing: border-box; }
 .field:focus { outline: none; border-color: var(--shop-ink-2); }
+.field:focus-visible { outline: 2px solid var(--shop-accent); outline-offset: 1px; }
+.field[aria-invalid='true'] { border-color: #c0392b; background: #fffbfa; }
 .plate { text-transform: uppercase; }
+.plateText { font-weight: 700; letter-spacing: 0.04em; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+.fieldError { display: block; margin-top: 0.35rem; font-size: 0.8rem; line-height: 1.45; color: #a01f16; font-weight: 600; }
+.hint { display: block; margin-top: 0.35rem; font-size: 0.78rem; color: var(--shop-faint); line-height: 1.5; }
+
 .warn, .info { border-radius: var(--shop-radius); padding: 0.9rem 1rem; font-size: 0.87rem; line-height: 1.55; }
 .warn { background: #fdf6e3; border: 1px solid #f0d9a0; color: #7a5a06; }
 .warn p { margin: 0 0 0.6rem; }
@@ -15,27 +48,83 @@
 .info p { margin: 0; }
 .small { font-size: 0.8rem; margin: 0.6rem 0 0 !important; }
 .honeypot { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.carNote { margin: 0; background: #f1f8f3; border: 1px solid #c6e4cf; color: #1d4d2b; border-radius: var(--shop-radius); padding: 0.7rem 0.9rem; font-size: 0.85rem; line-height: 1.5; }
+
+/* ── review step ── */
+.review { margin: 0; display: grid; gap: 0.85rem; font-size: 0.88rem; }
+.review dt { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--shop-faint); margin-bottom: 0.2rem; }
+.review dd { margin: 0; color: var(--shop-ink-2); line-height: 1.55; }
+.change { display: block; margin-top: 0.3rem; background: none; border: none; padding: 0; font: inherit; font-size: 0.82rem; font-weight: 700; color: var(--shop-accent); text-decoration: underline; cursor: pointer; }
+.trust { list-style: none; margin: 0; padding: 0.9rem 1rem; display: grid; gap: 0.45rem; background: #f8fafc; border: 1px solid var(--shop-line-soft); border-radius: var(--shop-radius); font-size: 0.83rem; line-height: 1.5; color: var(--shop-ink-2); }
+.trust a { color: var(--shop-accent); }
 .terms { font-size: 0.78rem; color: var(--shop-faint); margin: 0; line-height: 1.6; }
 .terms a { color: inherit; }
+
+/* ── basket summary ── */
+/*
+ * Open on every width, and collapsible on every width. An earlier version
+ * forced the body visible above 900px so a summary closed on a phone could not
+ * stay hidden after a resize — but `display: block` does not beat
+ * ::details-content in current browsers, so the body collapsed anyway and the
+ * summary had pointer-events: none, which left no way to open it again. A
+ * disclosure that simply works the same everywhere has no such corner.
+ */
+.disclosure { padding: 1.25rem; }
+.disclosureHead { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; cursor: pointer; }
+.disclosureHead .h2 { margin: 0; }
+.headTotal { font-weight: 800; color: var(--shop-ink); }
+.disclosureBody { margin-top: 0.9rem; }
 .lines { list-style: none; margin: 0 0 0.9rem; padding: 0; display: grid; gap: 0.55rem; font-size: 0.85rem; color: var(--shop-ink-2); }
 .lines li { display: flex; justify-content: space-between; gap: 0.75rem; }
 .service { display: block; color: var(--shop-faint); font-size: 0.78rem; }
 .amount { font-weight: 600; white-space: nowrap; color: var(--shop-ink); }
-.totals { margin: 0; display: grid; gap: 0.4rem; font-size: 0.88rem; border-top: 1px solid #e5e7eb; padding-top: 0.7rem; }
+.totals { margin: 0; display: grid; gap: 0.4rem; font-size: 0.88rem; border-top: 1px solid var(--shop-line-soft); padding-top: 0.7rem; }
 .totals div { display: flex; justify-content: space-between; }
 .totals dt { color: var(--shop-muted); }
 .totals dd { margin: 0; }
 .grand { font-weight: 800; font-size: 1.1rem; color: var(--shop-ink); }
 .grand dt { color: var(--shop-ink); }
 .vat { font-size: 0.76rem; color: var(--shop-faint); }
-.error { margin: 0.9rem 0 0; background: #fbe9e6; border: 1px solid #f0bdb2; color: #a01f16; border-radius: var(--shop-radius); padding: 0.7rem 0.8rem; font-size: 0.85rem; line-height: 1.55; }
-.submit { width: 100%; margin-top: 1rem; background: var(--shop-accent); color: #fff; border: none; padding: 0.95rem 1rem; border-radius: var(--shop-radius); font-weight: 700; font-size: 1.05rem; cursor: pointer; box-shadow: var(--shop-lip); }
+.inclusive { font-size: 0.76rem; color: var(--shop-faint); margin: 0.6rem 0 0; line-height: 1.5; }
+
+/* ── errors and navigation ── */
+.alerts:empty { display: none; }
+.error { margin: 0; background: #fbe9e6; border: 1px solid #f0bdb2; color: #a01f16; border-radius: var(--shop-radius); padding: 0.7rem 0.9rem; font-size: 0.85rem; line-height: 1.55; }
+.error p { margin: 0 0 0.35rem; font-weight: 700; }
+.error ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.25rem; }
+.nav { display: flex; gap: 0.75rem; align-items: center; }
+.submit { flex: 1; background: var(--shop-accent); color: #fff; border: none; padding: 0.95rem 1rem 1.05rem; box-shadow: var(--shop-lip); border-radius: var(--shop-radius); font-weight: 700; font-size: 1.05rem; cursor: pointer; font-family: inherit; }
 .submit:hover:not(:disabled) { background: var(--shop-accent-dark); }
-.submit:disabled { background: #c3cedb; cursor: not-allowed; }
-.payments { margin-top: 0.9rem; }
+.submit:disabled { background: var(--shop-line); box-shadow: none; cursor: not-allowed; }
+.submit:active:not(:disabled) { box-shadow: none; transform: translateY(1px); }
+.back { background: #fff; color: var(--shop-ink-2); border: 1.5px solid var(--shop-line); padding: 0.95rem 1.1rem; border-radius: var(--shop-radius); font-weight: 700; font-size: 0.95rem; cursor: pointer; font-family: inherit; }
+.back:hover { border-color: var(--shop-ink-2); }
+.payments { margin-top: 0.2rem; }
 .empty { color: var(--shop-muted); }
 .empty a { color: var(--shop-accent); font-weight: 700; }
+
+/* ── step motion: 180ms, and nothing that moves more than 6px ── */
+@keyframes stepIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.enter { animation: stepIn 180ms ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .enter { animation: none; }
+}
+
 @media (max-width: 900px) {
   .grid { grid-template-columns: 1fr; }
-  .summary { position: static; }
+  /* The basket first on a phone: one line saying what it costs, openable. */
+  .summary { position: static; order: -1; }
+  .main { order: 0; }
 }
+
+@media (max-width: 560px) {
+  .pair { grid-template-columns: 1fr; }
+  .stepName { display: none; }
+  .nav { flex-wrap: wrap; }
+  .submit { flex: 1 1 100%; order: -1; }
+}
+
+/* Optional marked explicitly: only 14% of sites mark both required and
+   optional, and when only optional is marked 32% of users skip required ones. */
+.optional { font-weight: 400; color: var(--shop-faint); }

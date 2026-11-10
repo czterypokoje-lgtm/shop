@@ -230,6 +230,22 @@ export async function POST(request: Request) {
   const needsOldKey = items.some((i) => SERVICE_NEEDS[i.service].oldKey);
 
   const kenteken = clean(body.kenteken, 12);
+
+  /*
+   * The key code, at last given somewhere to live.
+   *
+   * SERVICE_DESCRIPTION has always told the customer "u geeft uw sleutelcode
+   * of kenteken door", but only the kenteken had a field and a column, so a
+   * customer holding a code had nowhere to put it and we cut from the plate
+   * instead. Optional on purpose: the plate remains the fallback, and the two
+   * together are better than either alone.
+   *
+   * Not validated beyond length and shape — key codes vary by manufacturer
+   * (K4 2187, FA57, 10-digit Mercedes) and a regex here would reject real
+   * codes. The office reads it; the shop does not decode it.
+   */
+  const sleutelcode = clean(body.sleutelcode, 20);
+
   if (needsKenteken && !kenteken) {
     return NextResponse.json(
       { error: 'Voor frezen, overzetten of programmeren hebben wij uw kenteken nodig' },
@@ -282,6 +298,7 @@ export async function POST(request: Request) {
           postcode: postcode.toUpperCase().replace(/\s+/g, ''),
           city,
           kenteken,
+          sleutelcode,
           items,
           subtotal_inc: subtotal,
           shipping_cost: shipping,

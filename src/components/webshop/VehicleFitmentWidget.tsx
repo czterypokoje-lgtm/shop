@@ -6,6 +6,7 @@ import React, { useState } from 'react';
 import { VEHICLE_DATA, FALLBACK_MODELS, getYears } from '@/lib/vehicleData';
 import type { Fitment } from '@/lib/catalog';
 import { fitmentVerdict, type Verdict, type CarSpec } from '@/lib/fitment';
+import { writeFitmentNote } from '@/lib/fitmentNote';
 import { WHATSAPP_URL } from '@/config/site.config';
 import vehicleSpecsJson from '@/lib/vehicleSpecs.json';
 import styles from './VehicleFitmentWidget.module.css';
@@ -55,9 +56,11 @@ export default function VehicleFitmentWidget({
   const years = getYears();
   const part = { chip: productChip, blade: productBlade, frequency: productFrequency };
 
-  const judge = (make: string, mdl: string, yr: number) => {
+  const judge = (make: string, mdl: string, yr: number, plate?: string) => {
     const v = fitmentVerdict({ make, model: mdl, year: yr }, fitment, part, specFor(make, mdl));
     track('fitment_check', { make, model: mdl, year: yr, verdict: v });
+    // Remembered for the checkout, which until now asked for the plate again.
+    writeFitmentNote({ make, model: mdl, year: yr, kenteken: plate, verdict: v });
     setResult(v);
   };
 
@@ -78,7 +81,7 @@ export default function VehicleFitmentWidget({
         setBrand(merk);
         setModel(mdl);
         setYear(String(yr));
-        judge(merk, mdl, yr);
+        judge(merk, mdl, yr, kenteken.trim().toUpperCase());
       }
     } catch {
       setError('Fout bij ophalen kenteken');
