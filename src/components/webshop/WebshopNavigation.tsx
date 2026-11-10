@@ -285,7 +285,18 @@ export default function WebshopNavigation() {
           */}
           {MENU.map((group) => (
             <details key={group.label} className="shop-menu-group">
-              <summary>{group.label}</summary>
+              {/*
+                Picture beside the label: the customer who cannot name what
+                they have picks it out by sight. Decorative to a screen reader
+                — the label already says it — so alt is empty.
+              */}
+              <summary>
+                {group.image && (
+                  <img src={group.image} alt="" loading="lazy" width={56} height={56}
+                       className="shop-menu-thumb" />
+                )}
+                <span>{group.label}</span>
+              </summary>
               {group.variant === 'brands' ? (
                 <Link href="/merken" className="shop-menu-link" onClick={() => setMenuOpen(false)}>
                   Alle merken
