@@ -77,6 +77,18 @@ const POSTCODE_NL = /^[1-9]\d{3}\s?[A-Za-z]{2}$/;
 const POSTCODE_BE = /^[1-9]\d{3}$/;
 
 
+/**
+ * A refusal the customer sees. Until this existed only a Mollie or database
+ * failure reached the log; a basket the shop would not sell, or a postcode it
+ * would not accept, left no trace, so "why did five checkouts fail yesterday"
+ * could not be answered. `code` and `detail` carry no customer data: field
+ * names and product slugs only.
+ */
+function refuse(status: number, code: string, error: string, detail?: unknown, extra?: Record<string, unknown>) {
+  console.warn('Checkout refused', JSON.stringify({ status, code, detail }));
+  return NextResponse.json({ error, code, ...extra }, { status });
+}
+
 export async function POST(request: Request) {
   // An unthrottled order endpoint in production is a config error, not a
   // degraded mode. A transient Upstash failure still lets orders through.
@@ -86,7 +98,10 @@ export async function POST(request: Request) {
   }
   const ip = getClientIp(request);
   const limit = await rateLimit(`checkout:${ip}`, RATE_LIMIT, RATE_WINDOW);
-  if (!limit.ok) return tooManyRequests(RATE_WINDOW);
+  if (!limit.ok) {
+    console.warn('Checkout refused', JSON.stringify({ status: 429, code: 'rate_limited' }));
+    return tooManyRequests(RATE_WINDOW);
+  }
 
   let body: Record<string, unknown>;
   try {
@@ -105,15 +120,12 @@ export async function POST(request: Request) {
   // Without the office's overrides the feed would sell unpublished products at
   // prices nobody set. Refuse rather than guess.
   if (!(await overridesHealthy())) {
-    return NextResponse.json(
-      { error: `De webshop is even niet bereikbaar. Bel ons op ${SITE_CONFIG.phone}.` },
-      { status: 503 }
-    );
+    return refuse(503, 'overrides_unavailable', `De webshop is even niet bereikbaar. Bel ons op ${SITE_CONFIG.phone}.`);
   }
 
   const incoming = Array.isArray(body.lines) ? (body.lines as IncomingLine[]) : [];
   if (!incoming.length) {
-    return NextResponse.json({ error: 'Winkelmand is leeg' }, { status: 400 });
+    return refuse(400, 'empty_basket', 'Winkelmand is leeg');
   }
 
   const items: {
@@ -124,6 +136,7 @@ export async function POST(request: Request) {
   // What the customer had in the basket but cannot buy now — said out loud,
   // never silently dropped from an order they are about to pay for.
   const unavailable: string[] = [];
+  const unavailableWhy: { slug: string; why: string }[] = [];
   const b2b = await isB2B();
   // Stock is checked against the basket total per product, not per line.
   const wanted = new Map<string, number>();
@@ -151,6 +164,14 @@ export async function POST(request: Request) {
       (product.stockQuantity != null && total > product.stockQuantity)
     ) {
       unavailable.push(product?.titleNl ?? slug);
+      unavailableWhy.push({
+        slug,
+        why: !product ? 'unknown_product'
+          : product.audience !== 'public' && !b2b ? 'not_public'
+          : !product.inStock ? 'out_of_stock'
+          : unitPrice == null || !Number.isFinite(unitPrice) || unitPrice <= 0 ? 'no_price'
+          : `over_stock:${total}>${product.stockQuantity}`,
+      });
       continue;
     }
 
@@ -176,16 +197,10 @@ export async function POST(request: Request) {
   }
 
   if (unavailable.length) {
-    return NextResponse.json(
-      {
-        error: `Niet (meer) leverbaar: ${unavailable.join(', ')}. Pas uw winkelmand aan.`,
-        unavailable,
-      },
-      { status: 409 }
-    );
+    return refuse(409, 'unavailable', `Niet (meer) leverbaar: ${unavailable.join(', ')}. Pas uw winkelmand aan.`, unavailableWhy, { unavailable });
   }
   if (!items.length) {
-    return NextResponse.json({ error: 'Geen geldige producten' }, { status: 400 });
+    return refuse(400, 'no_valid_products', 'Geen geldige producten');
   }
 
   const subtotal = Math.round(items.reduce((s, i) => s + i.lineTotal, 0) * 100) / 100;
@@ -203,17 +218,18 @@ export async function POST(request: Request) {
   const city = clean(body.city, 80);
 
   if (!email || !name || !street || !postcode || !city) {
-    return NextResponse.json({ error: 'Vul alle verplichte velden in' }, { status: 400 });
+    const missing = Object.entries({ email, name, street, postcode, city }).filter(([, v]) => !v).map(([k]) => k);
+    return refuse(400, 'missing_fields', 'Vul alle verplichte velden in', missing);
   }
   if (!EMAIL.test(email)) {
-    return NextResponse.json({ error: 'Controleer uw e-mailadres' }, { status: 400 });
+    return refuse(400, 'bad_email', 'Controleer uw e-mailadres');
   }
   // Netherlands only for now (Belgium follows); a Belgian postcode gets a clear answer, not a parcel we cannot send for €4,99.
   if (POSTCODE_BE.test(postcode)) {
-    return NextResponse.json({ error: 'Wij verzenden op dit moment alleen binnen Nederland. België volgt binnenkort.' }, { status: 400 });
+    return refuse(400, 'belgian_postcode', 'Wij verzenden op dit moment alleen binnen Nederland. België volgt binnenkort.');
   }
   if (!POSTCODE_NL.test(postcode)) {
-    return NextResponse.json({ error: 'Controleer uw postcode (bijv. 1234 AB)' }, { status: 400 });
+    return refuse(400, 'bad_postcode', 'Controleer uw postcode (bijv. 1234 AB)');
   }
 
   const needsTechnician = items.some((i) => i.service === 'mobile_tech');
@@ -229,14 +245,11 @@ export async function POST(request: Request) {
 
   const kenteken = clean(body.kenteken, 12);
   if (needsKenteken && !kenteken) {
-    return NextResponse.json(
-      { error: 'Voor frezen, overzetten of programmeren hebben wij uw kenteken nodig' },
-      { status: 400 }
-    );
+    return refuse(400, 'kenteken_required', 'Voor frezen, overzetten of programmeren hebben wij uw kenteken nodig');
   }
   // The confirmation promises a call within one working day.
   if (needsTechnician && !phone) {
-    return NextResponse.json({ error: 'Voor een monteurbezoek hebben wij uw telefoonnummer nodig' }, { status: 400 });
+    return refuse(400, 'phone_required', 'Voor een monteurbezoek hebben wij uw telefoonnummer nodig');
   }
   const keyCode = clean(body.keyCode, 40);
   const gaClientId = clean(body.gaClientId, 40);

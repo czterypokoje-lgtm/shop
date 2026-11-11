@@ -37,7 +37,7 @@ export default function ProductCard({ slug, urlSlug, title, category, categorySl
       <div className={inStock ? s.stock : s.soldOut}>{inStock ? 'Op voorraad · 3–5 werkdagen' : 'Tijdelijk uitverkocht'}</div>
       <CardBuyBlock slug={slug} title={title} price={amount} category={categorySlug} />
       <div className={s.cta}>
-        <AddToCartButton slug={slug} disabled={!inStock} />
+        <AddToCartButton slug={slug} name={title} price={amount} disabled={!inStock || amount == null} />
       </div>
     </div>
   );

@@ -5,7 +5,7 @@ import React, { useState, useSyncExternalStore, useCallback, useEffect } from 'r
 import Link from 'next/link';
 import styles from './CheckoutForm.module.css';
 import {
-  readCart, pruneCart,
+  readCart, pruneCart, clampCart,
   priceCart,
   CART_EVENT,
   SERVICE_LABEL,
@@ -15,7 +15,7 @@ import { formatPrice } from '@/lib/money';
 import { inCoreArea, BY_APPOINTMENT_TEXT } from '@/lib/serviceArea';
 import { track, tagSession } from '@/lib/track';
 
-type Slim = { slug: string; titleNl: string; price: number | null; image: string | null; category: string | null };
+type Slim = { slug: string; titleNl: string; price: number | null; image: string | null; category: string | null; inStock?: boolean; stock?: number | null };
 
 let cache: ReturnType<typeof readCart> = [];
 let loaded = false;
@@ -53,7 +53,9 @@ export default function CheckoutForm({
   const lines = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
 
   // Lines for products that are gone would count in the badge but never show here.
-  useEffect(() => pruneCart((slug) => products.some((x) => x.slug === slug)), [products]);
+  useEffect(() => pruneCart((slug) => products.some((x) => x.slug === slug && x.price != null)), [products]);
+  // Someone who lands here straight from an old tab gets the same stock cap as the basket page.
+  useEffect(() => clampCart((slug) => products.find((x) => x.slug === slug)?.stock), [products, lines]);
 
   const lookup = useCallback(
     (slug: string) => {
@@ -72,6 +74,8 @@ export default function CheckoutForm({
   const needsKenteken = totals.lines.some((l) => SERVICE_NEEDS[l.service].kenteken);
   const needsOldKey = totals.lines.some((l) => SERVICE_NEEDS[l.service].oldKey);
   const needsCut = totals.lines.some((l) => l.service === 'cut_only' || l.service === 'cut_and_send');
+  // What the order API will refuse. Said before the form is filled in, not after "Bestellen en betalen".
+  const soldOut = totals.lines.filter((l) => { const p = products.find((x) => x.slug === l.slug); return !!p && (p.inStock === false || p.stock === 0); });
 
   // Funnel: begin_checkout when the form is shown, add_shipping_info on submit, add_payment_info when Mollie opens.
   const funnelItems = () => totals.lines.map((l) => ({ item_id: l.slug, item_name: l.title, item_variant: l.service, quantity: l.quantity, price: Math.round((l.lineTotal / l.quantity) * 100) / 100 }));
@@ -83,6 +87,8 @@ export default function CheckoutForm({
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // A 409 is about the basket, not the form: the way out is on another page.
+  const [basketError, setBasketError] = useState(false);
   const [honeypot, setHoneypot] = useState('');
   const [postcode, setPostcode] = useState('');
   const byAppointment = needsTechnician && /^\s*[1-9][0-9]{3}/.test(postcode) && !inCoreArea(postcode);
@@ -91,6 +97,7 @@ export default function CheckoutForm({
     e.preventDefault();
     setBusy(true);
     setError(null);
+    setBasketError(false);
 
     const fd = new FormData(e.currentTarget);
     track('add_shipping_info', { value: totals.totalInc, needs_technician: needsTechnician, items: funnelItems() });
@@ -116,9 +123,10 @@ export default function CheckoutForm({
       const json = await res.json();
 
       if (!res.ok) {
-        track('checkout_error', { reason: String(json.mollie ?? json.error ?? res.status).slice(0, 100), status: res.status });
+        track('checkout_error', { reason: String(json.code ?? json.mollie ?? json.error ?? res.status).slice(0, 100), status: res.status });
         tagSession('checkout_error', res.status);
         setError(json.mollie ? `${json.error} (${json.mollie})` : (json.error ?? 'Er ging iets mis. Probeer het opnieuw.'));
+        setBasketError(res.status === 409);
         setBusy(false);
         return;
       }
@@ -126,7 +134,7 @@ export default function CheckoutForm({
         // The basket is cleared on /bedankt once Mollie says paid, so a
         // cancelled payment comes back to a full basket.
         track('add_payment_info', { value: totals.totalInc, payment_type: 'mollie', items: funnelItems() });
-        window.location.href = json.checkoutUrl;
+        window.location.assign(json.checkoutUrl);
         return;
       }
       track('checkout_error', { reason: 'no_checkout_url' });
@@ -150,6 +158,19 @@ export default function CheckoutForm({
   return (
     <form onSubmit={submit} className={styles.grid}>
       <div className={styles.card}>
+        {/* On a phone the order summary sits below the whole form: say what is being paid before asking for an address. */}
+        <p className={styles.recap}>
+          <span>{totals.lines.reduce((n, l) => n + l.quantity, 0)} {totals.lines.reduce((n, l) => n + l.quantity, 0) === 1 ? 'artikel' : 'artikelen'} · {totals.shipping === 0 ? 'gratis verzending' : `${formatPrice(totals.shipping)} verzending`}</span>
+          <strong>Totaal {formatPrice(totals.totalInc)}</strong>
+        </p>
+
+        {soldOut.length > 0 && (
+          <div className={styles.warn} role="alert">
+            <p>Niet meer op voorraad: {soldOut.map((l) => l.title).join(', ')}.</p>
+            <Link href="/winkelmand">Pas uw winkelmand aan</Link>
+          </div>
+        )}
+
         <h2 className={styles.h2}>Uw gegevens</h2>
 
         <label><span className={styles.label}>Naam *</span><input name="name" required autoComplete="name" className={styles.field} /></label>
@@ -240,10 +261,15 @@ export default function CheckoutForm({
           <div className={styles.vat}><dt>waarvan btw (21%)</dt><dd>{formatPrice(totals.totalVat)}</dd></div>
         </dl>
 
-        {error && <p role="alert" className={styles.error}>{error}</p>}
+        {error && (
+          <p role="alert" className={styles.error}>
+            {error}
+            {basketError && <> <Link href="/winkelmand">Naar de winkelmand</Link></>}
+          </p>
+        )}
 
         {/* BW 6:230v lid 3: the button must say that ordering means paying. */}
-        <button type="submit" disabled={busy} className={styles.submit}>
+        <button type="submit" disabled={busy || soldOut.length > 0} className={styles.submit}>
           {busy ? 'Bezig…' : 'Bestellen en betalen'}
         </button>
 

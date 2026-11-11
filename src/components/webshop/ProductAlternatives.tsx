@@ -115,7 +115,7 @@ export default async function ProductAlternatives({ product }: { product: ShopPr
                   {p.price == null ? (
                     '—'
                   ) : (
-                    <AddToCartButton slug={p.slug} disabled={!p.inStock} variant="outline" />
+                    <AddToCartButton slug={p.slug} name={p.titleNl} price={p.price} disabled={!p.inStock} variant="outline" />
                   )}
                 </td>
               ))}

@@ -18,6 +18,8 @@ export default async function CartPage() {
     price: p.price,
     image: p.image,
     category: p.category,
+    inStock: p.inStock,
+    stock: p.stockQuantity,
   }));
 
   return (

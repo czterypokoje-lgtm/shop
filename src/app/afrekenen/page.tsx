@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default async function CheckoutPage() {
   const slim = (await getShopProducts((await isB2B()) ? 'all' : 'public')).map((p) => ({
-    slug: p.slug, titleNl: p.titleNl, price: p.price, image: p.image, category: p.category,
+    slug: p.slug, titleNl: p.titleNl, price: p.price, image: p.image, category: p.category, inStock: p.inStock, stock: p.stockQuantity,
   }));
 
   return (

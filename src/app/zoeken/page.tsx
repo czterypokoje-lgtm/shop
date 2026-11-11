@@ -5,7 +5,8 @@ import Link from 'next/link';
 import QuoteRequest from '@/components/webshop/QuoteRequest';
 import ProductCardList from '@/components/webshop/ProductCardList';
 import { getShopProducts } from '@/lib/shopCatalog';
-import { searchProducts as search } from '@/lib/search';
+import { searchWithCorrection } from '@/lib/search';
+import { WHATSAPP_URL } from '@/config/site.config';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,12 +25,12 @@ export default async function SearchPage({
   const query = (q ?? '').slice(0, 80);
 
   const products = await getShopProducts('public');
-  const hits = query ? search(products, query) : [];
+  const { hits, corrected } = query ? searchWithCorrection(products, query) : { hits: [], corrected: null };
 
   return (
     <div style={{ background: '#f6f4eb', minHeight: '100vh', paddingBottom: '6rem', fontFamily: 'var(--font-main)' }}>
       {/* A search without results is a customer we are about to lose: its own event, to read what they wanted. */}
-      {query && <TrackView event={hits.length ? 'search' : 'search_no_results'} tag={['page_type', 'search']} params={{ search_term: query, results: hits.length }} />}
+      {query && <TrackView event={hits.length ? 'search' : 'search_no_results'} tag={['page_type', 'search']} params={{ search_term: query, results: hits.length, corrected: corrected ?? undefined }} />}
       <div style={{ background: '#fff', padding: '1.5rem 0 2rem', borderBottom: '1px solid #e5e5e5' }}>
         <div style={{ maxWidth: 1600, width: 'calc(100% - 2rem)', margin: '0 auto' }}>
           <div style={{ fontSize: '0.85rem', color: '#64748b', marginBottom: '0.75rem' }}>
@@ -45,7 +46,9 @@ export default async function SearchPage({
             <p style={{ color: '#475569', marginTop: '0.5rem' }}>
               {hits.length === 0
                 ? 'Geen resultaten.'
-                : `${hits.length} ${hits.length === 1 ? 'resultaat' : 'resultaten'}`}
+                : corrected
+                  ? `Niets gevonden voor “${query}”. ${hits.length} ${hits.length === 1 ? 'resultaat' : 'resultaten'} voor “${corrected}”.`
+                  : `${hits.length} ${hits.length === 1 ? 'resultaat' : 'resultaten'}`}
             </p>
           )}
 
@@ -81,6 +84,16 @@ export default async function SearchPage({
                 Geef uw kenteken door
               </Link>{' '}
               — dan zoeken wij het voor u op.
+            </p>
+            <p style={{ marginTop: '1rem' }}>
+              <a
+                href={`${WHATSAPP_URL}?text=${encodeURIComponent(`Ik zoek: ${query}`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ display: 'inline-block', background: '#15803d', color: '#fff', fontWeight: 700, padding: '0.75rem 1.5rem', borderRadius: 4, textDecoration: 'none' }}
+              >
+                Vraag het via WhatsApp
+              </a>
             </p>
           </div>
         )}
