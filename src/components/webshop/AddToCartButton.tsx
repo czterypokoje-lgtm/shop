@@ -1,5 +1,6 @@
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { addToCart } from '@/lib/cart';
 
 /**
@@ -12,29 +13,38 @@ import { addToCart } from '@/lib/cart';
  */
 export default function AddToCartButton({
   slug,
+  name,
+  price,
   disabled = false,
   variant = 'solid',
 }: {
   slug: string;
+  /** For analytics only: without it GA4 shows the slug where every other event shows the title. */
+  name?: string;
+  price?: number | null;
   disabled?: boolean;
   /** `solid` is the primary action; `outline` sits next to another button. */
   variant?: 'solid' | 'outline';
 }) {
   const [added, setAdded] = useState(false);
+  // Stays once something was added: the label flips back, the way to the basket should not.
+  const [inCart, setInCart] = useState(false);
   const timer = useRef<number | undefined>(undefined);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const handleClick = () => {
     if (disabled) return;
-    addToCart(slug);
+    addToCart(slug, 'product_only', { name, price });
     setAdded(true);
+    setInCart(true);
     timer.current = window.setTimeout(() => setAdded(false), 2200);
   };
 
   const solid = variant === 'solid';
 
   return (
+    <>
     <button
       type="button"
       onClick={handleClick}
@@ -55,5 +65,11 @@ export default function AddToCartButton({
     >
       {disabled ? 'Uitverkocht' : added ? 'Toegevoegd ✓' : 'In winkelmand'}
     </button>
+    {inCart && (
+      <Link href="/winkelmand" style={{ display: 'block', marginTop: '0.5rem', fontWeight: 700, fontSize: '0.9rem', color: '#15803d', textDecoration: 'underline', textAlign: 'center' }}>
+        Bekijk winkelmand →
+      </Link>
+    )}
+    </>
   );
 }

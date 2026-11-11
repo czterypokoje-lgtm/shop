@@ -129,7 +129,7 @@ export default function ProductCard({
         <CardBuyBlock slug={slug} title={title} price={price} oldPrice={hasReference ? reference : null} category={categorySlug} />
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', width: '100%' }}>
-          {slug && <AddToCartButton slug={slug} disabled={inStock === false} />}
+          {slug && <AddToCartButton slug={slug} name={title} price={price} disabled={inStock === false || price == null} />}
           <Link
             href={href}
             className="shop-list-card-secondary-cta"

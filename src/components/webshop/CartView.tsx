@@ -4,7 +4,7 @@ import React, { useSyncExternalStore, useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import styles from './CartView.module.css';
 import {
-  readCart, pruneCart, setQuantity, removeLine, priceCart,
+  readCart, pruneCart, clampCart, setQuantity, removeLine, priceCart,
   CART_EVENT, SERVICE_LABEL, type ServiceOption,
 } from '@/lib/cart';
 import { formatPrice, FREE_SHIPPING_FROM } from '@/lib/money';
@@ -17,7 +17,7 @@ import { track, tagSession } from '@/lib/track';
  * imported here, so the 2 MB catalogue never reaches the browser bundle.
  */
 
-type Slim = { slug: string; titleNl: string; price: number | null; image: string | null; category: string | null };
+type Slim = { slug: string; titleNl: string; price: number | null; image: string | null; category: string | null; inStock: boolean; stock: number | null };
 
 let cache: ReturnType<typeof readCart> = [];
 let loaded = false;
@@ -48,7 +48,9 @@ export default function CartView({ products }: { products: Slim[] }) {
   const lines = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
 
   // Lines for products that are gone would count in the badge but never show here.
-  useEffect(() => pruneCart((slug) => products.some((x) => x.slug === slug)), [products]);
+  useEffect(() => pruneCart((slug) => products.some((x) => x.slug === slug && x.price != null)), [products]);
+  // Never more in the basket than there is: the order API would refuse it at the very last step.
+  useEffect(() => clampCart((slug) => products.find((x) => x.slug === slug)?.stock), [products, lines]);
 
   const lookup = useCallback(
     (slug: string) => {
@@ -76,6 +78,17 @@ export default function CartView({ products }: { products: Slim[] }) {
       </div>
     );
   }
+
+  const stockInfo = (slug: string) => products.find((x) => x.slug === slug);
+  const soldOut = (slug: string) => { const p = stockInfo(slug); return !!p && (!p.inStock || p.stock === 0); };
+  /** How many of this line may be chosen: the stock, minus what other lines of the same product hold. */
+  const maxFor = (slug: string, service: string, quantity: number) => {
+    const stock = stockInfo(slug)?.stock;
+    if (stock == null) return Math.max(quantity, 10);
+    const others = totals.lines.filter((x) => x.slug === slug && x.service !== service).reduce((n, x) => n + x.quantity, 0);
+    return Math.max(quantity, Math.min(10, stock - others));
+  };
+  const blocked = totals.lines.some((l) => soldOut(l.slug));
 
   const toGo = Math.max(0, FREE_SHIPPING_FROM - totals.subtotalInc);
   const progress = Math.min(100, Math.round((totals.subtotalInc / FREE_SHIPPING_FROM) * 100));
@@ -105,6 +118,12 @@ export default function CartView({ products }: { products: Slim[] }) {
                 </div>
               )}
 
+              {soldOut(l.slug) && (
+                <div className={styles.warn} role="alert">
+                  Dit artikel is niet meer op voorraad. Verwijder het om af te rekenen.
+                </div>
+              )}
+
               <div className={styles.controls}>
                 <label>
                   Aantal{' '}
@@ -112,9 +131,12 @@ export default function CartView({ products }: { products: Slim[] }) {
                     value={l.quantity}
                     onChange={(e) => setQuantity(l.slug, l.service as ServiceOption, Number(e.target.value))}
                   >
-                    {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
+                    {Array.from({ length: maxFor(l.slug, l.service, l.quantity) }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
                   </select>
                 </label>
+                {stockInfo(l.slug)?.stock != null && !soldOut(l.slug) && maxFor(l.slug, l.service, l.quantity) < 10 && l.quantity >= maxFor(l.slug, l.service, l.quantity) && (
+                  <span>Nog {stockInfo(l.slug)!.stock} op voorraad</span>
+                )}
                 <button type="button" className={styles.remove} onClick={() => removeLine(l.slug, l.service as ServiceOption)}>
                   Verwijderen
                 </button>
@@ -143,7 +165,9 @@ export default function CartView({ products }: { products: Slim[] }) {
           <div className={styles.vat}><dt>waarvan btw (21%)</dt><dd>{formatPrice(totals.totalVat)}</dd></div>
         </dl>
 
-        <Link href="/afrekenen" className={styles.primary}>Afrekenen</Link>
+        {blocked
+          ? <p role="alert">Verwijder het artikel dat niet meer op voorraad is om af te rekenen.</p>
+          : <Link href="/afrekenen" className={styles.primary}>Afrekenen</Link>}
         <Link href="/catalogus" className={styles.secondary}>Verder winkelen</Link>
       </aside>
     </div>

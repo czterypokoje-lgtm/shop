@@ -73,6 +73,30 @@ export function pruneCart(known: (slug: string) => boolean): void {
   if (kept.length !== lines.length) persist(kept);
 }
 
+/**
+ * Cap each product at what is in stock, across all its lines. The order API
+ * refuses a basket that asks for more than there is, and a customer who only
+ * hears that after filling in the whole checkout form does not try again.
+ * Untracked (null) and sold-out products are left alone: a sold-out line is
+ * shown as such in the basket rather than silently removed.
+ */
+export function clampCart(stockOf: (slug: string) => number | null | undefined): void {
+  const lines = readCart();
+  const left = new Map<string, number>();
+  const kept: CartLine[] = [];
+  let changed = false;
+  for (const l of lines) {
+    const stock = stockOf(l.slug);
+    if (stock == null || stock < 1) { kept.push(l); continue; }
+    const room = left.get(l.slug) ?? stock;
+    const quantity = Math.min(l.quantity, room);
+    left.set(l.slug, room - quantity);
+    if (quantity !== l.quantity) changed = true;
+    if (quantity > 0) kept.push({ ...l, quantity });
+  }
+  if (changed) persist(kept);
+}
+
 function persist(lines: CartLine[]): void {
   try {
     window.localStorage.setItem(CART_KEY, JSON.stringify(lines));
