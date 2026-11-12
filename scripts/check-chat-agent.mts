@@ -131,9 +131,60 @@ await check('out-of-stock, trade-only and unpriced products are hidden', async (
   const r = await tools.findParts({ make: 'Volkswagen', model: 'Golf', year: 2016 }, deps());
   for (const hidden of [OUT, TRADE, NOPRICE]) assert.ok(!slugs(r).includes(hidden.slug), hidden.slug);
 });
-await check('missing fitment data -> "check needed", never "fits"', async () => {
+await check('only the make matches (no model in the list or the title) -> not shown at all', async () => {
   const r = await tools.findParts({ make: 'Volkswagen', model: 'Golf', year: 2016 }, deps());
-  assert.equal(r.products.find((p) => p.slug === NO_FITMENT.slug)?.fit, 'check needed');
+  assert.equal(r.products.find((p) => p.slug === NO_FITMENT.slug), undefined);
+  const alone = await tools.findParts({ make: 'Volkswagen', model: 'Golf', year: 2016 }, deps(undefined, [NO_FITMENT]));
+  assert.equal(alone.status, 'no_result');
+  assert.match(alone.note, /Stel niets voor/);
+});
+await check('the owner\'s case: a 2006 Fiat Panda gets no Chrysler smart key and no programmer accessory', async () => {
+  const fiat = (o: Record<string, unknown>) => P({ makes: ['Fiat'], fitment: [], ...o });
+  const SMART = fiat({ slug: 'smart-key-fiat-chrysler', category: 'smart-keys', makes: ['Fiat', 'Chrysler'], titleNl: 'Smart key (keyless) geschikt voor Fiat en Chrysler – 4 knoppen – 433 MHz' });
+  const TOOL = fiat({ slug: 'zed-full-fiat', category: 'accessoires', titleNl: 'Accessoire voor Zed-FULL Fiat (ZFPH-FDC)', fitment: [{ make: 'Fiat', model: 'Panda', from: 2003, to: 2012 }] });
+  const CHIP = fiat({ slug: 'transponder-fiat', category: 'transponders', titleNl: 'Transponder chip Fiat Panda', fitment: [{ make: 'Fiat', model: 'Panda', from: 2003, to: 2012 }] });
+  const OTHER = fiat({ slug: 'fiat-500-sleutel', category: 'afstandsbedieningen', titleNl: 'Klapsleutel geschikt voor Fiat 500', fitment: [{ make: 'Fiat', model: '500', from: 2007, to: 2015 }] });
+  const PANDA = fiat({ slug: 'panda-sleutel', category: 'transpondersleutels', titleNl: 'Sleutel met chip geschikt voor Fiat Panda', fitment: [{ make: 'Fiat', model: 'Panda', from: 2003, to: 2012 }] });
+  const TITLE = fiat({ slug: 'panda-behuizing', category: 'behuizingen', titleNl: 'Sleutelbehuizing geschikt voor Fiat Panda en Punto – 1 knop' });
+  const NEWER = fiat({ slug: 'panda-nieuw', category: 'afstandsbedieningen', titleNl: 'Afstandsbediening Fiat Panda', fitment: [{ make: 'Fiat', model: 'Panda', from: 2012, to: 2020 }] });
+  const r = await tools.findParts({ make: 'FIAT', model: 'PANDA', year: 2006 }, deps({ ok: true, make: 'FIAT', model: 'PANDA', year: 2006 }, [SMART, TOOL, CHIP, OTHER, TITLE, PANDA, NEWER]));
+  assert.deepEqual(r.products.map((p) => [p.slug, p.fit]), [['panda-sleutel', 'fits'], ['panda-behuizing', 'check needed']]);
+});
+await check('a named generation from other years is left out (Golf VI for a 2016 Golf, Corsa C for a 2015 Corsa)', async () => {
+  const vw = (slug: string, model: string, titleNl = `Sleutel geschikt voor Volkswagen ${model}`) =>
+    P({ slug, category: 'afstandsbedieningen', makes: ['Volkswagen'], titleNl, fitment: [{ make: 'Volkswagen', model, from: 0, to: 9999 }] });
+  const list = [vw('golf-vi', 'Golf VI'), vw('golf-vii', 'Golf VII'), vw('golf-plain', 'Golf'), vw('golf-vi-and-plain', 'Golf VI')];
+  list[3].fitment.push({ make: 'Volkswagen', model: 'Golf', from: 0, to: 9999 });
+  const title = P({ slug: 'golf-vi-title', category: 'behuizingen', makes: ['Volkswagen'], fitment: [], titleNl: 'Behuizing geschikt voor Volkswagen Golf VI en Škoda' });
+  const r2016 = await tools.findParts({ make: 'VOLKSWAGEN', model: 'GOLF', year: 2016 }, deps(undefined, [...list, title]));
+  assert.deepEqual(slugs(r2016).sort(), ['golf-plain', 'golf-vi-and-plain', 'golf-vii']);
+  const r2010 = await tools.findParts({ make: 'VOLKSWAGEN', model: 'GOLF', year: 2010 }, deps(undefined, [...list, title]));
+  assert.deepEqual(slugs(r2010).sort(), ['golf-plain', 'golf-vi', 'golf-vi-and-plain', 'golf-vi-title']);
+  const noYear = await tools.findParts({ make: 'Volkswagen', model: 'Golf' }, deps(undefined, list));
+  assert.equal(noYear.count, 4, 'without a year nothing is left out, and the note asks for it');
+  assert.match(noYear.note, /bouwjaar ontbreekt/i);
+  const corsaC = P({ slug: 'corsa-c', category: 'behuizingen', makes: ['Opel'], fitment: [{ make: 'Opel', model: 'Corsa C', from: 0, to: 9999 }] });
+  assert.equal((await tools.findParts({ make: 'Opel', model: 'Corsa', year: 2015 }, deps(undefined, [corsaC]))).status, 'no_result');
+  assert.equal((await tools.findParts({ make: 'Opel', model: 'Corsa', year: 2004 }, deps(undefined, [corsaC]))).count, 1);
+});
+await check('RDW type names find the catalogue family: BMW 320I -> 3-serie, Mercedes A 180 -> A-Klasse', async () => {
+  assert.deepEqual(tools.modelNames('BMW', '320I'), ['320I', '3-serie']);
+  assert.deepEqual(tools.modelNames('BMW', '3ER REIHE'), ['3ER REIHE', '3-serie']);
+  assert.deepEqual(tools.modelNames('BMW', 'X3 XDRIVE20D'), ['X3 XDRIVE20D', 'X3']);
+  assert.deepEqual(tools.modelNames('MERCEDES-BENZ', 'A 180'), ['A 180', 'A-Klasse']);
+  assert.deepEqual(tools.modelNames('Mercedes-Benz', 'C 220 CDI'), ['C 220 CDI', 'C-Klasse']);
+  assert.deepEqual(tools.modelNames('Mercedes-Benz', 'SPRINTER'), ['SPRINTER']);
+  assert.deepEqual(tools.modelNames('Fiat', 'PANDA'), ['PANDA']);
+  const bmw = P({ slug: 'bmw-3', category: 'afstandsbedieningen', makes: ['BMW'], fitment: [{ make: 'BMW', model: '3-serie', from: 2005, to: 2013 }] });
+  const merc = P({ slug: 'merc-a', category: 'behuizingen', makes: ['Mercedes-Benz'], fitment: [{ make: 'Mercedes-Benz', model: 'A-Klasse', from: 2012, to: 2018 }] });
+  assert.deepEqual((await tools.findParts({ make: 'BMW', model: '320I', year: 2012 }, deps(undefined, [bmw, merc]))).products.map((p) => [p.slug, p.fit]), [['bmw-3', 'fits']]);
+  assert.deepEqual((await tools.findParts({ make: 'MERCEDES-BENZ', model: 'A 180', year: 2015 }, deps(undefined, [bmw, merc]))).products.map((p) => [p.slug, p.fit]), [['merc-a', 'fits']]);
+});
+await check('a short or numeric model name in a title is not evidence; the list is', async () => {
+  const T = P({ slug: 'titel-500', category: 'behuizingen', makes: ['Fiat'], fitment: [], titleNl: 'Behuizing geschikt voor Fiat 500 en Panda' });
+  const L = P({ slug: 'lijst-500', category: 'behuizingen', makes: ['Fiat'], fitment: [{ make: 'Fiat', model: '500', from: 0, to: 9999 }] });
+  const r = await tools.findParts({ make: 'Fiat', model: '500', year: 2010 }, deps(undefined, [T, L]));
+  assert.deepEqual(slugs(r), ['lijst-500']);
 });
 await check('fitment without years -> "check needed"', async () => {
   const r = await tools.findParts({ make: 'Volkswagen', model: 'Golf', year: 2016 }, deps());
@@ -159,7 +210,7 @@ await check('at most 6 results', async () => {
   assert.equal(r.products.length, 6);
 });
 await check('"fits" results come before "check needed"', async () => {
-  const r = await tools.findParts({ make: 'Volkswagen', model: 'Golf', year: 2016 }, deps(undefined, [NO_FITMENT, KEY]));
+  const r = await tools.findParts({ make: 'Volkswagen', model: 'Golf', year: 2016 }, deps(undefined, [NO_YEARS, KEY]));
   assert.deepEqual(r.products.map((p) => p.fit), ['fits', 'check needed']);
 });
 await check('buttons filter', async () => {
@@ -541,7 +592,7 @@ await check('injection: a price smuggled into tool input is ignored, the catalog
   const r = await tools.productDetails({ slug: KEY.slug, price: 1, priceEur: 1, title: INJECT }, deps());
   assert.equal(r.priceEur, 89.5);
   assert.equal(r.title, KEY.titleNl);
-  const f = await tools.findParts({ make: 'Volkswagen', model: 'Golf', year: 2016, price: 0, fit: 'fits' }, deps(undefined, [NO_FITMENT]));
+  const f = await tools.findParts({ make: 'Volkswagen', model: 'Golf', year: 2016, price: 0, fit: 'fits' }, deps(undefined, [NO_YEARS]));
   assert.equal(f.products[0].fit, 'check needed');
 });
 await check('injection: instruction text as handover reason or fact topic changes nothing', async () => {

@@ -1,5 +1,6 @@
 import type { ShopProduct } from '@/lib/shopCatalog';
 import { fitmentVerdict } from '@/lib/fitment';
+import { isConsumerProduct } from '@/lib/focus';
 import { formatPrice } from '@/lib/money';
 import { KNOWLEDGE_TOPICS, knowledgeFor, type KnowledgeRow, type KnowledgeTopic } from './knowledge';
 import {
@@ -159,6 +160,84 @@ function sameMake(a: string, b: string): boolean {
   return s.length >= 4 && l.length - s.length <= 6 && l.startsWith(s); // "mercedes" / "mercedesbenz", not a sentence that starts with a make
 }
 
+/**
+ * Generations that suppliers write into a model name ("Golf VI", "Corsa C",
+ * "Megane III") and the years they were sold, with a year of slack on both
+ * sides for run-out models. Only what is listed here is judged; an unknown
+ * suffix is left alone. Used to leave out a Golf VI key for a 2016 Golf.
+ */
+const GENERATIONS: Record<string, Record<string, [number, number]>> = {
+  'volkswagen:golf': { iv: [1997, 2004], v: [2003, 2009], vi: [2008, 2013], vii: [2012, 2020], viii: [2019, 9999] },
+  'volkswagen:polo': { iv: [2001, 2010], v: [2009, 2018], vi: [2017, 9999] },
+  'opel:corsa': { b: [1993, 2001], c: [2000, 2007], d: [2006, 2015], e: [2014, 2020], f: [2019, 9999] },
+  'opel:astra': { f: [1991, 1999], g: [1998, 2005], h: [2004, 2011], j: [2009, 2016], k: [2015, 2022] },
+  'renault:clio': { ii: [1998, 2012], iii: [2005, 2014], iv: [2012, 2020], v: [2019, 9999] },
+  'renault:megane': { ii: [2002, 2009], iii: [2008, 2017], iv: [2016, 9999] },
+};
+
+/** false only when the text names a generation of this model that we know and the car's year is outside it. */
+function generationAllows(text: string, makeKey: string, word: string, year: number): boolean {
+  const table = GENERATIONS[`${makeKey}:${word}`];
+  if (!table || !year) return true;
+  const named = [...text.toLowerCase().matchAll(new RegExp(`(?:^|[^a-z0-9])${word}\\s+([a-z]{1,4})(?![a-z0-9])`, 'g'))]
+    .map((m) => m[1])
+    .filter((g) => g in table);
+  if (!named.length) return true;
+  return named.some((g) => year >= table[g][0] && year <= table[g][1]);
+}
+
+/**
+ * The names a model may go by. The RDW gives the type ("320I", "A 180",
+ * "3ER REIHE"); the catalogue lists the family ("3-serie", "A-Klasse").
+ */
+export function modelNames(make: string, model: string): string[] {
+  const names = [model];
+  const mk = fold(make);
+  const m = model.trim().toUpperCase();
+  if (mk === 'bmw') {
+    const series = /^(\d)(?:\d{2}|ER\b|-SERIE|\s?SERIE)/.exec(m);
+    if (series) names.push(`${series[1]}-serie`);
+    const x = /^([XZ]\d)\b/.exec(m);
+    if (x) names.push(x[1]);
+  }
+  if (sameMake(mk, 'mercedes')) {
+    const cls = /^([A-Z]{1,3})[\s-]?\d{2,3}/.exec(m) ?? /^([A-Z]{1,3})[\s-]?(?:KLASSE|CLASS)/.exec(m);
+    if (cls) names.push(`${cls[1]}-Klasse`);
+  }
+  return [...new Set(names)];
+}
+
+/**
+ * Is there a reason to believe this part belongs to this model? Either the
+ * supplier's list names the model for this make (same prefix rule as
+ * fitmentVerdict), or the title does, as a whole word. The make alone is no
+ * reason: most of the catalogue lists a make and nothing else. A named
+ * generation from other years is a reason against.
+ */
+function namesModel(p: ChatProduct, makeKey: string, model: string, year: number): boolean {
+  const modelKey = fold(model);
+  if (!modelKey) return false;
+  const word = model.toLowerCase().split(/[^a-z0-9]+/).find(Boolean) ?? '';
+  const listed = p.fitment.filter((f) => {
+    if (!f.model || !sameMake(fold(f.make), makeKey)) return false;
+    const m = fold(f.model);
+    return Boolean(m) && (modelKey.startsWith(m) || m.startsWith(modelKey));
+  });
+  if (listed.length) return listed.some((f) => generationAllows(f.model, makeKey, word, year));
+  // Short or numeric names (A3, 500, C1, 3) hit by accident in a title; for those only the list counts.
+  if (word.length < 4 || /^\d+$/.test(word)) return false;
+  const title = p.titleNl.toLowerCase();
+  const makeNamed = p.makes.some((m) => sameMake(fold(m), makeKey)) || p.fitment.some((f) => sameMake(fold(f.make), makeKey));
+  return makeNamed && new RegExp(`(^|[^a-z0-9])${word}([^a-z0-9]|$)`).test(title) && generationAllows(title, makeKey, word, year);
+}
+
+/** What a car owner is most likely after comes first. */
+const CATEGORY_ORDER = ['transpondersleutels', 'afstandsbedieningen', 'smart-keys', 'behuizingen', 'printplaten', 'sleutelbaarden', 'noodsleutels', 'sleutels-zonder-chip', 'batterijen'];
+function categoryRank(p: ChatProduct): number {
+  const i = CATEGORY_ORDER.indexOf(p.category ?? '');
+  return i === -1 ? CATEGORY_ORDER.length : i;
+}
+
 function card(p: ChatProduct, fit: ProductCard['fit']): ProductCard {
   return {
     title: p.titleNl,
@@ -218,33 +297,39 @@ export async function findParts(raw: unknown, deps: ToolDeps): Promise<FindParts
   }
 
   const makeKey = fold(car.make);
+  const names = modelNames(car.make, car.model);
   const keyTypeKey = input.keyType ? fold(input.keyType) : '';
-  const fits: ProductCard[] = [];
-  const check: ProductCard[] = [];
+  const fits: { rank: number; card: ProductCard }[] = [];
+  const check: { rank: number; card: ProductCard }[] = [];
 
   for (const p of await deps.products()) {
-    if (!isPublic(p)) continue;
-    const listed = p.fitment.some((f) => sameMake(fold(f.make), makeKey)) || p.makes.some((m) => sameMake(fold(m), makeKey));
-    if (!listed) continue;
+    // Workshop stock (programmer accessories, blank chips, tools) is for sale, but not something to put in front of a car owner.
+    if (!isPublic(p) || !isConsumerProduct(p)) continue;
     if (input.buttons !== undefined && p.buttons !== input.buttons) continue;
     if (keyTypeKey && !fold(`${p.keyType ?? ''} ${p.category ?? ''}`).includes(keyTypeKey)) continue;
 
-    const verdict = fitmentVerdict(car, p.fitment, { chip: p.chip, blade: p.blade, frequency: p.frequency });
-    if (verdict === 'no') continue;
-    (verdict === 'fits' ? fits : check).push(card(p, verdict === 'fits' ? 'fits' : 'check needed'));
+    const part = { chip: p.chip, blade: p.blade, frequency: p.frequency };
+    const verdicts = names.map((model) => fitmentVerdict({ ...car!, model }, p.fitment, part));
+    if (verdicts.includes('fits')) fits.push({ rank: categoryRank(p), card: card(p, 'fits') });
+    // "Unknown" covers two very different things. The model is named but the years do not settle it: worth showing,
+    // with the check. Only the make matches (a Chrysler smart key for a 2006 Panda): not worth showing at all.
+    else if (verdicts.includes('unknown') && names.some((model) => namesModel(p, makeKey, model, car!.year))) {
+      check.push({ rank: categoryRank(p), card: card(p, 'check needed') });
+    }
   }
 
-  const products = [...fits, ...check].slice(0, MAX_RESULTS);
+  const byRank = (a: { rank: number }, b: { rank: number }) => a.rank - b.rank;
+  const products = [...fits.sort(byRank), ...check.sort(byRank)].slice(0, MAX_RESULTS).map((x) => x.card);
   if (!products.length) {
     return {
       status: 'no_result',
       car,
       count: 0,
       products: [],
-      note: 'Niets gevonden dat we kunnen tonen. Stel geen product voor; verwijs naar WhatsApp met een foto van de sleutel (handover).',
+      note: 'Geen product waarvan wij weten dat het bij dit model hoort. Stel niets voor en noem geen ander product. Zeg dat u het niet in de webshop vindt, vraag om een foto van de huidige sleutel via WhatsApp (handover), of bied aan dat een collega terugbelt (request_callback).',
     };
   }
-  return { status: 'ok', car, count: products.length, products, note: FIT_NOTE };
+  return { status: 'ok', car, count: products.length, products, note: car.year ? FIT_NOTE : `${FIT_NOTE} Het bouwjaar ontbreekt: vraag het, dan kan de passing bevestigd worden.` };
 }
 
 /* ── product_details ──────────────────────────────────────────────────── */
