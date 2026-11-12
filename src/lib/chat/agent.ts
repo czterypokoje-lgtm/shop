@@ -143,6 +143,7 @@ export async function runChatTurn(args: {
   let cards: ProductCard[] = [];
   let lead: LeadDraft | null = null;
   let car: ChatTurnResult['car'] = null;
+  let carried = '';
   const toolNames: string[] = [];
   let tokens = 0;
   let rounds = 0;
@@ -181,6 +182,9 @@ export async function runChatTurn(args: {
 
     if (response.stop_reason === 'tool_use') {
       const uses = response.content.filter((b): b is { type: 'tool_use'; id: string; name: string; input: unknown } => b.type === 'tool_use');
+      // Text written next to a call that only shows the buttons or the form is part of the answer; next to a lookup it is a preamble.
+      const said = textOf(response.content);
+      if (said && uses.every((u) => u.name === 'handover' || u.name === 'request_callback')) carried = carried ? `${carried}\n\n${said}` : said;
       // Assistant turn goes back exactly as received (thinking blocks included).
       history.push({ role: 'assistant', content: response.content });
       const results = await Promise.all(
@@ -206,7 +210,9 @@ export async function runChatTurn(args: {
       continue;
     }
 
-    const text = textOf(response.content);
+    const closing = textOf(response.content);
+    // The model sometimes answers first and calls handover after (seen live): without this the answer itself was lost.
+    const text = carried && !closing.includes(carried) ? [carried, closing].filter(Boolean).join('\n\n') : closing;
     if (response.stop_reason === 'max_tokens') {
       return finish('max_tokens', text ? `${text} …` : FALLBACK_REPLY);
     }

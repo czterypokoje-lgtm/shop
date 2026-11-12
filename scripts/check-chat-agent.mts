@@ -855,6 +855,30 @@ await check('language: the finished answer goes through a translation step, and 
   await runChatTurn({ messages: userMsg('Wat kost verzending?'), deps: deps(), callModel: async (req) => { dutchCalls.push(req.tools.length); return textReply('€4,99.'); }, spend: spendOf() });
   assert.equal(dutchCalls.length, 1, 'a Dutch conversation makes no second call');
 });
+await check('loop: an answer written before the handover call is kept; a preamble before a lookup is not', async () => {
+  const withText = (text: string, name: string, input: unknown): ModelResponse => ({
+    content: [{ type: 'text', text }, { type: 'tool_use', id: 't1', name, input }],
+    stop_reason: 'tool_use',
+    usage: { input_tokens: 50, output_tokens: 10 },
+  });
+  let n = 0;
+  const r = await runChatTurn({
+    messages: userMsg('Wat kost verzending en wie betaalt de retourkosten?'),
+    deps: deps(),
+    callModel: async () => (n++ === 0 ? withText('Verzending kost €4,99.', 'handover', { reason: 'unknown_topic' }) : textReply('Over de retourkosten kan een collega u meer vertellen.')),
+    spend: spendOf(),
+  });
+  assert.equal(r.reply, 'Verzending kost €4,99.\n\nOver de retourkosten kan een collega u meer vertellen.');
+  assert.equal(r.handover, 'unknown_topic');
+  let k = 0;
+  const lookup = await runChatTurn({
+    messages: userMsg('Wat kost verzending?'),
+    deps: deps(),
+    callModel: async () => (k++ === 0 ? withText('Ik zoek het even op.', 'shop_facts', { topic: 'shipping' }) : textReply('Verzending kost €4,99.')),
+    spend: spendOf(),
+  });
+  assert.equal(lookup.reply, 'Verzending kost €4,99.');
+});
 await check('links: a pasted WhatsApp link is removed and the contact buttons appear instead', async () => {
   assert.equal(agentMod.stripContactLinks(`Een collega helpt u via WhatsApp (${WHATSAPP_URL}) of telefoon.`), 'Een collega helpt u via WhatsApp of telefoon.');
   assert.equal(agentMod.stripContactLinks(`Stuur een foto: ${WHATSAPP_URL}?text=hoi.`), 'Stuur een foto:');
