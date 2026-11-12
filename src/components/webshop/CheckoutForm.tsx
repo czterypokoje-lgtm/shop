@@ -125,7 +125,8 @@ export default function CheckoutForm({
       if (!res.ok) {
         track('checkout_error', { reason: String(json.code ?? json.mollie ?? json.error ?? res.status).slice(0, 100), status: res.status });
         tagSession('checkout_error', res.status);
-        setError(json.mollie ? `${json.error} (${json.mollie})` : (json.error ?? 'Er ging iets mis. Probeer het opnieuw.'));
+        // The payment provider's own wording is for us (it is in the checkout_error event above), not for the buyer.
+        setError(json.error ?? 'Er ging iets mis. Probeer het opnieuw.');
         setBasketError(res.status === 409);
         setBusy(false);
         return;
