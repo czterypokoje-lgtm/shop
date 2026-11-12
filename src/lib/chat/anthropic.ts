@@ -65,7 +65,7 @@ export const callAnthropic: CallModel = async (req) => {
       max_tokens: req.maxTokens,
       // Frozen text first; cache_control lets repeated turns read it from the cache.
       system: [{ type: 'text', text: req.system, cache_control: { type: 'ephemeral' } }],
-      tools: req.tools,
+      ...(req.tools.length ? { tools: req.tools } : {}),
       messages: req.messages,
       output_config: { effort: req.effort ?? 'low' },
     }),

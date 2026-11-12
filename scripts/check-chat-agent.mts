@@ -811,7 +811,7 @@ await check('language: Turkish and English are recognised, Dutch and mixed messa
 await check('language: the model is told which language to answer in, next to the customer text', async () => {
   let sent = '';
   const model: CallModel = async (req) => {
-    sent = JSON.stringify(req.messages);
+    if (req.tools.length) sent = JSON.stringify(req.messages);
     return textReply('Kargo 4,99 euro.');
   };
   await runChatTurn({ messages: userMsg('Merhaba, kargo ne kadar?'), deps: deps(), callModel: model, spend: spendOf() });
@@ -821,13 +821,39 @@ await check('language: the model is told which language to answer in, next to th
   let afterTool = '';
   const withTool: CallModel = async (req) => {
     if (n === 1) afterTool = JSON.stringify(req.messages.at(-1));
-    assert.equal(req.effort, 'medium', 'a translated answer gets more effort');
+    if (req.tools.length) assert.equal(req.effort, 'medium', 'a translated answer gets more effort');
     return n++ === 0 ? toolUse('t1', 'shop_facts', { topic: 'shipping' }) : textReply('Kargo 4,99 euro.');
   };
   await runChatTurn({ messages: userMsg('Merhaba, kargo ne kadar?'), deps: deps(), callModel: withTool, spend: spendOf() });
   assert.match(afterTool, /"role":"system","content":"The customer wrote in Turkish/, 'repeated as the last entry after the tool results');
   await runChatTurn({ messages: userMsg('Wat kost verzending?'), deps: deps(), callModel: model, spend: spendOf() });
   assert.ok(!sent.includes('"role":"system"'), 'a Dutch message gets no language instruction');
+});
+await check('language: the finished answer goes through a translation step, and a failing translation keeps the answer', async () => {
+  const calls: { system: string; tools: number; said: string }[] = [];
+  const model: CallModel = async (req) => {
+    calls.push({ system: req.system, tools: req.tools.length, said: JSON.stringify(req.messages) });
+    return req.tools.length ? textReply('Verzending kost **€4,99**.') : textReply('Kargo ücreti **€4,99**.');
+  };
+  const r = await runChatTurn({ messages: userMsg('Merhaba, kargo ne kadar?'), deps: deps(), callModel: model, spend: spendOf() });
+  assert.equal(r.reply, 'Kargo ücreti **€4,99**.');
+  assert.equal(calls.length, 2);
+  assert.match(calls[1].system, /into Turkish/);
+  assert.equal(calls[1].tools, 0);
+  assert.ok(calls[1].said.includes('Verzending kost') && !calls[1].said.includes('Merhaba'), 'only the answer is translated, not the conversation');
+  assert.equal(r.tokens, 240);
+  let n = 0;
+  const failing: CallModel = async (req) => {
+    if (!req.tools.length) throw new Error('down');
+    n += 1;
+    return textReply('Verzending kost €4,99.');
+  };
+  const kept = await runChatTurn({ messages: userMsg('Merhaba, kargo ne kadar?'), deps: deps(), callModel: failing, spend: spendOf() });
+  assert.equal(kept.reply, 'Verzending kost €4,99.');
+  assert.equal(kept.outcome, 'answered');
+  const dutchCalls: number[] = [];
+  await runChatTurn({ messages: userMsg('Wat kost verzending?'), deps: deps(), callModel: async (req) => { dutchCalls.push(req.tools.length); return textReply('€4,99.'); }, spend: spendOf() });
+  assert.equal(dutchCalls.length, 1, 'a Dutch conversation makes no second call');
 });
 await check('links: a pasted WhatsApp link is removed and the contact buttons appear instead', async () => {
   assert.equal(agentMod.stripContactLinks(`Een collega helpt u via WhatsApp (${WHATSAPP_URL}) of telefoon.`), 'Een collega helpt u via WhatsApp of telefoon.');
