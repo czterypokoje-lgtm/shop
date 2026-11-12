@@ -177,6 +177,8 @@ export async function runChatTurn(args: {
       );
       // All results in ONE user message.
       history.push({ role: 'user', content: results });
+      // Tool results are Dutch; said only once, the language was lost again after the first tool call (seen live).
+      if (language) history.push({ role: 'system', content: language });
       continue;
     }
 

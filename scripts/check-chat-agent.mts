@@ -817,6 +817,14 @@ await check('language: the model is told which language to answer in, next to th
   await runChatTurn({ messages: userMsg('Merhaba, kargo ne kadar?'), deps: deps(), callModel: model, spend: spendOf() });
   assert.match(sent, /"role":"system","content":"The customer wrote in Turkish/);
   assert.ok(sent.indexOf('"role":"system"') > sent.indexOf('Merhaba'), 'the instruction comes after the customer message');
+  let n = 0;
+  let afterTool = '';
+  const withTool: CallModel = async (req) => {
+    if (n === 1) afterTool = JSON.stringify(req.messages.at(-1));
+    return n++ === 0 ? toolUse('t1', 'shop_facts', { topic: 'shipping' }) : textReply('Kargo 4,99 euro.');
+  };
+  await runChatTurn({ messages: userMsg('Merhaba, kargo ne kadar?'), deps: deps(), callModel: withTool, spend: spendOf() });
+  assert.match(afterTool, /"role":"system","content":"The customer wrote in Turkish/, 'repeated as the last entry after the tool results');
   await runChatTurn({ messages: userMsg('Wat kost verzending?'), deps: deps(), callModel: model, spend: spendOf() });
   assert.ok(!sent.includes('"role":"system"'), 'a Dutch message gets no language instruction');
 });
