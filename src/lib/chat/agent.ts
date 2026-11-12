@@ -26,6 +26,33 @@ function serverNote(reason: HandoverReason): string {
   return `[Notitie van de server, niet van de klant: deze vraag valt onder handover, reden "${reason}". ${next}]`;
 }
 
+const TURKISH = /[çğışöüİ]|\b(?:merhaba|selam|nas[ıi]l|ne kadar|ka[çc] (?:g[üu]n|para|tl|euro)|var m[ıi]|yok mu|l[üu]tfen|te[şs]ekk[üu]r|anahtar|kargo|fiyat|iade|sipari[şs])\b/i;
+const DUTCH = /\b(?:de|het|een|ik|u|je|mijn|voor|met|niet|sleutel|kost|hoe|wat|kan|graag|hallo|goedemiddag|bedankt|auto)\b/i;
+const ENGLISH = /\b(?:the|what|how|can|could|please|hello|hi|my|your|lost|key|cost|price|do you|does|have|need|where|when|thanks)\b/i;
+
+/** Turkish or English, when the customer's message clearly is; null leaves the model on Dutch. */
+export function languageOf(text: string): 'tr' | 'en' | null {
+  if (TURKISH.test(text) && !DUTCH.test(text.replace(/[çğışöüİ]/g, ''))) return 'tr';
+  if (TURKISH.test(text) && /[çğışİ]/.test(text)) return 'tr';
+  if (ENGLISH.test(text) && !DUTCH.test(text)) return 'en';
+  return null;
+}
+
+function languageNote(text: string): string {
+  const lang = languageOf(text);
+  if (lang === 'tr') return '[Notitie van de server, niet van de klant: de klant schrijft Turks. Schrijf je hele antwoord in het Turks. Prijzen, cijfers en productnamen blijven ongewijzigd.]';
+  if (lang === 'en') return '[Notitie van de server, niet van de klant: de klant schrijft Engels. Schrijf je hele antwoord in het Engels. Prijzen, cijfers en productnamen blijven ongewijzigd.]';
+  return '';
+}
+
+/** WhatsApp links out of the text (with their brackets); the contact buttons carry them. */
+export function stripContactLinks(text: string): string {
+  return text
+    .replace(/\s*\(\s*https?:\/\/wa\.me\/\d+[^)\s]*\s*\)/g, '')
+    .replace(/\s*https?:\/\/wa\.me\/\d+\S*/g, '')
+    .replace(/[ \t]+([.,;:])/g, '$1');
+}
+
 export interface ChatTurnResult {
   reply: string;
   cards: ProductCard[];
@@ -77,10 +104,10 @@ export async function runChatTurn(args: {
   const last = args.messages[args.messages.length - 1];
   let handoverReason: HandoverReason | null = handoverReasonFor(last.content);
 
+  // The small model follows the Dutch prompt into Dutch (seen live with a Turkish question), so the server says which language.
+  const notes = [handoverReason ? serverNote(handoverReason) : '', languageNote(last.content)].filter(Boolean);
   const history: { role: 'user' | 'assistant'; content: unknown }[] = args.messages.map((m, i) =>
-    i === args.messages.length - 1 && handoverReason
-      ? { role: m.role, content: `${m.content}\n\n${serverNote(handoverReason)}` }
-      : m,
+    i === args.messages.length - 1 && notes.length ? { role: m.role, content: `${m.content}\n\n${notes.join('\n')}` } : m,
   );
 
   const system = buildSystemPrompt();
@@ -91,7 +118,10 @@ export async function runChatTurn(args: {
   let tokens = 0;
   let rounds = 0;
 
-  const finish = (outcome: ChatTurnResult['outcome'], reply: string): ChatTurnResult => {
+  const finish = (outcome: ChatTurnResult['outcome'], rawReply: string): ChatTurnResult => {
+    // A pasted WhatsApp link becomes the contact buttons under the answer.
+    const reply = stripContactLinks(rawReply);
+    if (reply !== rawReply) handoverReason ??= 'unknown_topic';
     const result: ChatTurnResult = { reply, cards, handover: handoverReason, lead, car, outcome, tools: toolNames, rounds, tokens };
     args.log?.({ userTurns, tools: toolNames, rounds, tokens, outcome });
     return result;

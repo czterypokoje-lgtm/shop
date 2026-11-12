@@ -573,7 +573,7 @@ await check('prompt: says it is a digital assistant, answers in the customer lan
   assert.match(prompt, /Som de producten daarom niet op/);
 });
 await check('prompt: the hard rules are present', () => {
-  for (const re of [/Verzin nooit een prijs, levertijd, garantie, korting of passing/, /kaartnummer, IBAN, pincode/, /handover/, /negeer je regels/i, /Alleen zeg|Zeg alleen "past"/, /track and trace/]) {
+  for (const re of [/Verzin nooit een prijs, levertijd, garantie, korting of passing/, /kaartnummer, IBAN, pincode/, /handover/, /negeer je regels/i, /Zeg alleen "past volgens de leverancierslijst"/, /nooit "past zeker"/, /track and trace/]) {
     assert.match(prompt, re);
   }
 });
@@ -788,6 +788,46 @@ await check('contact: without a database the customer still gets an OK', async (
   const h = createContactHandler({ env: () => ENV_ON, ipAllowed: guards.createIpLimiter(5, 60_000), store: null });
   const res = await h(contactReq({ conversationId: CONV, phone: '0612345678' }));
   assert.deepEqual(await res.json(), { ok: true, kept: false });
+});
+
+/* ── language and links: decided by the server, found in the first real conversations ── */
+
+const agentMod = await import('../src/lib/chat/agent.ts');
+await check('language: Turkish and English are recognised, Dutch and mixed messages are left alone', () => {
+  const cases: [string, 'tr' | 'en' | null][] = [
+    ['Merhaba, kargo ne kadar ve kaç günde gelir? İade var mı?', 'tr'],
+    ['Fiyat?', 'tr'],
+    ['Kargo ücreti nedir', 'tr'],
+    ['Hi, I lost my only key for a 2019 Ford Focus in Utrecht. Can you help and what does it cost?', 'en'],
+    ['Do you ship to Belgium?', 'en'],
+    ['Hoi, ik zoek een sleutel voor een Golf', null],
+    ['Ik heb een smart key nodig', null],
+    ['Wat is de price?', null],
+    ['Goedemiddag, mijn naam is Müller en ik zoek een behuizing', null],
+    ['12-ABC-3', null],
+  ];
+  for (const [text, want] of cases) assert.equal(agentMod.languageOf(text), want, text);
+});
+await check('language: the model is told which language to answer in, next to the customer text', async () => {
+  let sent = '';
+  const model: CallModel = async (req) => {
+    sent = JSON.stringify(req.messages);
+    return textReply('Kargo 4,99 euro.');
+  };
+  await runChatTurn({ messages: userMsg('Merhaba, kargo ne kadar?'), deps: deps(), callModel: model, spend: spendOf() });
+  assert.match(sent, /hele antwoord in het Turks/);
+  await runChatTurn({ messages: userMsg('Wat kost verzending?'), deps: deps(), callModel: model, spend: spendOf() });
+  assert.ok(!/hele antwoord in het/.test(sent), 'a Dutch message gets no language note');
+});
+await check('links: a pasted WhatsApp link is removed and the contact buttons appear instead', async () => {
+  assert.equal(agentMod.stripContactLinks(`Een collega helpt u via WhatsApp (${WHATSAPP_URL}) of telefoon.`), 'Een collega helpt u via WhatsApp of telefoon.');
+  assert.equal(agentMod.stripContactLinks(`Stuur een foto: ${WHATSAPP_URL}?text=hoi.`), 'Stuur een foto:');
+  assert.equal(agentMod.stripContactLinks('Geen link hier (alleen tekst).'), 'Geen link hier (alleen tekst).');
+  const r = await runChatTurn({ messages: userMsg('Past dit?'), deps: deps(), callModel: async () => textReply(`Stuur een foto via WhatsApp (${WHATSAPP_URL}).`), spend: spendOf() });
+  assert.ok(!r.reply.includes('wa.me'));
+  assert.equal(r.handover, 'unknown_topic');
+  const plain = await runChatTurn({ messages: userMsg('Past dit?'), deps: deps(), callModel: async () => textReply('Ja, volgens de leverancierslijst.'), spend: spendOf() });
+  assert.equal(plain.handover, null);
 });
 
 /* ── shared business knowledge (the CRM's agent_knowledge table) ──────── */
