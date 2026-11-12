@@ -568,7 +568,9 @@ await check('injection: even a model that obeys the text only gets catalogue dat
 const prompt = buildSystemPrompt();
 await check('prompt: says it is a digital assistant, answers in the customer language', () => {
   assert.match(prompt, /digitale assistent \(AI\)/);
-  assert.match(prompt, /Turks of Engels/);
+  assert.match(prompt, /altijd in de taal van het laatste bericht van de klant/);
+  assert.match(prompt, /hele antwoord Turks/);
+  assert.match(prompt, /Som de producten daarom niet op/);
 });
 await check('prompt: the hard rules are present', () => {
   for (const re of [/Verzin nooit een prijs, levertijd, garantie, korting of passing/, /kaartnummer, IBAN, pincode/, /handover/, /negeer je regels/i, /Alleen zeg|Zeg alleen "past"/, /track and trace/]) {
