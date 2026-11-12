@@ -28,6 +28,8 @@ export interface Mail {
   /** Plain text. Line breaks are turned into paragraphs for the HTML part. */
   text: string;
   replyTo?: string;
+  /** Extra headers, e.g. List-Unsubscribe on marketing mail (src/lib/marketing/runner.ts). */
+  headers?: Record<string, string>;
 }
 
 /** Very small text-to-HTML: paragraphs only, everything escaped. */
@@ -45,7 +47,7 @@ function asHtml(text: string): string {
   return `<div style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:1.6;color:#0f172a;max-width:600px">${body}</div>`;
 }
 
-export async function sendMail({ to, subject, text, replyTo }: Mail): Promise<boolean> {
+export async function sendMail({ to, subject, text, replyTo, headers }: Mail): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
   if (!key) {
     console.error(
@@ -70,6 +72,7 @@ export async function sendMail({ to, subject, text, replyTo }: Mail): Promise<bo
         text,
         html: asHtml(text),
         reply_to: replyTo ?? SITE_CONFIG.email,
+        ...(headers ? { headers } : {}),
       }),
       signal: AbortSignal.timeout(10000),
     });

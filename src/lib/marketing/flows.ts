@@ -1,0 +1,387 @@
+import { SITE_CONFIG } from '@/config/site.config';
+import { formatRef, normalEmail, unsubscribeToken, type Ref } from './unsubscribeToken';
+
+/**
+ * The three automatic marketing mails, as one pure planner.
+ *
+ * planMarketing() takes a snapshot of the data (orders, leads, reviews, the
+ * suppression list, what was sent before) and returns, per candidate, whether
+ * it would get a mail today and why or why not. It sends nothing and touches
+ * no network; the runner (runner.ts) decides whether anything is sent, and the
+ * dry-run script prints the same plan for a human to read.
+ *
+ * Rules every flow shares (each one has a check in scripts/check-marketing.mts):
+ *   - consent: the order or lead itself carries consent_marketing = true,
+ *     given through an unticked box (Telecommunicatiewet 11.7 lid 1). Past
+ *     shop customers without it get nothing: the existing-customer exception
+ *     (lid 4) needs an opt-out offered when the address was collected, and the
+ *     old checkout offered none.
+ *   - suppression: an address that unsubscribed, complained (marked as spam)
+ *     or hard-bounced is never selected again, by any flow, from any record.
+ *   - once: one mail per flow per order/lead, ever.
+ *   - frequency: at most one marketing mail per address per 14 days.
+ *   - a daily cap (25, the playbook's number) across all flows.
+ *   - no unsubscribe link (secret missing) = no mail.
+ *   - a backlog window: when the switch is first turned on, only orders and
+ *     leads that became due in the last days are mailed, not two years of them.
+ *
+ * Texts: no price, discount, delivery time or guarantee — none is confirmed.
+ * Turkish translations for the owner are in docs/email-marketing.md.
+ */
+
+export type FlowId = 'review_request' | 'spare_key' | 'battery' | 'lead_followup';
+export const FLOW_IDS: FlowId[] = ['review_request', 'lead_followup', 'spare_key', 'battery'];
+
+export interface OrderLine { slug?: string; title: string; quantity?: number }
+
+export interface OrderRow {
+  id: string;
+  order_number: string;
+  status: string;
+  email: string;
+  name: string;
+  items: OrderLine[] | unknown;
+  created_at: string;
+  paid_at?: string | null;
+  shipped_at?: string | null;
+  delivered_at?: string | null;
+  return_requested_at?: string | null;
+  refunded_at?: string | null;
+  /** Absent until supabase/0081_marketing_consent.sql has run: then nobody qualifies. */
+  consent_marketing?: boolean | null;
+  consent_at?: string | null;
+}
+
+export interface LeadRow {
+  id: string;
+  created_at: string;
+  name?: string | null;
+  email?: string | null;
+  brand?: string | null;
+  model?: string | null;
+  status?: string | null;
+  quoted_price?: number | string | null;
+  retracted_at?: string | null;
+  consent_marketing?: boolean | null;
+  consent_at?: string | null;
+}
+
+export type SuppressionReason = 'unsubscribed' | 'complained' | 'bounced';
+export interface SuppressionRow { email: string; reason: SuppressionReason; created_at: string }
+export interface SendRow { flow: FlowId; ref: string; email: string; sent_at: string }
+
+export interface Snapshot {
+  now: Date;
+  orders: OrderRow[];
+  leads: LeadRow[];
+  /** Orders with at least one review in product_reviews. */
+  reviewedOrderIds: string[];
+  suppressions: SuppressionRow[];
+  sends: SendRow[];
+}
+
+export interface PlanOptions {
+  /** Catalogue category of a product slug (src/lib/catalog.ts), null when unknown. */
+  categoryOf: (slug: string) => string | null;
+  /** MARKETING_LINK_SECRET; empty = no unsubscribe link = nothing is sent. */
+  linkSecret: string;
+  /** The personal review page for an order (/review/<id>/<token>), null without REVIEW_SECRET. */
+  reviewUrl: (orderId: string) => string | null;
+  siteUrl?: string;
+  dailyCap?: number;
+}
+
+export interface Mail { to: string; subject: string; text: string; unsubscribeUrl: string }
+
+export interface Decision {
+  flow: FlowId;
+  ref: string;
+  email: string;
+  /** send = would be mailed today; skip = due but stopped; later = not due (yet / any more). */
+  status: 'send' | 'skip' | 'later';
+  reason: string;
+  mail?: Mail;
+}
+
+/* ── timing (all (V) in the playbook: assumptions, to be tuned) ──────────── */
+
+const DAY = 24 * 60 * 60 * 1000;
+export const TIMING = {
+  /** Review: 6 days after delivery (playbook 5-7), or 8 days after shipping when delivery is not recorded. */
+  reviewAfterDelivery: 6,
+  reviewAfterShipping: 8,
+  /** Spare key: 30 days after the order arrived (playbook 4.1). */
+  spareKeyAfter: 30,
+  /** Battery: 11 months after a housing was bought (playbook 4.2). */
+  batteryAfter: 330,
+  /** Lead: 2 days after the request, if nothing came of it (playbook 1.2: one follow-up). */
+  leadAfter: 2,
+  /** How long after becoming due a mail may still go out. Older ones are let go. */
+  window: { review_request: 10, spare_key: 14, battery: 30, lead_followup: 5 } as Record<FlowId, number>,
+  /** One marketing mail per address per this many days. */
+  minGapDays: 14,
+};
+export const DAILY_CAP = 25;
+
+/** Car-key categories (a spare-key reminder makes sense) and the housing one (battery tip). */
+export const KEY_CATEGORIES = ['afstandsbedieningen', 'transpondersleutels', 'smart-keys', 'universal-remotes', 'sleutels-zonder-chip', 'motorsleutels'];
+export const HOUSING_CATEGORIES = ['behuizingen'];
+
+const PAID = ['paid', 'processing', 'shipped', 'delivered'];
+const LEAD_OPEN = ['new', 'qualified', 'contacted'];
+
+const time = (iso: string | null | undefined) => (iso ? new Date(iso).getTime() : NaN);
+const firstName = (name: string | null | undefined) => (name ?? '').trim().split(/\s+/)[0] || '';
+const greeting = (name: string | null | undefined) => (firstName(name) ? `Beste ${firstName(name)},` : 'Beste klant,');
+const linesOf = (o: OrderRow): OrderLine[] => (Array.isArray(o.items) ? (o.items as OrderLine[]) : []);
+/** When the parcel was (probably) there: delivered, else shipped + 2 days, else paid + 5 days. */
+const arrivedAt = (o: OrderRow) =>
+  Number.isFinite(time(o.delivered_at)) ? time(o.delivered_at)
+  : Number.isFinite(time(o.shipped_at)) ? time(o.shipped_at) + 2 * DAY
+  : Number.isFinite(time(o.paid_at)) ? time(o.paid_at) + 5 * DAY
+  : NaN;
+
+/* ── the mails ───────────────────────────────────────────────────────────── */
+
+function footer(reason: string, unsubscribeUrl: string): string {
+  const a = SITE_CONFIG.address;
+  return `---
+${reason}
+Afmelden met één klik: ${unsubscribeUrl}
+
+${SITE_CONFIG.fullName}, ${a.street}, ${a.postal} ${a.city} · KvK ${SITE_CONFIG.kvk}
+${SITE_CONFIG.email} · ${SITE_CONFIG.phone}`;
+}
+
+const orderReason = (o: OrderRow) =>
+  `U ontvangt deze e-mail omdat u bij uw bestelling ${o.order_number} heeft aangegeven dat wij u hierover mogen mailen.`;
+const leadReason = 'U ontvangt deze e-mail omdat u bij uw aanvraag heeft aangegeven dat wij u mogen mailen.';
+
+export const MAILS = {
+  review_request(o: OrderRow, reviewUrl: string, unsubscribeUrl: string) {
+    return {
+      subject: `Hoe bevalt uw bestelling ${o.order_number}?`,
+      text: `${greeting(o.name)}
+
+Een paar dagen geleden heeft u uw bestelling ${o.order_number} ontvangen. Bent u tevreden, of juist niet? Wij horen het graag. Een korte, eerlijke review helpt andere automobilisten de juiste sleutel te kiezen.
+
+Review schrijven: ${reviewUrl}
+
+Werkt er iets niet zoals verwacht? Antwoord dan op deze e-mail, dan kijken wij met u mee.
+
+Met vriendelijke groet,
+${SITE_CONFIG.name}
+
+${footer(orderReason(o), unsubscribeUrl)}`,
+    };
+  },
+  spare_key(o: OrderRow, product: string, unsubscribeUrl: string) {
+    return {
+      subject: 'Heeft u al een reservesleutel?',
+      text: `${greeting(o.name)}
+
+Vorige maand kocht u bij ons: ${product}. Wij hopen dat alles naar wens werkt.
+
+Veel automobilisten hebben maar één sleutel. Wilt u weten wat een reservesleutel voor uw auto kost? Antwoord op deze e-mail met uw kenteken, dan sturen wij u een prijs.
+
+Heeft u al een reservesleutel? Dan hoeft u niets te doen.
+
+Met vriendelijke groet,
+${SITE_CONFIG.name}
+
+${footer(orderReason(o), unsubscribeUrl)}`,
+    };
+  },
+  battery(o: OrderRow, product: string, unsubscribeUrl: string) {
+    return {
+      subject: 'Tip: de batterij van uw autosleutel',
+      text: `${greeting(o.name)}
+
+Bijna een jaar geleden kocht u bij ons: ${product}. Een korte tip: werkt de afstandsbediening minder goed, of moet u dichter bij de auto staan, laat dan de batterij controleren.
+
+Weet u niet welke batterij in uw sleutel past? Antwoord op deze e-mail met het merk en model van uw auto, dan zoeken wij het voor u op.
+
+Met vriendelijke groet,
+${SITE_CONFIG.name}
+
+${footer(orderReason(o), unsubscribeUrl)}`,
+    };
+  },
+  lead_followup(l: LeadRow, unsubscribeUrl: string) {
+    const car = [l.brand, l.model].filter((s) => s && s.trim() && s !== 'Webshop').join(' ').trim();
+    return {
+      subject: car ? `Uw vraag over de sleutel van uw ${car}` : 'Uw vraag over uw autosleutel',
+      text: `${greeting(l.name)}
+
+U vroeg ons onlangs om een prijs voor de sleutel van ${car ? `uw ${car}` : 'uw auto'}. Heeft u nog een vraag, bijvoorbeeld over wat er bij de prijs inbegrepen is? Antwoord gerust op deze e-mail of bel ons op ${SITE_CONFIG.phone}.
+
+Is het al geregeld? Dan hoeft u niets te doen.
+
+Met vriendelijke groet,
+${SITE_CONFIG.name}
+
+${footer(leadReason, unsubscribeUrl)}`,
+    };
+  },
+};
+
+/* ── the planner ─────────────────────────────────────────────────────────── */
+
+interface Candidate {
+  flow: FlowId;
+  ref: Ref;
+  email: string;
+  dueAt: number;
+  /** A stop condition that applies regardless of timing, or null. */
+  stop: string | null;
+  build: (unsubscribeUrl: string) => { subject: string; text: string } | string;
+}
+
+function orderCandidates(s: Snapshot, o: OrderRow, opts: PlanOptions): Candidate[] {
+  const email = normalEmail(o.email ?? '');
+  const ref: Ref = { kind: 'o', id: o.id };
+  const out: Candidate[] = [];
+  const lines = linesOf(o);
+  const cats = lines.map((l) => (l.slug ? opts.categoryOf(l.slug) : null));
+  const keyLine = lines.find((_, i) => KEY_CATEGORIES.includes(cats[i] ?? ''));
+  const housingLine = lines.find((_, i) => HOUSING_CATEGORIES.includes(cats[i] ?? ''));
+
+  // Stops shared by every order flow.
+  const base =
+    o.consent_marketing !== true ? 'no_consent'
+    : !PAID.includes(o.status) ? `order_${o.status}`
+    : o.return_requested_at || o.refunded_at ? 'return_or_refund'
+    : null;
+
+  const later = s.orders.some(
+    (x) => x.id !== o.id && normalEmail(x.email ?? '') === email && PAID.includes(x.status) && time(x.created_at) > time(o.created_at)
+  );
+
+  // (a) review request: any paid order that has been shipped.
+  const reviewDue =
+    Number.isFinite(time(o.delivered_at)) ? time(o.delivered_at) + TIMING.reviewAfterDelivery * DAY
+    : Number.isFinite(time(o.shipped_at)) ? time(o.shipped_at) + TIMING.reviewAfterShipping * DAY
+    : NaN;
+  if (Number.isFinite(reviewDue)) {
+    out.push({
+      flow: 'review_request', ref, email, dueAt: reviewDue,
+      stop: base ?? (s.reviewedOrderIds.includes(o.id) ? 'already_reviewed' : null),
+      build: (u) => {
+        const url = opts.reviewUrl(o.id);
+        return url ? MAILS.review_request(o, url, u) : 'no_review_link';
+      },
+    });
+  }
+
+  const arrived = arrivedAt(o);
+  // (b1) spare-key reminder: bought a car key.
+  if (keyLine && Number.isFinite(arrived)) {
+    out.push({
+      flow: 'spare_key', ref, email, dueAt: arrived + TIMING.spareKeyAfter * DAY,
+      stop: base ?? (later ? 'bought_again' : null),
+      build: (u) => MAILS.spare_key(o, keyLine.title.slice(0, 90), u),
+    });
+  }
+  // (b2) battery tip: bought a housing (the old electronics, and usually the old battery, go into it).
+  if (housingLine && Number.isFinite(arrived)) {
+    out.push({
+      flow: 'battery', ref, email, dueAt: arrived + TIMING.batteryAfter * DAY,
+      stop: base ?? (later ? 'bought_again' : null),
+      build: (u) => MAILS.battery(o, housingLine.title.slice(0, 90), u),
+    });
+  }
+  return out;
+}
+
+function leadCandidate(s: Snapshot, l: LeadRow): Candidate | null {
+  const email = normalEmail(l.email ?? '');
+  if (!email) return null;
+  const boughtInShop = s.orders.some(
+    (o) => normalEmail(o.email ?? '') === email && PAID.includes(o.status) && time(o.created_at) > time(l.created_at)
+  );
+  return {
+    flow: 'lead_followup',
+    ref: { kind: 'l', id: l.id },
+    email,
+    dueAt: time(l.created_at) + TIMING.leadAfter * DAY,
+    stop:
+      l.consent_marketing !== true ? 'no_consent'
+      : l.retracted_at ? 'lead_retracted'
+      : l.status === 'sold' ? 'bought_again'
+      : !LEAD_OPEN.includes(l.status ?? 'new') ? `lead_${l.status}`
+      : boughtInShop ? 'bought_again'
+      : null,
+    build: (u) => MAILS.lead_followup(l, u),
+  };
+}
+
+export function planMarketing(s: Snapshot, opts: PlanOptions): Decision[] {
+  const now = s.now.getTime();
+  const siteUrl = (opts.siteUrl ?? SITE_CONFIG.domain).replace(/\/+$/, '');
+  const cap = opts.dailyCap ?? DAILY_CAP;
+
+  /*
+   * Suppression is by address, whatever record it came from. There is no
+   * "resubscribe by placing an order": anyone can type anyone's address into
+   * a checkout, so lifting a suppression is left to the office, by hand.
+   */
+  const suppressed = new Map<string, SuppressionReason>();
+  for (const x of s.suppressions) suppressed.set(normalEmail(x.email), x.reason);
+
+  const sentKey = new Set(s.sends.map((x) => `${x.flow}|${x.ref}`));
+  const lastSent = new Map<string, number>();
+  for (const x of s.sends) {
+    const e = normalEmail(x.email);
+    lastSent.set(e, Math.max(lastSent.get(e) ?? 0, time(x.sent_at)));
+  }
+  const startOfDay = new Date(s.now); startOfDay.setHours(0, 0, 0, 0);
+  let sentToday = s.sends.filter((x) => time(x.sent_at) >= startOfDay.getTime()).length;
+
+  const candidates: Candidate[] = [
+    ...s.orders.flatMap((o) => orderCandidates(s, o, opts)),
+    ...s.leads.map((l) => leadCandidate(s, l)).filter((c): c is Candidate => c !== null),
+  ];
+  // Fixed order: flow priority, then oldest due first. The cap and the 14-day gap then pick deterministically.
+  candidates.sort((a, b) => FLOW_IDS.indexOf(a.flow) - FLOW_IDS.indexOf(b.flow) || a.dueAt - b.dueAt);
+
+  const out: Decision[] = [];
+  for (const c of candidates) {
+    const ref = formatRef(c.ref);
+    const d = (status: Decision['status'], reason: string, mail?: Mail) => out.push({ flow: c.flow, ref, email: c.email, status, reason, mail });
+
+    if (sentKey.has(`${c.flow}|${ref}`)) { d('later', 'already_sent'); continue; }
+    if (now < c.dueAt) { d('later', `due_${new Date(c.dueAt).toISOString().slice(0, 10)}`); continue; }
+    if (now > c.dueAt + TIMING.window[c.flow] * DAY) { d('later', 'window_passed'); continue; }
+
+    if (!c.email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c.email)) { d('skip', 'no_valid_email'); continue; }
+    const sup = suppressed.get(c.email);
+    if (sup) { d('skip', sup); continue; }
+    if (c.stop) { d('skip', c.stop); continue; }
+    if (now - (lastSent.get(c.email) ?? 0) < TIMING.minGapDays * DAY) { d('skip', 'mailed_recently'); continue; }
+    if (sentToday >= cap) { d('skip', 'daily_cap'); continue; }
+
+    const token = unsubscribeToken(opts.linkSecret, c.ref, c.email);
+    if (!token) { d('skip', 'no_unsubscribe_link'); continue; }
+    const unsubscribeUrl = `${siteUrl}/afmelden/${ref}/${token}`;
+    const built = c.build(unsubscribeUrl);
+    if (typeof built === 'string') { d('skip', built); continue; }
+
+    d('send', 'due', { to: c.email, subject: built.subject, text: built.text, unsubscribeUrl });
+    lastSent.set(c.email, now);
+    sentToday += 1;
+  }
+  return out;
+}
+
+/* ── the switch ──────────────────────────────────────────────────────────── */
+
+/**
+ * Two keys, both off by default: MARKETING_MAIL_ENABLED=true, and the flows by
+ * name in MARKETING_FLOWS (e.g. "review_request,spare_key"). Anything else —
+ * unset, "1", "yes", a typo — is off.
+ */
+export function enabledFlows(env: Record<string, string | undefined>): FlowId[] {
+  if (env.MARKETING_MAIL_ENABLED !== 'true') return [];
+  const asked = (env.MARKETING_FLOWS ?? '').split(',').map((s) => s.trim());
+  return FLOW_IDS.filter((f) => asked.includes(f));
+}

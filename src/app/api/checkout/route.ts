@@ -19,6 +19,8 @@ import {
 import { inCoreArea } from '@/lib/serviceArea';
 import { isB2B } from '@/lib/b2b';
 import { rateLimit, rateLimitConfigured, getClientIp, tooManyRequests } from '@/lib/rateLimit';
+import { consentColumns } from '@/lib/marketing/consent';
+import { recordOrderConsent } from '@/lib/marketing/store';
 
 /**
  * Creates an order and starts a Mollie payment.
@@ -365,6 +367,9 @@ export async function POST(request: Request) {
       .update({ mollie_payment_id: json.id })
       .eq('id', order.id);
     if (idError) console.error('Could not store Mollie payment id', order.id, idError);
+
+    // Marketing e-mail consent: only a ticked box, as a separate update so the order never fails on it (src/lib/marketing/consent.ts).
+    await recordOrderConsent(order.id, consentColumns(body.marketingConsent, ip === 'unknown' ? null : ip));
 
     return NextResponse.json({
       orderNumber: order.order_number,
