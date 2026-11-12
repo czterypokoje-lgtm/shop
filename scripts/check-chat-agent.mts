@@ -815,9 +815,10 @@ await check('language: the model is told which language to answer in, next to th
     return textReply('Kargo 4,99 euro.');
   };
   await runChatTurn({ messages: userMsg('Merhaba, kargo ne kadar?'), deps: deps(), callModel: model, spend: spendOf() });
-  assert.match(sent, /hele antwoord in het Turks/);
+  assert.match(sent, /"role":"system","content":"The customer wrote in Turkish/);
+  assert.ok(sent.indexOf('"role":"system"') > sent.indexOf('Merhaba'), 'the instruction comes after the customer message');
   await runChatTurn({ messages: userMsg('Wat kost verzending?'), deps: deps(), callModel: model, spend: spendOf() });
-  assert.ok(!/hele antwoord in het/.test(sent), 'a Dutch message gets no language note');
+  assert.ok(!sent.includes('"role":"system"'), 'a Dutch message gets no language instruction');
 });
 await check('links: a pasted WhatsApp link is removed and the contact buttons appear instead', async () => {
   assert.equal(agentMod.stripContactLinks(`Een collega helpt u via WhatsApp (${WHATSAPP_URL}) of telefoon.`), 'Een collega helpt u via WhatsApp of telefoon.');

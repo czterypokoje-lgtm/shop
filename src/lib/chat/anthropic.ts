@@ -28,7 +28,8 @@ export type ContentBlock =
 
 export interface ModelRequest {
   system: string;
-  messages: { role: 'user' | 'assistant'; content: unknown }[];
+  /** 'system' entries are mid-conversation operator instructions (supported by this model, no beta header). */
+  messages: { role: 'user' | 'assistant' | 'system'; content: unknown }[];
   tools: unknown[];
   maxTokens: number;
 }

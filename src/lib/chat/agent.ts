@@ -38,10 +38,15 @@ export function languageOf(text: string): 'tr' | 'en' | null {
   return null;
 }
 
-function languageNote(text: string): string {
+/**
+ * Which language to answer in, as an operator instruction. It goes into the
+ * conversation as a system message right after the customer's text: a note
+ * inside the customer's own message was ignored by the small model (seen live).
+ */
+function languageInstruction(text: string): string {
   const lang = languageOf(text);
-  if (lang === 'tr') return '[Notitie van de server, niet van de klant: de klant schrijft Turks. Schrijf je hele antwoord in het Turks. Prijzen, cijfers en productnamen blijven ongewijzigd.]';
-  if (lang === 'en') return '[Notitie van de server, niet van de klant: de klant schrijft Engels. Schrijf je hele antwoord in het Engels. Prijzen, cijfers en productnamen blijven ongewijzigd.]';
+  if (lang === 'tr') return 'The customer wrote in Turkish. Write your whole reply in Turkish (Türkçe cevap ver). Translate what you take from the instructions and tool results; keep prices, numbers and product names unchanged.';
+  if (lang === 'en') return 'The customer wrote in English. Write your whole reply in English. Translate what you take from the instructions and tool results; keep prices, numbers and product names unchanged.';
   return '';
 }
 
@@ -104,11 +109,11 @@ export async function runChatTurn(args: {
   const last = args.messages[args.messages.length - 1];
   let handoverReason: HandoverReason | null = handoverReasonFor(last.content);
 
-  // The small model follows the Dutch prompt into Dutch (seen live with a Turkish question), so the server says which language.
-  const notes = [handoverReason ? serverNote(handoverReason) : '', languageNote(last.content)].filter(Boolean);
-  const history: { role: 'user' | 'assistant'; content: unknown }[] = args.messages.map((m, i) =>
-    i === args.messages.length - 1 && notes.length ? { role: m.role, content: `${m.content}\n\n${notes.join('\n')}` } : m,
+  const history: { role: 'user' | 'assistant' | 'system'; content: unknown }[] = args.messages.map((m, i) =>
+    i === args.messages.length - 1 && handoverReason ? { role: m.role, content: `${m.content}\n\n${serverNote(handoverReason)}` } : m,
   );
+  const language = languageInstruction(last.content);
+  if (language) history.push({ role: 'system', content: language });
 
   const system = buildSystemPrompt();
   let cards: ProductCard[] = [];
