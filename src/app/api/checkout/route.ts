@@ -19,6 +19,7 @@ import {
 import { inCoreArea } from '@/lib/serviceArea';
 import { isB2B } from '@/lib/b2b';
 import { rateLimit, rateLimitConfigured, getClientIp, tooManyRequests } from '@/lib/rateLimit';
+import { storeOrderSource } from '@/lib/orderSource';
 
 /**
  * Creates an order and starts a Mollie payment.
@@ -323,6 +324,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Bestelling kon niet worden aangemaakt' }, { status: 500 });
     }
     createdId = order.id;
+
+    /*
+     * Where the visit came from: the browser's first touch (only sent after
+     * consent) plus the ad click id in the main site's as24_clickid cookie.
+     * A separate update after the insert, never part of it: storeOrderSource
+     * does not throw, and an order must not fail because a column from
+     * supabase/0080_order_source.sql has not been added yet.
+     */
+    await storeOrderSource(supabase, order.id, body.attr, request.headers.get('cookie'));
 
     const payment = await fetch(MOLLIE_API, {
       method: 'POST',

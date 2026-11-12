@@ -32,6 +32,8 @@ export async function notifySlackOrder(order: {
   needs_technician: boolean;
   items: OrderLine[];
   kenteken?: string | null;
+  /** Where the visit came from, as a line of text (src/lib/orderSource.ts describeSource). */
+  source?: string | null;
 }): Promise<void> {
   const url = process.env.SLACK_ORDERS_WEBHOOK_URL;
   if (!url) return; // Not configured — silent, like the rest of this webhook's optional side effects.
@@ -44,6 +46,7 @@ export async function notifySlackOrder(order: {
     lines,
     `${order.name} — ${order.email}${order.phone ? ` — ${order.phone}` : ''}`,
     `${order.postcode} ${order.city}${order.kenteken ? ` — kenteken ${order.kenteken}` : ''}`,
+    order.source ? `Bron: ${order.source}` : undefined,
     order.needs_technician ? '_Bel de klant binnen één werkdag._' : undefined,
   ].filter(Boolean).join('\n');
 

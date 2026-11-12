@@ -207,6 +207,8 @@ export function orderNotification(order: {
   items: OrderLine[];
   kenteken?: string | null;
   internal_note?: string | null;
+  /** Where the visit came from, as a line of text (src/lib/orderSource.ts describeSource). Office mail only. */
+  source?: string | null;
 }): Mail {
   const oldKey = oldKeyExpected(order.items);
   const text = `Nieuwe betaalde bestelling: ${order.order_number}
@@ -215,7 +217,7 @@ ${order.items.map((i) => `  ${i.quantity}× ${i.title}${serviceNote(i)}${i.suppl
 
 Totaal: ${euro(order.total_inc)}
 Klant: ${order.name} — ${order.email}${order.phone ? ` — ${order.phone}` : ''}
-Bezorging: ${order.postcode} ${order.city}${order.kenteken ? `\nKenteken: ${order.kenteken}` : ''}
+Bezorging: ${order.postcode} ${order.city}${order.kenteken ? `\nKenteken: ${order.kenteken}` : ''}${order.source ? `\nBron: ${order.source}` : ''}
 ${order.needs_technician ? 'MONTEURBEZOEK — bel de klant binnen één werkdag.' : ''}${oldKey ? `\nOUDE SLEUTEL OPSTUREN — ${sendInAddress() ? 'adres staat in de bevestiging aan de klant.' : 'mail de klant binnen één werkdag het verzendadres.'}` : ''}${order.internal_note?.includes('Sleutelcode:') ? '\nSleutelcode opgegeven: zie het CRM.' : ''}
 
 Open in het CRM: ${SITE_CONFIG.origin}/admin/orders`;
