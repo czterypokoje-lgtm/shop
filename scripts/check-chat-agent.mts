@@ -157,7 +157,7 @@ await check('a named generation from other years is left out (Golf VI for a 2016
   list[3].fitment.push({ make: 'Volkswagen', model: 'Golf', from: 0, to: 9999 });
   const title = P({ slug: 'golf-vi-title', category: 'behuizingen', makes: ['Volkswagen'], fitment: [], titleNl: 'Behuizing geschikt voor Volkswagen Golf VI en Škoda' });
   const r2016 = await tools.findParts({ make: 'VOLKSWAGEN', model: 'GOLF', year: 2016 }, deps(undefined, [...list, title]));
-  assert.deepEqual(slugs(r2016).sort(), ['golf-plain', 'golf-vi-and-plain', 'golf-vii']);
+  assert.deepEqual(slugs(r2016).sort(), ['golf-plain', 'golf-vii'], 'a title that says Golf VI outweighs a bare Golf row in the list');
   const r2010 = await tools.findParts({ make: 'VOLKSWAGEN', model: 'GOLF', year: 2010 }, deps(undefined, [...list, title]));
   assert.deepEqual(slugs(r2010).sort(), ['golf-plain', 'golf-vi', 'golf-vi-and-plain', 'golf-vi-title']);
   const noYear = await tools.findParts({ make: 'Volkswagen', model: 'Golf' }, deps(undefined, list));
@@ -166,6 +166,32 @@ await check('a named generation from other years is left out (Golf VI for a 2016
   const corsaC = P({ slug: 'corsa-c', category: 'behuizingen', makes: ['Opel'], fitment: [{ make: 'Opel', model: 'Corsa C', from: 0, to: 9999 }] });
   assert.equal((await tools.findParts({ make: 'Opel', model: 'Corsa', year: 2015 }, deps(undefined, [corsaC]))).status, 'no_result');
   assert.equal((await tools.findParts({ make: 'Opel', model: 'Corsa', year: 2004 }, deps(undefined, [corsaC]))).count, 1);
+});
+await check('chassis codes: BMW E46 is left out for a 2012 3-serie and kept for a 2003 one; codes of other models do not count', async () => {
+  const gens = await import('../src/lib/chat/generations.ts');
+  assert.deepEqual(gens.namedGenerations('BMW X5, X6, 3-serie E46, 5-serie E60 e.a.', 'BMW', '3-serie'), ['e46']);
+  assert.deepEqual(gens.namedGenerations('BMW 1-serie F20, F21, 2-serie F22, F23', 'BMW', '1-serie').sort(), ['f20', 'f21']);
+  assert.deepEqual(gens.namedGenerations('BMW 1-serie F20, F21, 2-serie F22, F23', 'BMW', '3-serie'), []);
+  assert.deepEqual(gens.namedGenerations('Sleutel voor BMW E46', 'BMW', '3-serie'), ['e46'], 'a distinct code counts anywhere in the text');
+  assert.deepEqual(gens.namedGenerations('Golf Mk 4, 3 knoppen', 'Volkswagen', 'Golf'), ['mk4'], 'the button count is not a generation');
+  assert.deepEqual(gens.namedGenerations('Megane II / III', 'Renault', 'Megane').sort(), ['ii', 'iii']);
+  assert.deepEqual(gens.namedGenerations('Crossland X', 'Opel', 'Crossland'), [], 'an X that is part of the name is not judged');
+  assert.equal(gens.generationAllows('3-serie E46', 'BMW', '3-serie', 2012), false);
+  assert.equal(gens.generationAllows('3-serie E46', 'BMW', '3-serie', 2003), true);
+  assert.equal(gens.generationAllows('3-serie E46', 'BMW', '3-serie', 2007), true, 'one year of slack after the last model year');
+  assert.equal(gens.generationAllows('3-serie E46', 'BMW', '3-serie', 0), true, 'no year: nothing is left out');
+  assert.equal(gens.generationAllows('C-Klasse W204', 'MERCEDES-BENZ', 'C-Klasse', 2018), false);
+  assert.equal(gens.generationAllows('Micra K13', 'Nissan', 'Micra', 2015), true);
+  assert.equal(gens.generationAllows('Onbekend Model Z9', 'Dacia', 'Sandero', 2015), true, 'what is not in the table is not judged');
+  const e46 = P({ slug: 'bmw-e46', category: 'afstandsbedieningen', makes: ['BMW'], titleNl: 'Autosleutel geschikt voor BMW X5, 3-serie E46, 5-serie E60 e.a.', fitment: [{ make: 'BMW', model: '3-serie', from: 0, to: 9999 }, { make: 'BMW', model: '3-serie E46', from: 0, to: 9999 }] });
+  assert.equal((await tools.findParts({ make: 'BMW', model: '320I', year: 2012 }, deps(undefined, [e46]))).status, 'no_result');
+  assert.deepEqual(slugs(await tools.findParts({ make: 'BMW', model: '320I', year: 2003 }, deps(undefined, [e46]))), ['bmw-e46']);
+  // Every range in the table is a real range: first year not after last, both plausible.
+  for (const [make, models] of Object.entries(gens.GENERATIONS)) for (const [model, codes] of Object.entries(models)) for (const [code, [a, b]] of Object.entries(codes)) {
+    assert.ok(a >= 1975 && a <= 2026 && b >= a, `${make} ${model} ${code}`);
+    assert.equal(code, code.toLowerCase());
+    assert.match(model, /^[a-z0-9]+$/);
+  }
 });
 await check('RDW type names find the catalogue family: BMW 320I -> 3-serie, Mercedes A 180 -> A-Klasse', async () => {
   assert.deepEqual(tools.modelNames('BMW', '320I'), ['320I', '3-serie']);

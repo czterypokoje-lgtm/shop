@@ -1,6 +1,7 @@
 import type { ShopProduct } from '@/lib/shopCatalog';
 import { fitmentVerdict } from '@/lib/fitment';
 import { isConsumerProduct } from '@/lib/focus';
+import { generationAllows } from './generations';
 import { formatPrice } from '@/lib/money';
 import { KNOWLEDGE_TOPICS, knowledgeFor, type KnowledgeRow, type KnowledgeTopic } from './knowledge';
 import {
@@ -161,32 +162,6 @@ function sameMake(a: string, b: string): boolean {
 }
 
 /**
- * Generations that suppliers write into a model name ("Golf VI", "Corsa C",
- * "Megane III") and the years they were sold, with a year of slack on both
- * sides for run-out models. Only what is listed here is judged; an unknown
- * suffix is left alone. Used to leave out a Golf VI key for a 2016 Golf.
- */
-const GENERATIONS: Record<string, Record<string, [number, number]>> = {
-  'volkswagen:golf': { iv: [1997, 2004], v: [2003, 2009], vi: [2008, 2013], vii: [2012, 2020], viii: [2019, 9999] },
-  'volkswagen:polo': { iv: [2001, 2010], v: [2009, 2018], vi: [2017, 9999] },
-  'opel:corsa': { b: [1993, 2001], c: [2000, 2007], d: [2006, 2015], e: [2014, 2020], f: [2019, 9999] },
-  'opel:astra': { f: [1991, 1999], g: [1998, 2005], h: [2004, 2011], j: [2009, 2016], k: [2015, 2022] },
-  'renault:clio': { ii: [1998, 2012], iii: [2005, 2014], iv: [2012, 2020], v: [2019, 9999] },
-  'renault:megane': { ii: [2002, 2009], iii: [2008, 2017], iv: [2016, 9999] },
-};
-
-/** false only when the text names a generation of this model that we know and the car's year is outside it. */
-function generationAllows(text: string, makeKey: string, word: string, year: number): boolean {
-  const table = GENERATIONS[`${makeKey}:${word}`];
-  if (!table || !year) return true;
-  const named = [...text.toLowerCase().matchAll(new RegExp(`(?:^|[^a-z0-9])${word}\\s+([a-z]{1,4})(?![a-z0-9])`, 'g'))]
-    .map((m) => m[1])
-    .filter((g) => g in table);
-  if (!named.length) return true;
-  return named.some((g) => year >= table[g][0] && year <= table[g][1]);
-}
-
-/**
  * The names a model may go by. The RDW gives the type ("320I", "A 180",
  * "3ER REIHE"); the catalogue lists the family ("3-serie", "A-Klasse").
  */
@@ -223,12 +198,14 @@ function namesModel(p: ChatProduct, makeKey: string, model: string, year: number
     const m = fold(f.model);
     return Boolean(m) && (modelKey.startsWith(m) || m.startsWith(modelKey));
   });
-  if (listed.length) return listed.some((f) => generationAllows(f.model, makeKey, word, year));
+  // The title is the supplier's own summary: "3-serie E46" there outweighs a bare "3-serie" row in the list.
+  if (!generationAllows(p.titleNl, makeKey, model, year)) return false;
+  if (listed.length) return listed.some((f) => generationAllows(f.model, makeKey, model, year));
   // Short or numeric names (A3, 500, C1, 3) hit by accident in a title; for those only the list counts.
   if (word.length < 4 || /^\d+$/.test(word)) return false;
   const title = p.titleNl.toLowerCase();
   const makeNamed = p.makes.some((m) => sameMake(fold(m), makeKey)) || p.fitment.some((f) => sameMake(fold(f.make), makeKey));
-  return makeNamed && new RegExp(`(^|[^a-z0-9])${word}([^a-z0-9]|$)`).test(title) && generationAllows(title, makeKey, word, year);
+  return makeNamed && new RegExp(`(^|[^a-z0-9])${word}([^a-z0-9]|$)`).test(title);
 }
 
 /** What a car owner is most likely after comes first. */
