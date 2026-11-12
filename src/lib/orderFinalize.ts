@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { sendMail, orderConfirmation, orderNotification } from '@/lib/email';
 import { notifySlackOrder } from '@/lib/slack';
+import { readOrderSource } from '@/lib/orderSource';
 import { reportPurchase } from '@/lib/ga4';
 import { inCoreArea } from '@/lib/serviceArea';
 import { SERVICE_LABEL, SERVICE_NEEDS, type ServiceOption } from '@/lib/services';
@@ -122,10 +123,17 @@ export async function finalizeOrder(
       ]).then(({ error: leadError }) => { if (leadError) console.error('Lead insert failed', leadError); })
     : undefined;
 
+  /*
+   * Where the order came from, for the office only (never the customer's mail).
+   * Read separately and best effort: it needs the columns of supabase/0080, and
+   * an order that is paid must be finalised whether or not they exist yet.
+   */
+  const source = await readOrderSource(supabase, orderId);
+
   await Promise.allSettled([
     sendMail(orderConfirmation(payload)),
-    sendMail(orderNotification({ ...payload, phone: order.phone ?? null })),
-    notifySlackOrder({ ...payload, phone: order.phone ?? null }),
+    sendMail(orderNotification({ ...payload, phone: order.phone ?? null, source })),
+    notifySlackOrder({ ...payload, phone: order.phone ?? null, source }),
     lead,
     // Server-side sale for GA4. Only the webhook knows the visitor's client id; without one nothing is sent.
     reportPurchase({
