@@ -58,3 +58,9 @@ unused-images/
 /reports/artikelcodes.csv
 /reports/photo-sources.json
 /reports/foto-nodig/
+# written again by every run of scripts/audit-catalog.mts and scripts/propose-fitment.mts
+/reports/catalog-audit.json
+/reports/catalog-audit.csv
+/reports/catalog-audit.md
+/reports/fitment-proposals.*
+/reports/fitment-research/
