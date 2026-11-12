@@ -1,0 +1,157 @@
+import { MAX_OUTPUT_TOKENS, MAX_TOOL_ROUNDS, type ChatMessage, createSpendGuard } from './guards';
+import { buildSystemPrompt } from './prompt';
+import { TOOL_DEFS, handoverReasonFor, runTool, type LeadDraft, type ProductCard, type ToolDeps } from './tools';
+import type { CallModel, ContentBlock, ModelResponse } from './anthropic';
+import type { HandoverReason } from './facts';
+import { SITE_CONFIG, WHATSAPP_URL } from '@/config/site.config';
+
+/*
+ * One customer turn: send the conversation to the model, run the tools it
+ * asks for, repeat until it answers in text. The model is injected
+ * (CallModel) so the loop can be checked with a fake one.
+ *
+ * Nothing the customer typed goes to the server log: that line carries counts
+ * and tool names. The conversation itself is kept in the CRM by the handler
+ * (lib/chat/store.ts), next to the phone and WhatsApp conversations.
+ */
+
+/** Topics where a colleague calling back helps more than a phone number alone. */
+const CALLBACK_TOPICS: HandoverReason[] = ['onsite_job', 'onsite_price', 'order_problem', 'human_requested'];
+
+/** What the server tells the model when the customer's own words call for a person. */
+function serverNote(reason: HandoverReason): string {
+  const next = CALLBACK_TOPICS.includes(reason)
+    ? 'De klant ziet al WhatsApp en telefoon. Bied aan dat een collega terugbelt: vraag wat u nog mist (auto en probleem, één vraag tegelijk) en gebruik dan request_callback. Noem geen prijs.'
+    : 'Gebruik de handover-tool.';
+  return `[Notitie van de server, niet van de klant: deze vraag valt onder handover, reden "${reason}". ${next}]`;
+}
+
+export interface ChatTurnResult {
+  reply: string;
+  cards: ProductCard[];
+  handover: HandoverReason | null;
+  /** Set when the model asked for the call-me-back form. */
+  lead: LeadDraft | null;
+  /** The car the last parts search worked with, for the conversation record. */
+  car: { make: string; model: string; year: number } | null;
+  outcome: 'answered' | 'refusal' | 'max_tokens' | 'rounds_exhausted' | 'spend_limit' | 'model_error';
+  tools: string[];
+  rounds: number;
+  tokens: number;
+}
+
+export interface ChatLogLine {
+  userTurns: number;
+  tools: string[];
+  rounds: number;
+  tokens: number;
+  outcome: ChatTurnResult['outcome'];
+}
+
+const FALLBACK_REPLY = `Sorry, ik kan hier nu niet goed op antwoorden. Een collega helpt u graag verder via WhatsApp (${WHATSAPP_URL}) of telefoon ${SITE_CONFIG.phone}.`;
+
+const tokensOf = (r: ModelResponse) =>
+  (r.usage.input_tokens ?? 0) +
+  (r.usage.output_tokens ?? 0) +
+  (r.usage.cache_creation_input_tokens ?? 0) +
+  (r.usage.cache_read_input_tokens ?? 0);
+
+const textOf = (blocks: ContentBlock[]) =>
+  blocks
+    .filter((b): b is { type: 'text'; text: string } => b.type === 'text' && typeof (b as { text?: unknown }).text === 'string')
+    .map((b) => b.text)
+    .join('\n')
+    .trim();
+
+export async function runChatTurn(args: {
+  messages: ChatMessage[];
+  deps: ToolDeps;
+  callModel: CallModel;
+  spend: ReturnType<typeof createSpendGuard>;
+  log?: (line: ChatLogLine) => void;
+}): Promise<ChatTurnResult> {
+  const { deps, callModel, spend } = args;
+  const userTurns = args.messages.filter((m) => m.role === 'user').length;
+
+  // The customer's own words decide the contact card, whatever the model does.
+  const last = args.messages[args.messages.length - 1];
+  let handoverReason: HandoverReason | null = handoverReasonFor(last.content);
+
+  const history: { role: 'user' | 'assistant'; content: unknown }[] = args.messages.map((m, i) =>
+    i === args.messages.length - 1 && handoverReason
+      ? { role: m.role, content: `${m.content}\n\n${serverNote(handoverReason)}` }
+      : m,
+  );
+
+  const system = buildSystemPrompt();
+  let cards: ProductCard[] = [];
+  let lead: LeadDraft | null = null;
+  let car: ChatTurnResult['car'] = null;
+  const toolNames: string[] = [];
+  let tokens = 0;
+  let rounds = 0;
+
+  const finish = (outcome: ChatTurnResult['outcome'], reply: string): ChatTurnResult => {
+    const result: ChatTurnResult = { reply, cards, handover: handoverReason, lead, car, outcome, tools: toolNames, rounds, tokens };
+    args.log?.({ userTurns, tools: toolNames, rounds, tokens, outcome });
+    return result;
+  };
+
+  while (rounds < MAX_TOOL_ROUNDS) {
+    if (!spend.allowed()) {
+      handoverReason ??= 'unknown_topic';
+      return finish('spend_limit', FALLBACK_REPLY);
+    }
+    rounds += 1;
+
+    let response: ModelResponse;
+    try {
+      response = await callModel({ system, messages: history, tools: TOOL_DEFS, maxTokens: MAX_OUTPUT_TOKENS });
+    } catch {
+      handoverReason ??= 'unknown_topic';
+      return finish('model_error', FALLBACK_REPLY);
+    }
+    const used = tokensOf(response);
+    tokens += used;
+    spend.add(used);
+
+    if (response.stop_reason === 'refusal') {
+      handoverReason ??= 'unknown_topic';
+      return finish('refusal', FALLBACK_REPLY);
+    }
+
+    if (response.stop_reason === 'tool_use') {
+      const uses = response.content.filter((b): b is { type: 'tool_use'; id: string; name: string; input: unknown } => b.type === 'tool_use');
+      // Assistant turn goes back exactly as received (thinking blocks included).
+      history.push({ role: 'assistant', content: response.content });
+      const results = await Promise.all(
+        uses.map(async (u) => {
+          toolNames.push(u.name);
+          const out = await runTool(u.name, u.input, deps);
+          if (u.name === 'find_parts' && out.cards) cards = out.cards;
+          if (out.car) car = out.car;
+          if (out.lead) lead = out.lead;
+          if (out.handoverReason) handoverReason = out.handoverReason;
+          return {
+            type: 'tool_result' as const,
+            tool_use_id: u.id,
+            content: JSON.stringify(out.result),
+            ...(out.isError ? { is_error: true } : {}),
+          };
+        }),
+      );
+      // All results in ONE user message.
+      history.push({ role: 'user', content: results });
+      continue;
+    }
+
+    const text = textOf(response.content);
+    if (response.stop_reason === 'max_tokens') {
+      return finish('max_tokens', text ? `${text} …` : FALLBACK_REPLY);
+    }
+    return finish('answered', text || FALLBACK_REPLY);
+  }
+
+  handoverReason ??= 'unknown_topic';
+  return finish('rounds_exhausted', FALLBACK_REPLY);
+}

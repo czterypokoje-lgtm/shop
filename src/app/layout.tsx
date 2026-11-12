@@ -6,6 +6,8 @@ import { ContactClicks } from '@/components/webshop/TrackView';
 import ConsentBanner from '@/components/ConsentBanner/ConsentBanner';
 import WhatsAppButton from '@/components/WhatsAppButton/WhatsAppButton';
 import ChatButton from '@/components/ChatButton/ChatButton';
+import ChatAgent from '@/components/ChatAgent/ChatAgent';
+import { chatEnabled } from '@/lib/chat/guards';
 import AdVisitBeacon from '@/components/Tracking/AdVisitBeacon';
 import WebshopNavigation from '@/components/webshop/WebshopNavigation';
 import WebshopFooter from '@/components/webshop/WebshopFooter';
@@ -120,7 +122,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main className="webshop-main">{children}</main>
         <WebshopFooter />
         <WhatsAppButton />
-        <ChatButton />
+        {/* The AI chat agent replaces the ElevenLabs button while CHAT_AGENT_ENABLED=1; both would sit in the same corner. */}
+        {chatEnabled(process.env) ? <ChatAgent /> : <ChatButton />}
         <AdVisitBeacon />
         <ConsentBanner />
         <ContactClicks />
