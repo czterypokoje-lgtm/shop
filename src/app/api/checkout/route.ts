@@ -19,6 +19,9 @@ import {
 import { inCoreArea } from '@/lib/serviceArea';
 import { isB2B } from '@/lib/b2b';
 import { rateLimit, rateLimitConfigured, getClientIp, tooManyRequests } from '@/lib/rateLimit';
+import { consentColumns } from '@/lib/marketing/consent';
+import { recordOrderConsent } from '@/lib/marketing/store';
+import { storeOrderSource } from '@/lib/orderSource';
 
 /**
  * Creates an order and starts a Mollie payment.
@@ -324,6 +327,15 @@ export async function POST(request: Request) {
     }
     createdId = order.id;
 
+    /*
+     * Where the visit came from: the browser's first touch (only sent after
+     * consent) plus the ad click id in the main site's as24_clickid cookie.
+     * A separate update after the insert, never part of it: storeOrderSource
+     * does not throw, and an order must not fail because a column from
+     * supabase/0080_order_source.sql has not been added yet.
+     */
+    await storeOrderSource(supabase, order.id, body.attr, request.headers.get('cookie'));
+
     const payment = await fetch(MOLLIE_API, {
       method: 'POST',
       headers: {
@@ -365,6 +377,9 @@ export async function POST(request: Request) {
       .update({ mollie_payment_id: json.id })
       .eq('id', order.id);
     if (idError) console.error('Could not store Mollie payment id', order.id, idError);
+
+    // Marketing e-mail consent: only a ticked box, as a separate update so the order never fails on it (src/lib/marketing/consent.ts).
+    await recordOrderConsent(order.id, consentColumns(body.marketingConsent, ip === 'unknown' ? null : ip));
 
     return NextResponse.json({
       orderNumber: order.order_number,

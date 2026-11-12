@@ -14,7 +14,9 @@ import {
 import { formatPrice } from '@/lib/money';
 import { inCoreArea, BY_APPOINTMENT_TEXT } from '@/lib/serviceArea';
 import { track, tagSession } from '@/lib/track';
+import { readFirstTouch } from '@/lib/firstTouch';
 import { SITE_CONFIG, WHATSAPP_URL } from '@/config/site.config';
+import { MARKETING_CONSENT_TEXT } from '@/lib/marketing/consent';
 
 type Slim = { slug: string; titleNl: string; price: number | null; image: string | null; category: string | null; inStock?: boolean; stock?: number | null };
 
@@ -109,6 +111,8 @@ export default function CheckoutForm({
         body: JSON.stringify({
           lines,
           company: honeypot,
+          // true only when ticked; the server stores consent for nothing else (src/lib/marketing/consent.ts).
+          marketingConsent: fd.get('marketingConsent') === 'yes',
           name: fd.get('name'),
           email: fd.get('email'),
           phone: fd.get('phone'),
@@ -119,6 +123,8 @@ export default function CheckoutForm({
           keyCode: fd.get('keyCode'),
           // Only there after statistics consent; lets the server report a sale whose buyer never returns from the bank.
           gaClientId: document.cookie.match(/(?:^|; )_ga=GA\d\.\d\.(\d+\.\d+)/)?.[1],
+          // Where the visit began (utm, referrer, landing page): empty unless the visitor accepted statistics or marketing.
+          attr: readFirstTouch(),
         }),
       });
       const json = await res.json();
@@ -228,6 +234,12 @@ export default function CheckoutForm({
           onChange={(e) => setHoneypot(e.target.value)}
           className={styles.honeypot}
         />
+
+        {/* Optional and unticked: marketing mail needs consent given freely (Telecommunicatiewet 11.7). Never pre-tick this. */}
+        <label className={styles.consent}>
+          <input type="checkbox" name="marketingConsent" value="yes" />
+          <span>{MARKETING_CONSENT_TEXT}</span>
+        </label>
 
         <p className={styles.terms}>
           Door te bestellen gaat u akkoord met onze{' '}

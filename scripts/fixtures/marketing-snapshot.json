@@ -1,0 +1,598 @@
+{
+  "_about": "Synthetic data in the real shape of public.orders / public.leads (CRM migrations 0002, 0009, 0001) plus supabase/0081_marketing_consent.sql. example.com addresses only. now = the day the plan is made for.",
+  "now": "2026-11-12T09:00:00.000Z",
+  "orders": [
+    {
+      "_note": "review due, consent: SEND review_request",
+      "id": "00000000-0000-4000-8000-000000000001",
+      "order_number": "AS24-26-FIX001",
+      "status": "delivered",
+      "email": "anna@example.com",
+      "name": "Anna de Vries",
+      "items": [
+        {
+          "slug": "afstandsbediening-voor-volkswagen-3-knoppen-18r1vv",
+          "sku": "18R1VV",
+          "supplierCode": "18R1VV",
+          "title": "Afstandsbediening voor Volkswagen 3 knoppen · 434 MHz (18R1VV)",
+          "quantity": 1,
+          "service": "product_only",
+          "unitPrice": 49.95,
+          "surcharge": 0,
+          "lineTotal": 49.95
+        }
+      ],
+      "created_at": "2026-11-01T10:00:00Z",
+      "paid_at": "2026-11-01T10:00:00Z",
+      "shipped_at": "2026-11-03T15:00:00Z",
+      "delivered_at": "2026-11-05T12:00:00Z",
+      "return_requested_at": null,
+      "refunded_at": null,
+      "consent_marketing": true,
+      "consent_at": "2026-11-01T10:00:00Z",
+      "consent_text_version": "shop-checkout-v1"
+    },
+    {
+      "_note": "shipped, delivery unknown: SEND review_request (shipped + 8 days)",
+      "id": "00000000-0000-4000-8000-000000000002",
+      "order_number": "AS24-26-FIX002",
+      "status": "shipped",
+      "email": "bram@example.com",
+      "name": "Bram Jansen",
+      "items": [
+        {
+          "slug": "sleutelbehuizing-voor-peugeot-en-opel-3620",
+          "sku": "3620",
+          "supplierCode": "3620",
+          "title": "Sleutelbehuizing voor Peugeot en Opel (3620)",
+          "quantity": 1,
+          "service": "product_only",
+          "unitPrice": 19.95,
+          "surcharge": 0,
+          "lineTotal": 19.95
+        }
+      ],
+      "created_at": "2026-10-30T09:00:00Z",
+      "paid_at": "2026-10-30T09:00:00Z",
+      "shipped_at": "2026-11-01T14:00:00Z",
+      "delivered_at": null,
+      "return_requested_at": null,
+      "refunded_at": null,
+      "consent_marketing": true,
+      "consent_at": "2026-10-30T09:00:00Z",
+      "consent_text_version": "shop-checkout-v1"
+    },
+    {
+      "_note": "no consent: skip",
+      "id": "00000000-0000-4000-8000-000000000003",
+      "order_number": "AS24-26-FIX003",
+      "status": "delivered",
+      "email": "carla@example.com",
+      "name": "Carla Smit",
+      "items": [
+        {
+          "slug": "afstandsbediening-voor-volkswagen-3-knoppen-18r1vv",
+          "sku": "18R1VV",
+          "supplierCode": "18R1VV",
+          "title": "Afstandsbediening voor Volkswagen 3 knoppen · 434 MHz (18R1VV)",
+          "quantity": 1,
+          "service": "product_only",
+          "unitPrice": 49.95,
+          "surcharge": 0,
+          "lineTotal": 49.95
+        }
+      ],
+      "created_at": "2026-11-01T10:00:00Z",
+      "paid_at": "2026-11-01T10:00:00Z",
+      "shipped_at": "2026-11-03T15:00:00Z",
+      "delivered_at": "2026-11-05T12:00:00Z",
+      "return_requested_at": null,
+      "refunded_at": null,
+      "consent_marketing": false,
+      "consent_at": null,
+      "consent_text_version": null
+    },
+    {
+      "_note": "already reviewed: skip",
+      "id": "00000000-0000-4000-8000-000000000004",
+      "order_number": "AS24-26-FIX004",
+      "status": "delivered",
+      "email": "dirk@example.com",
+      "name": "Dirk Bakker",
+      "items": [
+        {
+          "slug": "afstandsbediening-voor-volkswagen-3-knoppen-18r1vv",
+          "sku": "18R1VV",
+          "supplierCode": "18R1VV",
+          "title": "Afstandsbediening voor Volkswagen 3 knoppen · 434 MHz (18R1VV)",
+          "quantity": 1,
+          "service": "product_only",
+          "unitPrice": 49.95,
+          "surcharge": 0,
+          "lineTotal": 49.95
+        }
+      ],
+      "created_at": "2026-11-01T10:00:00Z",
+      "paid_at": "2026-11-01T10:00:00Z",
+      "shipped_at": "2026-11-03T15:00:00Z",
+      "delivered_at": "2026-11-05T12:00:00Z",
+      "return_requested_at": null,
+      "refunded_at": null,
+      "consent_marketing": true,
+      "consent_at": "2026-11-01T10:00:00Z",
+      "consent_text_version": "shop-checkout-v1"
+    },
+    {
+      "_note": "key bought a month ago: SEND spare_key",
+      "id": "00000000-0000-4000-8000-000000000005",
+      "order_number": "AS24-26-FIX005",
+      "status": "delivered",
+      "email": "eva@example.com",
+      "name": "Eva Mulder",
+      "items": [
+        {
+          "slug": "afstandsbediening-voor-volkswagen-3-knoppen-18r1vv",
+          "sku": "18R1VV",
+          "supplierCode": "18R1VV",
+          "title": "Afstandsbediening voor Volkswagen 3 knoppen · 434 MHz (18R1VV)",
+          "quantity": 1,
+          "service": "product_only",
+          "unitPrice": 49.95,
+          "surcharge": 0,
+          "lineTotal": 49.95
+        },
+        {
+          "slug": "varta-v397-knoopcelbatterij-269706v3",
+          "sku": "V397",
+          "supplierCode": "V397",
+          "title": "Varta V397 knoopcelbatterij",
+          "quantity": 2,
+          "service": "product_only",
+          "unitPrice": 2.95,
+          "surcharge": 0,
+          "lineTotal": 5.9
+        }
+      ],
+      "created_at": "2026-10-06T10:00:00Z",
+      "paid_at": "2026-10-06T10:00:00Z",
+      "shipped_at": "2026-10-08T15:00:00Z",
+      "delivered_at": "2026-10-10T12:00:00Z",
+      "return_requested_at": null,
+      "refunded_at": null,
+      "consent_marketing": true,
+      "consent_at": "2026-10-06T10:00:00Z",
+      "consent_text_version": "shop-checkout-v1"
+    },
+    {
+      "_note": "key a month ago but bought again since: skip bought_again",
+      "id": "00000000-0000-4000-8000-000000000006",
+      "order_number": "AS24-26-FIX006",
+      "status": "delivered",
+      "email": "frank@example.com",
+      "name": "Frank Visser",
+      "items": [
+        {
+          "slug": "afstandsbediening-voor-volkswagen-3-knoppen-18r1vv",
+          "sku": "18R1VV",
+          "supplierCode": "18R1VV",
+          "title": "Afstandsbediening voor Volkswagen 3 knoppen · 434 MHz (18R1VV)",
+          "quantity": 1,
+          "service": "product_only",
+          "unitPrice": 49.95,
+          "surcharge": 0,
+          "lineTotal": 49.95
+        }
+      ],
+      "created_at": "2026-10-06T10:00:00Z",
+      "paid_at": "2026-10-06T10:00:00Z",
+      "shipped_at": "2026-10-08T15:00:00Z",
+      "delivered_at": "2026-10-10T12:00:00Z",
+      "return_requested_at": null,
+      "refunded_at": null,
+      "consent_marketing": true,
+      "consent_at": "2026-10-06T10:00:00Z",
+      "consent_text_version": "shop-checkout-v1"
+    },
+    {
+      "_note": "the second order of order 6's buyer, paid, not shipped yet",
+      "id": "00000000-0000-4000-8000-000000000007",
+      "order_number": "AS24-26-FIX007",
+      "status": "paid",
+      "email": "Frank@Example.com",
+      "name": "Frank Visser",
+      "items": [
+        {
+          "slug": "varta-v397-knoopcelbatterij-269706v3",
+          "sku": "V397",
+          "supplierCode": "V397",
+          "title": "Varta V397 knoopcelbatterij",
+          "quantity": 2,
+          "service": "product_only",
+          "unitPrice": 2.95,
+          "surcharge": 0,
+          "lineTotal": 5.9
+        }
+      ],
+      "created_at": "2026-10-20T10:00:00Z",
+      "paid_at": "2026-10-20T10:00:00Z",
+      "shipped_at": null,
+      "delivered_at": null,
+      "return_requested_at": null,
+      "refunded_at": null,
+      "consent_marketing": false,
+      "consent_at": null,
+      "consent_text_version": null
+    },
+    {
+      "_note": "unsubscribed earlier: skip",
+      "id": "00000000-0000-4000-8000-000000000008",
+      "order_number": "AS24-26-FIX008",
+      "status": "delivered",
+      "email": "henk@example.com",
+      "name": "Henk de Boer",
+      "items": [
+        {
+          "slug": "afstandsbediening-voor-volkswagen-3-knoppen-18r1vv",
+          "sku": "18R1VV",
+          "supplierCode": "18R1VV",
+          "title": "Afstandsbediening voor Volkswagen 3 knoppen · 434 MHz (18R1VV)",
+          "quantity": 1,
+          "service": "product_only",
+          "unitPrice": 49.95,
+          "surcharge": 0,
+          "lineTotal": 49.95
+        }
+      ],
+      "created_at": "2026-11-01T10:00:00Z",
+      "paid_at": "2026-11-01T10:00:00Z",
+      "shipped_at": "2026-11-03T15:00:00Z",
+      "delivered_at": "2026-11-05T12:00:00Z",
+      "return_requested_at": null,
+      "refunded_at": null,
+      "consent_marketing": true,
+      "consent_at": "2026-11-01T10:00:00Z",
+      "consent_text_version": "shop-checkout-v1"
+    },
+    {
+      "_note": "marked an earlier mail as spam: skip",
+      "id": "00000000-0000-4000-8000-000000000009",
+      "order_number": "AS24-26-FIX009",
+      "status": "delivered",
+      "email": "ines@example.com",
+      "name": "Ines Peters",
+      "items": [
+        {
+          "slug": "afstandsbediening-voor-volkswagen-3-knoppen-18r1vv",
+          "sku": "18R1VV",
+          "supplierCode": "18R1VV",
+          "title": "Afstandsbediening voor Volkswagen 3 knoppen · 434 MHz (18R1VV)",
+          "quantity": 1,
+          "service": "product_only",
+          "unitPrice": 49.95,
+          "surcharge": 0,
+          "lineTotal": 49.95
+        }
+      ],
+      "created_at": "2026-11-01T10:00:00Z",
+      "paid_at": "2026-11-01T10:00:00Z",
+      "shipped_at": "2026-11-03T15:00:00Z",
+      "delivered_at": "2026-11-05T12:00:00Z",
+      "return_requested_at": null,
+      "refunded_at": null,
+      "consent_marketing": true,
+      "consent_at": "2026-11-01T10:00:00Z",
+      "consent_text_version": "shop-checkout-v1"
+    },
+    {
+      "_note": "return requested: skip",
+      "id": "00000000-0000-4000-8000-000000000010",
+      "order_number": "AS24-26-FIX010",
+      "status": "delivered",
+      "email": "joost@example.com",
+      "name": "Joost Hendriks",
+      "items": [
+        {
+          "slug": "afstandsbediening-voor-volkswagen-3-knoppen-18r1vv",
+          "sku": "18R1VV",
+          "supplierCode": "18R1VV",
+          "title": "Afstandsbediening voor Volkswagen 3 knoppen · 434 MHz (18R1VV)",
+          "quantity": 1,
+          "service": "product_only",
+          "unitPrice": 49.95,
+          "surcharge": 0,
+          "lineTotal": 49.95
+        }
+      ],
+      "created_at": "2026-11-01T10:00:00Z",
+      "paid_at": "2026-11-01T10:00:00Z",
+      "shipped_at": "2026-11-03T15:00:00Z",
+      "delivered_at": "2026-11-05T12:00:00Z",
+      "return_requested_at": "2026-11-07T09:00:00Z",
+      "refunded_at": null,
+      "consent_marketing": true,
+      "consent_at": "2026-11-01T10:00:00Z",
+      "consent_text_version": "shop-checkout-v1"
+    },
+    {
+      "_note": "housing almost a year ago: SEND battery",
+      "id": "00000000-0000-4000-8000-000000000011",
+      "order_number": "AS24-26-FIX011",
+      "status": "delivered",
+      "email": "karin@example.com",
+      "name": "Karin Bos",
+      "items": [
+        {
+          "slug": "sleutelbehuizing-voor-peugeot-en-opel-3620",
+          "sku": "3620",
+          "supplierCode": "3620",
+          "title": "Sleutelbehuizing voor Peugeot en Opel (3620)",
+          "quantity": 1,
+          "service": "product_only",
+          "unitPrice": 19.95,
+          "surcharge": 0,
+          "lineTotal": 19.95
+        }
+      ],
+      "created_at": "2025-12-10T10:00:00Z",
+      "paid_at": "2025-12-10T10:00:00Z",
+      "shipped_at": "2025-12-12T15:00:00Z",
+      "delivered_at": "2025-12-15T12:00:00Z",
+      "return_requested_at": null,
+      "refunded_at": null,
+      "consent_marketing": true,
+      "consent_at": "2025-12-10T10:00:00Z",
+      "consent_text_version": "shop-checkout-v1"
+    },
+    {
+      "_note": "got another marketing mail 7 days ago: skip mailed_recently",
+      "id": "00000000-0000-4000-8000-000000000012",
+      "order_number": "AS24-26-FIX012",
+      "status": "delivered",
+      "email": "lars@example.com",
+      "name": "Lars Dekker",
+      "items": [
+        {
+          "slug": "afstandsbediening-voor-volkswagen-3-knoppen-18r1vv",
+          "sku": "18R1VV",
+          "supplierCode": "18R1VV",
+          "title": "Afstandsbediening voor Volkswagen 3 knoppen · 434 MHz (18R1VV)",
+          "quantity": 1,
+          "service": "product_only",
+          "unitPrice": 49.95,
+          "surcharge": 0,
+          "lineTotal": 49.95
+        }
+      ],
+      "created_at": "2026-11-01T10:00:00Z",
+      "paid_at": "2026-11-01T10:00:00Z",
+      "shipped_at": "2026-11-03T15:00:00Z",
+      "delivered_at": "2026-11-05T12:00:00Z",
+      "return_requested_at": null,
+      "refunded_at": null,
+      "consent_marketing": true,
+      "consent_at": "2026-11-01T10:00:00Z",
+      "consent_text_version": "shop-checkout-v1"
+    },
+    {
+      "_note": "review mail already sent: never again",
+      "id": "00000000-0000-4000-8000-000000000013",
+      "order_number": "AS24-26-FIX013",
+      "status": "delivered",
+      "email": "mila@example.com",
+      "name": "Mila Vos",
+      "items": [
+        {
+          "slug": "afstandsbediening-voor-volkswagen-3-knoppen-18r1vv",
+          "sku": "18R1VV",
+          "supplierCode": "18R1VV",
+          "title": "Afstandsbediening voor Volkswagen 3 knoppen · 434 MHz (18R1VV)",
+          "quantity": 1,
+          "service": "product_only",
+          "unitPrice": 49.95,
+          "surcharge": 0,
+          "lineTotal": 49.95
+        }
+      ],
+      "created_at": "2026-11-01T10:00:00Z",
+      "paid_at": "2026-11-01T10:00:00Z",
+      "shipped_at": "2026-11-03T15:00:00Z",
+      "delivered_at": "2026-11-05T12:00:00Z",
+      "return_requested_at": null,
+      "refunded_at": null,
+      "consent_marketing": true,
+      "consent_at": "2026-11-01T10:00:00Z",
+      "consent_text_version": "shop-checkout-v1"
+    },
+    {
+      "_note": "refunded: skip",
+      "id": "00000000-0000-4000-8000-000000000014",
+      "order_number": "AS24-26-FIX014",
+      "status": "refunded",
+      "email": "noor@example.com",
+      "name": "Noor Meijer",
+      "items": [
+        {
+          "slug": "afstandsbediening-voor-volkswagen-3-knoppen-18r1vv",
+          "sku": "18R1VV",
+          "supplierCode": "18R1VV",
+          "title": "Afstandsbediening voor Volkswagen 3 knoppen · 434 MHz (18R1VV)",
+          "quantity": 1,
+          "service": "product_only",
+          "unitPrice": 49.95,
+          "surcharge": 0,
+          "lineTotal": 49.95
+        }
+      ],
+      "created_at": "2026-11-01T10:00:00Z",
+      "paid_at": "2026-11-01T10:00:00Z",
+      "shipped_at": "2026-11-03T15:00:00Z",
+      "delivered_at": "2026-11-05T12:00:00Z",
+      "return_requested_at": null,
+      "refunded_at": "2026-11-08T12:00:00Z",
+      "consent_marketing": true,
+      "consent_at": "2026-11-01T10:00:00Z",
+      "consent_text_version": "shop-checkout-v1"
+    },
+    {
+      "_note": "an old order, due long ago: let go (window passed)",
+      "id": "00000000-0000-4000-8000-000000000015",
+      "order_number": "AS24-26-FIX015",
+      "status": "delivered",
+      "email": "otto@example.com",
+      "name": "Otto Kok",
+      "items": [
+        {
+          "slug": "afstandsbediening-voor-volkswagen-3-knoppen-18r1vv",
+          "sku": "18R1VV",
+          "supplierCode": "18R1VV",
+          "title": "Afstandsbediening voor Volkswagen 3 knoppen · 434 MHz (18R1VV)",
+          "quantity": 1,
+          "service": "product_only",
+          "unitPrice": 49.95,
+          "surcharge": 0,
+          "lineTotal": 49.95
+        }
+      ],
+      "created_at": "2026-06-01T10:00:00Z",
+      "paid_at": "2026-06-01T10:00:00Z",
+      "shipped_at": "2026-06-03T15:00:00Z",
+      "delivered_at": "2026-06-05T12:00:00Z",
+      "return_requested_at": null,
+      "refunded_at": null,
+      "consent_marketing": true,
+      "consent_at": "2026-06-01T10:00:00Z",
+      "consent_text_version": "shop-checkout-v1"
+    },
+    {
+      "_note": "bought in the shop after the price request of lead 105",
+      "id": "00000000-0000-4000-8000-000000000016",
+      "order_number": "AS24-26-FIX016",
+      "status": "paid",
+      "email": "sanne@example.com",
+      "name": "Sanne Kuipers",
+      "items": [
+        {
+          "slug": "varta-v397-knoopcelbatterij-269706v3",
+          "sku": "V397",
+          "supplierCode": "V397",
+          "title": "Varta V397 knoopcelbatterij",
+          "quantity": 2,
+          "service": "product_only",
+          "unitPrice": 2.95,
+          "surcharge": 0,
+          "lineTotal": 5.9
+        }
+      ],
+      "created_at": "2026-11-10T10:00:00Z",
+      "paid_at": "2026-11-10T10:00:00Z",
+      "shipped_at": null,
+      "delivered_at": null,
+      "return_requested_at": null,
+      "refunded_at": null,
+      "consent_marketing": false,
+      "consent_at": null,
+      "consent_text_version": null
+    }
+  ],
+  "leads": [
+    {
+      "_note": "asked a price 3 days ago, consent: SEND lead_followup",
+      "id": "00000000-0000-4000-8000-000000000101",
+      "created_at": "2026-11-09T08:00:00Z",
+      "name": "Pieter Willems",
+      "email": "pieter@example.com",
+      "brand": "Volkswagen",
+      "model": "Golf",
+      "status": "new",
+      "quoted_price": 189,
+      "retracted_at": null,
+      "consent_marketing": true,
+      "consent_at": "2026-11-09T08:00:00Z"
+    },
+    {
+      "_note": "no consent: skip",
+      "id": "00000000-0000-4000-8000-000000000102",
+      "created_at": "2026-11-09T08:00:00Z",
+      "name": "Quinten Brouwer",
+      "email": "quinten@example.com",
+      "brand": "Ford",
+      "model": "Focus",
+      "status": "contacted",
+      "quoted_price": 215,
+      "retracted_at": null,
+      "consent_marketing": false,
+      "consent_at": null
+    },
+    {
+      "_note": "became a job (sold): skip",
+      "id": "00000000-0000-4000-8000-000000000103",
+      "created_at": "2026-11-09T08:00:00Z",
+      "name": "Rosa Dijkstra",
+      "email": "rosa@example.com",
+      "brand": "Peugeot",
+      "model": "208",
+      "status": "sold",
+      "quoted_price": 199,
+      "retracted_at": null,
+      "consent_marketing": true,
+      "consent_at": "2026-11-09T08:00:00Z"
+    },
+    {
+      "_note": "asked yesterday: not due yet",
+      "id": "00000000-0000-4000-8000-000000000104",
+      "created_at": "2026-11-11T08:00:00Z",
+      "name": "Tom Hoekstra",
+      "email": "tom@example.com",
+      "brand": "BMW",
+      "model": "1 Serie",
+      "status": "new",
+      "quoted_price": null,
+      "retracted_at": null,
+      "consent_marketing": true,
+      "consent_at": "2026-11-11T08:00:00Z"
+    },
+    {
+      "_note": "bought in the shop after asking: skip",
+      "id": "00000000-0000-4000-8000-000000000105",
+      "created_at": "2026-11-09T08:00:00Z",
+      "name": "Sanne Kuipers",
+      "email": "sanne@example.com",
+      "brand": "Opel",
+      "model": "Corsa",
+      "status": "new",
+      "quoted_price": 181,
+      "retracted_at": null,
+      "consent_marketing": true,
+      "consent_at": "2026-11-09T08:00:00Z"
+    }
+  ],
+  "reviewedOrderIds": [
+    "00000000-0000-4000-8000-000000000004"
+  ],
+  "suppressions": [
+    {
+      "email": "henk@example.com",
+      "reason": "unsubscribed",
+      "created_at": "2026-11-06T10:00:00Z"
+    },
+    {
+      "email": "ines@example.com",
+      "reason": "complained",
+      "created_at": "2026-10-20T10:00:00Z"
+    }
+  ],
+  "sends": [
+    {
+      "flow": "spare_key",
+      "ref": "o-00000000-0000-4000-8000-000000000099",
+      "email": "lars@example.com",
+      "sent_at": "2026-11-05T09:00:00Z"
+    },
+    {
+      "flow": "review_request",
+      "ref": "o-00000000-0000-4000-8000-000000000013",
+      "email": "mila@example.com",
+      "sent_at": "2026-11-11T09:00:00Z"
+    }
+  ]
+}

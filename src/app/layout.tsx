@@ -9,6 +9,7 @@ import ChatButton from '@/components/ChatButton/ChatButton';
 import ChatAgent from '@/components/ChatAgent/ChatAgent';
 import { chatEnabled } from '@/lib/chat/guards';
 import AdVisitBeacon from '@/components/Tracking/AdVisitBeacon';
+import FirstTouchCapture from '@/components/Tracking/FirstTouchCapture';
 import WebshopNavigation from '@/components/webshop/WebshopNavigation';
 import WebshopFooter from '@/components/webshop/WebshopFooter';
 import { SITE_CONFIG, SHOP_INDEXABLE } from '@/config/site.config';
@@ -125,6 +126,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* The AI chat agent replaces the ElevenLabs button while CHAT_AGENT_ENABLED=1; both would sit in the same corner. */}
         {chatEnabled(process.env) ? <ChatAgent /> : <ChatButton />}
         <AdVisitBeacon />
+        {/* Remembers where the visit began, after consent only, so an order can say where it came from. */}
+        <FirstTouchCapture />
         <ConsentBanner />
         <ContactClicks />
       </body>
