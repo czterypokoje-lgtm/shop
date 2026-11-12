@@ -821,6 +821,7 @@ await check('language: the model is told which language to answer in, next to th
   let afterTool = '';
   const withTool: CallModel = async (req) => {
     if (n === 1) afterTool = JSON.stringify(req.messages.at(-1));
+    assert.equal(req.effort, 'medium', 'a translated answer gets more effort');
     return n++ === 0 ? toolUse('t1', 'shop_facts', { topic: 'shipping' }) : textReply('Kargo 4,99 euro.');
   };
   await runChatTurn({ messages: userMsg('Merhaba, kargo ne kadar?'), deps: deps(), callModel: withTool, spend: spendOf() });

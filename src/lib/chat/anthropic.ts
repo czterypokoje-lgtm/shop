@@ -32,6 +32,8 @@ export interface ModelRequest {
   messages: { role: 'user' | 'assistant' | 'system'; content: unknown }[];
   tools: unknown[];
   maxTokens: number;
+  /** 'low' unless the caller asks for more: translating tool results into the customer's language needed it (seen live). */
+  effort?: 'low' | 'medium';
 }
 
 export interface ModelResponse {
@@ -65,7 +67,7 @@ export const callAnthropic: CallModel = async (req) => {
       system: [{ type: 'text', text: req.system, cache_control: { type: 'ephemeral' } }],
       tools: req.tools,
       messages: req.messages,
-      output_config: { effort: 'low' },
+      output_config: { effort: req.effort ?? 'low' },
     }),
     cache: 'no-store',
     signal: AbortSignal.timeout(30_000),

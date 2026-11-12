@@ -141,7 +141,7 @@ export async function runChatTurn(args: {
 
     let response: ModelResponse;
     try {
-      response = await callModel({ system, messages: history, tools: TOOL_DEFS, maxTokens: MAX_OUTPUT_TOKENS });
+      response = await callModel({ system, messages: history, tools: TOOL_DEFS, maxTokens: MAX_OUTPUT_TOKENS, effort: language ? 'medium' : 'low' });
     } catch {
       handoverReason ??= 'unknown_topic';
       return finish('model_error', FALLBACK_REPLY);
