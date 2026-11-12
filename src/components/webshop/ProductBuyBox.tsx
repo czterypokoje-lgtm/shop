@@ -184,7 +184,7 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
           {(SERVICE_NEEDS[purchaseType].kenteken || SERVICE_NEEDS[purchaseType].oldKey) && (
             <p className={styles.notice}>
               {SERVICE_NEEDS[purchaseType].oldKey
-                ? 'Wij vragen bij het afrekenen uw kenteken. Na uw bestelling ontvangt u het adres waar u uw oude sleutel naartoe stuurt — wij sturen hem binnen twee werkdagen na ontvangst terug.'
+                ? 'Wij vragen bij het afrekenen uw kenteken. Na uw bestelling ontvangt u het adres waar u uw oude sleutel naartoe stuurt — wij sturen hem binnen twee werkdagen na ontvangst terug. De verzendkosten voor het opsturen van uw oude sleutel betaalt u zelf.'
                 : 'Wij vragen bij het afrekenen uw kenteken. Zonder eigendomsbewijs frezen of programmeren wij niet.'}
             </p>
           )}

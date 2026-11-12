@@ -32,6 +32,8 @@
 .submit { width: 100%; margin-top: 1rem; background: var(--shop-accent); color: #fff; border: none; padding: 0.95rem 1rem; border-radius: var(--shop-radius); font-weight: 700; font-size: 1.05rem; cursor: pointer; box-shadow: var(--shop-lip); }
 .submit:hover:not(:disabled) { background: var(--shop-accent-dark); }
 .submit:disabled { background: #c3cedb; cursor: not-allowed; }
+.help { font-size: 0.85rem; color: var(--shop-muted); margin: 0.6rem 0 0; text-align: center; }
+.help a { color: var(--shop-accent); font-weight: 700; }
 .payments { margin-top: 0.9rem; }
 .empty { color: var(--shop-muted); }
 .empty a { color: var(--shop-accent); font-weight: 700; }

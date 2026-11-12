@@ -21,7 +21,7 @@ export const SHOP_FAQ: { group: string; items: { q: string; a: string }[] }[] = 
     group: 'Verzending en levering',
     items: [
       { q: 'Wat kost verzending?', a: `${formatPrice(SHIPPING_COST)} per bestelling. Vanaf ${formatPrice(FREE_SHIPPING_FROM)} verzenden wij gratis.` },
-      { q: 'Hoe snel heb ik mijn bestelling?', a: 'Binnen 3–5 werkdagen, met track & trace.' },
+      { q: 'Hoe snel heb ik mijn bestelling?', a: 'Binnen 3–5 werkdagen.' },
       { q: 'Leveren jullie ook in België?', a: 'Op dit moment verzenden wij alleen binnen Nederland. België volgt binnenkort.' },
     ],
   },
@@ -29,7 +29,7 @@ export const SHOP_FAQ: { group: string; items: { q: string; a: string }[] }[] = 
     group: 'Frezen, overzetten en monteur',
     items: [
       { q: 'Kunnen jullie mijn nieuwe sleutel frezen?', a: `Ja. Kies bij het artikel "Frezen op sleutelcode" (${formatPrice(SERVICE_SURCHARGE.cut_only)}) en geef uw kenteken op. Wij frezen de baard op de code van uw auto.` },
-      { q: 'Kunnen jullie de elektronica van mijn oude sleutel overzetten?', a: `Ja. Kies "Elektronica overzetten" (${formatPrice(SERVICE_SURCHARGE.send_in)}). U stuurt uw oude sleutel op, wij zetten printplaat en transponder in de nieuwe behuizing en sturen hem terug.` },
+      { q: 'Kunnen jullie de elektronica van mijn oude sleutel overzetten?', a: `Ja. Kies "Elektronica overzetten" (${formatPrice(SERVICE_SURCHARGE.send_in)}). U stuurt uw oude sleutel op, wij zetten printplaat en transponder in de nieuwe behuizing en sturen hem terug. De verzendkosten voor het opsturen van uw oude sleutel betaalt u zelf.` },
       { q: 'Kan ik frezen én overzetten samen kiezen?', a: `Ja, dat zijn twee aparte diensten die u allebei kunt aanvinken (samen ${formatPrice(SERVICE_SURCHARGE.cut_and_send)}).` },
       { q: 'Kan een monteur de sleutel bij mij thuis maken en inleren?', a: `Ja. Kies "Monteur aan huis" (${formatPrice(SERVICE_SURCHARGE.mobile_tech)}). De monteur freest de sleutel en leert hem aan uw auto, bij u voor de deur.` },
     ],

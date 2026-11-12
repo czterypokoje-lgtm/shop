@@ -6,6 +6,7 @@ import { createClient } from '@supabase/supabase-js';
 import { finalizeOrder } from '@/lib/orderFinalize';
 import { SITE_CONFIG, WHATSAPP_URL } from '@/config/site.config';
 import { formatPrice } from '@/lib/catalog';
+import { SERVICE_NEEDS, type ServiceOption } from '@/lib/services';
 import PaidEffects from './PaidEffects';
 import TrackView from '@/components/webshop/TrackView';
 import styles from './page.module.css';
@@ -17,7 +18,29 @@ export const metadata: Metadata = {
 
 export const dynamic = 'force-dynamic';
 
-type Line = { slug?: string; sku?: string; title: string; quantity: number; unitPrice?: number; lineTotal: number };
+type Line = { slug?: string; sku?: string; service?: ServiceOption; title: string; quantity: number; unitPrice?: number; lineTotal: number };
+
+const CONFIRM = 'U ontvangt een bevestiging per e-mail.';
+const SHIP = 'Wij verzenden uw bestelling binnen 3–5 werkdagen.';
+
+/** What happens next, for the one service every line of the order used; generic when the lines differ or the service is unknown. */
+function nextSteps(items: Line[]): string[] {
+  const services = new Set(items.map((l) => l.service));
+  const service = services.size === 1 ? [...services][0] : undefined;
+  if (service === 'mobile_tech') {
+    return [CONFIRM, 'Wij bellen u om een afspraak te maken.', 'Onze monteur komt naar uw auto, freest de sleutel en leert hem in.'];
+  }
+  if (service === 'send_in' || service === 'cut_and_send') {
+    return [
+      'U ontvangt per e-mail het verzendadres en een korte instructie.',
+      'U stuurt uw oude sleutel op, met uw bestelnummer en een kopie van uw kentekenbewijs. De verzendkosten betaalt u zelf.',
+      `Wij zetten de elektronica over${service === 'cut_and_send' ? ', frezen de baard' : ''} en sturen alles binnen twee werkdagen na ontvangst terug.`,
+    ];
+  }
+  if (service === 'cut_only') return [CONFIRM, 'Wij frezen de baard op de sleutelcode of het kenteken die u heeft doorgegeven.', SHIP];
+  if (service && SERVICE_NEEDS[service]) return [CONFIRM, SHIP, 'U heeft 14 dagen bedenktijd zolang de sleutel ongebruikt is.'];
+  return [CONFIRM, SHIP, 'Vragen over uw bestelling? Vermeld uw bestelnummer.'];
+}
 
 /**
  * Mollie redirects here for every outcome. The status shown is read back from
@@ -110,6 +133,13 @@ export default async function ThankYouPage({
             ))}
             <li className={styles.total}><span>Totaal incl. btw</span><span>{formatPrice(Number(order.total_inc))}</span></li>
           </ul>
+          <h2 className={styles.stepsTitle}>Wat gebeurt er nu?</h2>
+          <ol className={styles.steps}>
+            {nextSteps(order.items).map((t) => <li key={t}>{t}</li>)}
+          </ol>
+          <p className={styles.text}>
+            Vragen? <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">Stuur een WhatsApp</a>.
+          </p>
           <PaidEffects
             orderNumber={order.order_number}
             value={Number(order.total_inc)}

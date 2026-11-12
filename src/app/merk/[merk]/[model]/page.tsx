@@ -70,8 +70,8 @@ export default async function ModelPage({ params }: Props) {
     ...(needsLearning ? [{ q: `Moet een nieuwe sleutel voor de ${name} worden ingeleerd?`, a: `Een nieuwe afstandsbediening, smart key of transpondersleutel wel: die wordt gefreesd en met diagnoseapparatuur aan de auto geleerd. Vervangt u alleen de behuizing en zet u uw eigen elektronica over, dan is inleren niet nodig.` }] : []),
     { q: `Welke sleutel past op mijn ${name}?`, a: `Let op het aantal knoppen, de vorm (klapsleutel of vaste sleutel) en de sleutelbaard. Vul hierboven uw kenteken in, dan tonen wij alleen wat past. Twijfelt u? Stuur een foto van uw sleutel via WhatsApp, dan zoeken wij het voor u op.` },
     { q: `Wat kost een sleutel voor de ${name}?`, a: `Wij hebben ${page.products.length} artikelen voor de ${name}, vanaf ${formatPrice(from)} inclusief btw — van een losse behuizing tot een complete afstandsbediening.` },
-    { q: 'Kunnen jullie de sleutel ook frezen en de elektronica overzetten?', a: `Ja. Frezen op uw sleutelcode kost ${formatPrice(SERVICE_SURCHARGE.cut_only)}, de elektronica uit uw oude sleutel overzetten ${formatPrice(SERVICE_SURCHARGE.send_in)}. Liever alles in één keer bij u aan huis? Onze monteur komt voor ${formatPrice(SERVICE_SURCHARGE.mobile_tech)}.` },
-    { q: 'Hoe snel heb ik hem?', a: `Binnen 3–5 werkdagen in huis, met track & trace. Gratis verzending vanaf ${formatPrice(FREE_SHIPPING_FROM)} en 14 dagen bedenktijd.` },
+    { q: 'Kunnen jullie de sleutel ook frezen en de elektronica overzetten?', a: `Ja. Frezen op uw sleutelcode kost ${formatPrice(SERVICE_SURCHARGE.cut_only)}, de elektronica uit uw oude sleutel overzetten ${formatPrice(SERVICE_SURCHARGE.send_in)}. Liever alles in één keer bij u aan huis? Onze monteur komt voor ${formatPrice(SERVICE_SURCHARGE.mobile_tech)}. De verzendkosten voor het opsturen van uw oude sleutel betaalt u zelf.` },
+    { q: 'Hoe snel heb ik hem?', a: `Binnen 3–5 werkdagen in huis. Gratis verzending vanaf ${formatPrice(FREE_SHIPPING_FROM)} en 14 dagen bedenktijd.` },
   ];
 
   const base = SITE_CONFIG.domain;

@@ -29,7 +29,7 @@ export default function ProductTrustBar() {
         </svg>
         <span>
           <strong className={styles.title}>3–5 werkdagen in huis</strong>
-          <span className={styles.sub}>Gratis vanaf {formatPrice(FREE_SHIPPING_FROM)} · track &amp; trace</span>
+          <span className={styles.sub}>Gratis vanaf {formatPrice(FREE_SHIPPING_FROM)}</span>
         </span>
       </div>
       <div className={styles.item}>

@@ -77,7 +77,7 @@ export default function ShippingReturnsPage() {
         <p style={p}>
           Opsturen kan ook: u stuurt uw oude sleutel naar ons toe, wij zetten de elektronica
           over of freesen de baard, en sturen hem terug voor{' '}
-          <strong>{formatPrice(SERVICE_SURCHARGE.send_in)}</strong>.
+          <strong>{formatPrice(SERVICE_SURCHARGE.send_in)}</strong>. De verzendkosten voor het opsturen van uw oude sleutel betaalt u zelf.
         </p>
 
         <h2 id="retour" style={{ ...h2, scrollMarginTop: 100 }}>Retourneren — 14 dagen bedenktijd</h2>
