@@ -111,7 +111,7 @@ function oldKeyInstructions(orderNumber: string): string {
   return [
     'U stuurt uw oude sleutel naar ons op.',
     address ? `Verzendadres:\n${address}` : 'Het verzendadres sturen wij u binnen één werkdag in een aparte e-mail.',
-    `Vermeld uw bestelnummer (${orderNumber}) en stuur een kopie van uw kentekenbewijs mee. Wij sturen alles binnen twee werkdagen na ontvangst terug, verzekerd en met track & trace.`,
+    `Vermeld uw bestelnummer (${orderNumber}) en stuur een kopie van uw kentekenbewijs mee. Wij sturen alles binnen twee werkdagen na ontvangst terug.`,
   ].join('\n\n');
 }
 

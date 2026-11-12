@@ -50,7 +50,7 @@ export const CATEGORY_COPY: Record<string, PageCopy> = {
     ],
     faq: [
       { q: 'Moet de auto opnieuw worden geprogrammeerd?', a: 'Nee, zolang u de elektronica en transponder uit uw oude sleutel overzet.' },
-      { q: 'Kunnen jullie het overzetten voor mij doen?', a: 'Ja. Kies op de productpagina "Opsturen — wij zetten over". U stuurt uw oude sleutel op, wij zetten alles over en frezen de baard.' },
+      { q: 'Kunnen jullie het overzetten voor mij doen?', a: 'Ja. Kies op de productpagina "Opsturen — wij zetten over". U stuurt uw oude sleutel op, wij zetten alles over en frezen de baard. De verzendkosten voor het opsturen van uw oude sleutel betaalt u zelf.' },
       { q: 'Zit er een batterij bij?', a: 'Nee, alleen de behuizing. Batterijen vindt u in de categorie batterijen.' },
     ],
   },

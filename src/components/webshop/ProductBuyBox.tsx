@@ -58,6 +58,13 @@ const CATEGORY_NOTE: Record<string, string> = {
     'op het gewenste voertuig gezet.',
 };
 
+/**
+ * Parts that do nothing until they are programmed to the car. The full answer
+ * sits in a closed accordion further down; someone who buys the part alone
+ * has to read it before the button, not after the parcel arrives.
+ */
+const NEEDS_PROGRAMMING = new Set(['printplaten', 'transponders', 'afstandsbedieningen', 'smart-keys']);
+
 export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice, description, slug, category, inStock = true, rating = 0, reviewCount = 0 }: { title: string, subtitle?: string, brand?: string, price: number, oldPrice: number, description?: string, slug?: string, needsProgramming?: boolean, category?: string, inStock?: boolean, rating?: number, reviewCount?: number }) {
   const services = servicesFor(category);
   // Frezen and overzetten are two separate jobs (tick one or both); a technician visit does everything.
@@ -129,6 +136,7 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
             {servicePriceTotal >= FREE_SHIPPING_FROM
               ? <><b className={styles.benefit}>✓ Gratis verzending</b> bij deze bestelling</>
               : <>Nog <b className={styles.offer}>{formatPrice(FREE_SHIPPING_FROM - servicePriceTotal)}</b> tot gratis verzending <span className={styles.shipNote}>(verzending {formatPrice(SHIPPING_COST)})</span></>}
+            {' '}<span className={styles.shipNote}>Levering in Nederland.</span>
           </span>
         </div>
         <div className={styles.row}>
@@ -176,7 +184,7 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
           {(SERVICE_NEEDS[purchaseType].kenteken || SERVICE_NEEDS[purchaseType].oldKey) && (
             <p className={styles.notice}>
               {SERVICE_NEEDS[purchaseType].oldKey
-                ? 'Wij vragen bij het afrekenen uw kenteken. Na uw bestelling ontvangt u het adres waar u uw oude sleutel naartoe stuurt — wij sturen hem binnen twee werkdagen na ontvangst terug.'
+                ? 'Wij vragen bij het afrekenen uw kenteken. Na uw bestelling ontvangt u het adres waar u uw oude sleutel naartoe stuurt — wij sturen hem binnen twee werkdagen na ontvangst terug. De verzendkosten voor het opsturen van uw oude sleutel betaalt u zelf.'
                 : 'Wij vragen bij het afrekenen uw kenteken. Zonder eigendomsbewijs frezen of programmeren wij niet.'}
             </p>
           )}
@@ -184,6 +192,12 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
       )}
 
       <WhatWeNeed service={purchaseType} />
+
+      {purchaseType === 'product_only' && category && NEEDS_PROGRAMMING.has(category) && (
+        <p className={styles.notice}>
+          Let op: dit artikel werkt pas nadat het op uw auto is ingeleerd (geprogrammeerd). Vragen? Wij helpen u gratis via WhatsApp.
+        </p>
+      )}
 
       <button id="buy-cta" type="button" className={styles.cta} disabled={!inStock} onClick={handleAdd}>
         {!inStock ? 'Uitverkocht' : added ? 'Toegevoegd ✓' : 'In winkelmand'}

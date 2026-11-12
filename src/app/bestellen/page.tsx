@@ -15,7 +15,7 @@ const STEPS = [
   { title: 'Zoek uw sleutel', text: 'Vul uw kenteken in bovenaan de webshop. Wij zoeken merk en model op bij de RDW en tonen wat past. U kunt ook zoeken op merk en model, of op de artikelcode van uw sleutel.' },
   { title: 'Controleer en kies een dienst', text: `Vergelijk het aantal knoppen en de sleutelbaard met uw huidige sleutel. Vink desgewenst aan: frezen op sleutelcode (${formatPrice(SERVICE_SURCHARGE.cut_only)}), elektronica overzetten (${formatPrice(SERVICE_SURCHARGE.send_in)}) of een monteur aan huis (${formatPrice(SERVICE_SURCHARGE.mobile_tech)}).` },
   { title: 'Afrekenen', text: 'Vul uw gegevens in en betaal met iDEAL, Bancontact, creditcard of PayPal. Voor frezen, overzetten of een monteur vragen wij uw kenteken. U ontvangt direct een bevestiging per e-mail.' },
-  { title: 'Levering', text: `Binnen 3–5 werkdagen in huis, met track & trace. Verzending ${formatPrice(SHIPPING_COST)}, gratis vanaf ${formatPrice(FREE_SHIPPING_FROM)}. Bij een monteur aan huis bellen wij u om een afspraak te maken.` },
+  { title: 'Levering', text: `Binnen 3–5 werkdagen in huis. Verzending ${formatPrice(SHIPPING_COST)}, gratis vanaf ${formatPrice(FREE_SHIPPING_FROM)}. Bij een monteur aan huis bellen wij u om een afspraak te maken.` },
 ];
 
 export default function OrderingPage() {
@@ -32,8 +32,7 @@ export default function OrderingPage() {
       <h2>Na uw bestelling</h2>
       <ul>
         <li>U ontvangt een orderbevestiging met uw bestelnummer (bijv. AS24-26-ABC123).</li>
-        <li>Zodra uw pakket onderweg is, krijgt u een e-mail met track &amp; trace.</li>
-        <li>Heeft u &quot;Elektronica overzetten&quot; gekozen? Dan ontvangt u per e-mail het adres om uw oude sleutel naartoe te sturen.</li>
+        <li>Heeft u &quot;Elektronica overzetten&quot; gekozen? Dan ontvangt u per e-mail het adres om uw oude sleutel naartoe te sturen. De verzendkosten voor het opsturen van uw oude sleutel betaalt u zelf.</li>
       </ul>
       <p className={s.tip}><strong>Tip: </strong>twijfelt u welke sleutel u nodig heeft? Lees <Link href="/advies/welke-autosleutel-heb-ik">Welke autosleutel heb ik?</Link> of stuur ons een foto via WhatsApp.</p>
       <h2>Meer informatie</h2>

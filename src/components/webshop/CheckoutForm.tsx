@@ -14,6 +14,7 @@ import {
 import { formatPrice } from '@/lib/money';
 import { inCoreArea, BY_APPOINTMENT_TEXT } from '@/lib/serviceArea';
 import { track, tagSession } from '@/lib/track';
+import { SITE_CONFIG, WHATSAPP_URL } from '@/config/site.config';
 
 type Slim = { slug: string; titleNl: string; price: number | null; image: string | null; category: string | null; inStock?: boolean; stock?: number | null };
 
@@ -125,7 +126,8 @@ export default function CheckoutForm({
       if (!res.ok) {
         track('checkout_error', { reason: String(json.code ?? json.mollie ?? json.error ?? res.status).slice(0, 100), status: res.status });
         tagSession('checkout_error', res.status);
-        setError(json.mollie ? `${json.error} (${json.mollie})` : (json.error ?? 'Er ging iets mis. Probeer het opnieuw.'));
+        // The payment provider's own wording is for us (it is in the checkout_error event above), not for the buyer.
+        setError(json.error ?? 'Er ging iets mis. Probeer het opnieuw.');
         setBasketError(res.status === 409);
         setBusy(false);
         return;
@@ -215,7 +217,7 @@ export default function CheckoutForm({
               <strong>U stuurt uw oude sleutel naar ons op.</strong> Na uw betaling ontvangt u
               per e-mail het verzendadres en een korte instructie. Wij zetten de elektronica
               over{needsCut ? ', frezen de baard' : ''} en sturen alles binnen twee werkdagen na
-              ontvangst terug — verzekerd en met track &amp; trace.
+              ontvangst terug. De verzendkosten voor het opsturen van uw oude sleutel betaalt u zelf.
             </p>
           </div>
         )}
@@ -272,6 +274,11 @@ export default function CheckoutForm({
         <button type="submit" disabled={busy || soldOut.length > 0} className={styles.submit}>
           {busy ? 'Bezig…' : 'Bestellen en betalen'}
         </button>
+
+        <p className={styles.help}>
+          Vragen? Bel <a href={`tel:${SITE_CONFIG.phoneTel}`}>{SITE_CONFIG.phone}</a> of{' '}
+          <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">stuur een WhatsApp</a>.
+        </p>
 
         <div className={styles.payments}>{paymentStrip}</div>
       </aside>
