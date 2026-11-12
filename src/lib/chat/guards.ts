@@ -15,7 +15,8 @@ export const MAX_USER_TURNS = 12;
 export const MAX_MESSAGES = 2 * MAX_USER_TURNS;
 export const IP_LIMIT_PER_MINUTE = 10;
 export const MAX_TOOL_ROUNDS = 5;
-export const MAX_OUTPUT_TOKENS = 1024;
+// Thinking counts toward this limit too; 1024 left little room for the answer once effort went up for translated replies.
+export const MAX_OUTPUT_TOKENS = 2048;
 export const DEFAULT_MONTHLY_TOKENS = 50_000_000;
 
 type Env = Record<string, string | undefined>;
