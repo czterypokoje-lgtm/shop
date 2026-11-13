@@ -26,11 +26,55 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-function Blocks({ blocks }: { blocks: Block[] }) {
+/*
+ * The categories a price question is actually about, cheapest kind of part
+ * first. Not every category in the shop: gereedschap and printplaten answer a
+ * different question than "wat kost een nieuwe autosleutel".
+ */
+const PRICED_CATEGORIES = [
+  'sleutels-zonder-chip',
+  'transpondersleutels',
+  'afstandsbedieningen',
+  'smart-keys',
+  'behuizingen',
+  'batterijen',
+] as const;
+
+type PriceRow = { label: string; from: string };
+
+/*
+ * A range, not a floor.
+ *
+ * The cheapest live article in "transpondersleutels" is EUR 4,95 — a bare
+ * blank — and printing that alone under the heading "wat kost een nieuwe
+ * autosleutel" is technically true and practically a bait price: the reader
+ * who wants a key that works is looking at the other end of the row. Google's
+ * own AI Overview for this family quotes ranges for the same reason.
+ */
+
+function Table({ head, rows }: { head: string[]; rows: string[][] }) {
+  return (
+    <div className={s.tableWrap}>
+      <table className={s.table}>
+        <thead><tr>{head.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
+        <tbody>{rows.map((r) => <tr key={r[0]}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody>
+      </table>
+    </div>
+  );
+}
+
+function Blocks({ blocks, prices }: { blocks: Block[]; prices: PriceRow[] }) {
   return blocks.map((b, i) => {
     if (b.type === 'p') return <p key={i}>{b.text}</p>;
     if (b.type === 'list') return <ul key={i}>{b.items.map((t) => <li key={t}>{t}</li>)}</ul>;
     if (b.type === 'tip') return <p key={i} className={s.tip}><strong>Tip: </strong>{b.text}</p>;
+    if (b.type === 'table') return <Table key={i} head={b.head} rows={b.rows} />;
+    if (b.type === 'prices') {
+      return (
+        <Table key={i} head={['Soort sleutel of onderdeel', 'Prijs (incl. btw)']}
+               rows={prices.map((r) => [r.label, r.from])} />
+      );
+    }
     return (
       <ol key={i} className={s.steps}>
         {b.items.map((st) => <li key={st.title}><b>{st.title}</b>{st.text}</li>)}
@@ -45,7 +89,27 @@ export default async function AdviesArticle({ params }: { params: Promise<{ slug
 
   // A few products from the first linked category, so the reader can go on to buy.
   const cat = a.links[0]?.href.split('/').pop();
-  const products = (await getShopProducts()).filter((p) => p.category === cat && p.image && isConsumerProduct(p)).slice(0, 4);
+  const all = await getShopProducts();
+  const products = all.filter((p) => p.category === cat && p.image && isConsumerProduct(p)).slice(0, 4);
+
+  /*
+   * The cheapest live, buyable price per category — the same products the
+   * listings show, so the article cannot quote a price the shop does not have.
+   */
+  const consumer = all.filter(isConsumerProduct);
+  const prices = PRICED_CATEGORIES.flatMap((c) => {
+    const cheapest = consumer
+      .filter((p) => p.category === c)
+      .map((p) => p.price)
+      .filter((v): v is number => v != null);
+    if (!cheapest.length) return [];
+    const lo = Math.min(...cheapest);
+    const hi = Math.max(...cheapest);
+    return [{
+      label: facetLabel('category', c),
+      from: lo === hi ? formatPrice(lo) : `${formatPrice(lo)} – ${formatPrice(hi)}`,
+    }];
+  });
 
   const base = SITE_CONFIG.domain;
   const url = `${base}/advies/${a.slug}`;
@@ -95,7 +159,7 @@ export default async function AdviesArticle({ params }: { params: Promise<{ slug
           {a.sections.map((sec) => (
             <section key={sec.h2}>
               <h2>{sec.h2}</h2>
-              <Blocks blocks={sec.blocks} />
+              <Blocks blocks={sec.blocks} prices={prices} />
             </section>
           ))}
         </article>
