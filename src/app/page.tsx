@@ -5,6 +5,7 @@ import PromoBanner from '@/components/webshop/PromoBanner';
 import ProductRow from '@/components/webshop/ProductRow';
 import { HomeBrands, HomeFavorites, HomeGuides } from '@/components/webshop/HomeSections';
 import { getShopProducts } from '@/lib/shopCatalog';
+import { SITE_CONFIG } from '@/config/site.config';
 import { HomeWhyUs, HomeServiceBanners } from '@/components/webshop/HomeService';
 import { HomeWhyBand, HomeReviewsBand } from '@/components/webshop/HomeTrustBands';
 import { VideoSection } from '@/components/webshop/ExplainerVideo';
@@ -26,6 +27,17 @@ export const metadata = {
   description:
     'Vind de juiste autosleutel, behuizing of printplaat voor uw auto. Filter op frequentie, ' +
     'transponder en sleutelbaard. Bestel online voor minder dan de dealerprijs.',
+  /*
+   * The one shop page that had no canonical.
+   *
+   * Every other page here sets one -- /catalogus and /advies both serve
+   * rel="canonical" live -- and this one did not, which leaves the shop's
+   * entry page as the only URL where a ?utm_ or a trailing slash can be
+   * indexed as a separate document. SITE_CONFIG.domain already carries the
+   * /webshop base path, so this resolves to the same address the sub-pages
+   * point at.
+   */
+  alternates: { canonical: SITE_CONFIG.domain },
 };
 
 export default async function WebshopPage() {

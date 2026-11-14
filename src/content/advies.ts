@@ -4,11 +4,22 @@
  * car keys, no promises about a specific car. Prices and delivery come from
  * the shop's own constants where they are mentioned.
  */
+import { SERVICE_SURCHARGE } from '@/lib/services';
+import { formatPrice, SHIPPING_COST, FREE_SHIPPING_FROM } from '@/lib/money';
+
 export type Block =
   | { type: 'p'; text: string }
   | { type: 'list'; items: string[] }
   | { type: 'steps'; items: { title: string; text: string }[] }
-  | { type: 'tip'; text: string };
+  | { type: 'tip'; text: string }
+  | { type: 'table'; head: string[]; rows: string[][] }
+  /*
+   * The live "vanaf" price per category, filled in by the article page from
+   * the catalogue itself. Hardcoding those four numbers here would make this
+   * file the one place in the shop where a price can go stale without anyone
+   * noticing, on the page whose whole job is to answer "wat kost het".
+   */
+  | { type: 'prices' };
 
 export interface AdviceArticle {
   slug: string;
@@ -437,10 +448,10 @@ export const ADVIES: AdviceArticle[] = [
   {
     slug: 'kosten-nieuwe-autosleutel',
     title: 'Wat kost een nieuwe autosleutel? Prijzen per type',
-    seoTitle: 'Wat kost een nieuwe autosleutel?',
-    description: 'Van sleutel zonder chip tot smart key: waar de prijs van een nieuwe autosleutel van afhangt en waar u op kunt besparen.',
+    seoTitle: 'Wat kost een nieuwe autosleutel? Prijzen 2026',
+    description: 'Wat kost een nieuwe autosleutel? Actuele vanafprijzen per soort sleutel, de prijs van frezen, overzetten en programmeren, en wat wij van u nodig hebben.',
     intro: 'De prijs van een nieuwe autosleutel loopt sterk uiteen. Drie dingen bepalen hem: het type sleutel, of hij moet worden ingeleerd, en of u nog een werkende sleutel heeft.',
-    updated: '2026-10-22',
+    updated: '2026-11-13',
     sections: [
       { h2: 'Waar de prijs van afhangt', blocks: [
         { type: 'list', items: [
@@ -450,12 +461,42 @@ export const ADVIES: AdviceArticle[] = [
           'Origineel of vervangend: een dealersleutel kost meestal een veelvoud van een vervangende sleutel met dezelfde functies',
         ] },
       ] },
+      { h2: 'Wat kost een autosleutel in deze webshop?', blocks: [
+        { type: 'p', text: 'Dit is wat er op dit moment op voorraad ligt, per soort, van het goedkoopste tot het duurste artikel. Onderin het bereik vindt u losse baarden en blanco sleutels, bovenin complete smart keys. Alle bedragen zijn inclusief btw.' },
+        { type: 'prices' },
+        { type: 'p', text: `Verzenden kost ${formatPrice(SHIPPING_COST)} en is gratis vanaf ${formatPrice(FREE_SHIPPING_FROM)}.` },
+      ] },
+      { h2: 'Wat kost het bewerken van de sleutel?', blocks: [
+        { type: 'p', text: 'Een sleutel uit de doos is nog geen werkende sleutel. Frezen, overzetten en programmeren zijn aparte handelingen; u kiest ze aan bij het artikel en betaalt ze eenmalig per bestelregel, niet per sleutel.' },
+        { type: 'table', head: ['Dienst', 'Wat wij doen', 'Prijs'], rows: [
+          ['Alleen product', 'U ontvangt het artikel zoals het is', 'Geen meerprijs'],
+          ['Frezen op sleutelcode', 'Wij frezen de baard op uw sleutelcode of kenteken en sturen hem op', formatPrice(SERVICE_SURCHARGE.cut_only)],
+          ['Elektronica overzetten', 'U stuurt uw oude sleutel op, wij zetten de elektronica over', formatPrice(SERVICE_SURCHARGE.send_in)],
+          ['Frezen + overzetten', 'Allebei: twee aparte handelingen, dus twee prijzen', formatPrice(SERVICE_SURCHARGE.cut_and_send)],
+          ['Monteur aan huis', 'De monteur komt naar uw auto, freest en programmeert ter plaatse', formatPrice(SERVICE_SURCHARGE.mobile_tech)],
+        ] },
+        { type: 'tip', text: 'Een gefreesde sleutel is nog geen werkende sleutel. De baard opent het portier; de motor start pas als de transponder is ingeleerd op de startonderbreker van uw auto, en dat gebeurt altijd aan de auto zelf. Frezen en programmeren zijn twee aparte klussen.' },
+      ] },
+      { h2: 'Wat hebben wij van u nodig?', blocks: [
+        { type: 'p', text: 'Laat u de baard frezen, dan hebben wij een code nodig die bij uw auto hoort. Houd daarom het volgende bij de hand:' },
+        { type: 'list', items: [
+          'Uw sleutelcode — of uw kenteken, als u de code niet heeft.',
+          'De security card die bij de autopapieren hoort: daar staat de sleutelcode op. Meestal ligt die in het handschoenenkastje.',
+          'Heeft u die kaart niet meer? Bel de dealer van uw merk met uw kenteken erbij; zij mogen de code voor de eigenaar opzoeken.',
+          'Kiest u voor elektronica overzetten, dan stuurt u uw oude sleutel naar ons op. Het adres krijgt u na uw bestelling.',
+          'Komt de monteur bij u langs, houd dan uw legitimatiebewijs en het kentekenbewijs klaar.',
+        ] },
+        { type: 'tip', text: 'Een kenteken is geen sleutelcode. Met uw kenteken zoeken wij op welke sleutelbaard, chip en frequentie uw auto nodig heeft — dat bepaalt welke sleutel past. De code zelf staat niet in het kentekenregister en kunnen wij ook niet van een foto aflezen: die komt van de security card, van de dealer, of door het slot te laten decoderen bij een van onze partners in Amsterdam, Utrecht, Den Haag, Alkmaar of Apeldoorn.' },
+      ] },
       { h2: 'Besparen', blocks: [
-        { type: 'p', text: 'Werkt de elektronica nog en is alleen de buitenkant kapot? Dan is een nieuwe behuizing veruit de goedkoopste oplossing. Bij een lege batterij is een knoopcel genoeg. In onze webshop ziet u bij elk artikel de prijs inclusief btw, en de prijs van frezen, overzetten of een monteur aan huis staat erbij.' },
+        { type: 'p', text: 'Werkt de elektronica nog en is alleen de buitenkant kapot? Dan is een nieuwe behuizing veruit de goedkoopste oplossing: u houdt uw eigen chip en afstandsbediening, dus er hoeft niets geprogrammeerd te worden. Bij een lege batterij is een knoopcel genoeg.' },
       ] },
     ],
     faq: [
       { q: 'Is een vervangende sleutel even goed als een originele?', a: 'Functioneel doet hij hetzelfde: openen, sluiten en starten. Het verschil zit vooral in prijs en soms in de afwerking.' },
+      { q: 'Kan ik een autosleutel bestellen op kenteken?', a: 'Ja. Met uw kenteken zoeken wij merk, model, bouwjaar en de juiste sleutelbaard, chip en frequentie op, zodat u de sleutel bestelt die past. Let op: uw kenteken is geen sleutelcode. Om de baard te frezen hebben wij de code van de security card of van de dealer nodig.' },
+      { q: 'Is een gefreesde sleutel meteen een werkende sleutel?', a: 'Nee. De gefreesde baard opent het portier, maar de motor start pas als de transponder is ingeleerd op de startonderbreker. Dat kan alleen aan de auto zelf: met een monteur aan huis, of bij een van onze partners.' },
+      { q: 'Wat kost frezen en programmeren?', a: `Frezen op sleutelcode kost ${formatPrice(SERVICE_SURCHARGE.cut_only)}, elektronica overzetten ${formatPrice(SERVICE_SURCHARGE.send_in)} en een monteur aan huis die ter plaatse freest en programmeert ${formatPrice(SERVICE_SURCHARGE.mobile_tech)}. Die bedragen gelden per bestelregel, niet per sleutel.` },
     ],
     links: [
       { href: '/categorie/behuizingen', label: 'Behuizingen' },

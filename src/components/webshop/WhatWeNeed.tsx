@@ -21,6 +21,13 @@ import styles from './WhatWeNeed.module.css';
  * right falls away for goods made to the consumer's specification only if the
  * consumer was told BEFORE ordering. The returns page already claims "dat ziet
  * u ook vóór het bestellen" — this is what makes that sentence true.
+ *
+ * All three answers are rendered and hidden with `hidden`, rather than mounted
+ * on click. Conditionally mounting them kept the best document-checklist text
+ * on the site out of the HTML entirely: nothing that is never rendered can be
+ * crawled, and "waar vindt u die code" is exactly the passage Google's AI
+ * Overview for this query family quotes from competitors. `hidden` collapses
+ * them for the reader and leaves them in the markup for everyone else.
  */
 export default function WhatWeNeed({ service }: { service: ServiceOption }) {
   const needs = SERVICE_NEEDS[service];
@@ -56,27 +63,21 @@ export default function WhatWeNeed({ service }: { service: ServiceOption }) {
                   Langskomen
                 </button>
               </div>
-              {source === 'card' && (
-                <p className={styles.answer}>
+              <p className={styles.answer} hidden={source !== 'card'}>
                   Bij de auto hoort een <b>security card</b> met de sleutelcode erop. Die zit meestal
                   in het handschoenenkastje, bij de autopapieren. Neem de code daarvan over en geef
                   hem aan ons door.
-                </p>
-              )}
-              {source === 'langs' && (
-                <p className={styles.answer}>
+              </p>
+              <p className={styles.answer} hidden={source !== 'langs'}>
                   Liever niet zelf zoeken? Kom langs bij een van onze partners in
                   <b> Amsterdam, Utrecht, Den Haag, Alkmaar of Apeldoorn</b> — daar wordt uw sleutel
                   ter plekke gefreesd en ingeleerd.
-                </p>
-              )}
-              {source === 'dealer' && (
-                <p className={styles.answer}>
+              </p>
+              <p className={styles.answer} hidden={source !== 'dealer'}>
                   Heeft u de kaart niet meer? Bel de dealer van uw automerk met uw kenteken erbij —
                   zij zoeken de sleutelcode voor u op. Dit is de enige manier om aan een code te
                   komen die u niet al heeft.
-                </p>
-              )}
+              </p>
             </div>
           </li>
         )}
