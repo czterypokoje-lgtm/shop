@@ -15,6 +15,9 @@ import { SERVICE_LABEL, SERVICE_NEEDS, type ServiceOption } from '@/lib/services
  *   RESEND_API_KEY=re_…
  *   MAIL_FROM="Autosleutel24 <bestellingen@autosleutel24.nl>"   (optional)
  *
+ * Without MAIL_FROM, mail goes out from SITE_CONFIG.mail.orders. A customer's
+ * reply goes to SITE_CONFIG.mail.support unless a mail names its own reply-to.
+ *
  * With no key configured nothing is sent and the failure is logged loudly
  * rather than swallowed — an order that silently sends no confirmation is a
  * complaint waiting to happen, and the log is where that gets noticed.
@@ -56,7 +59,7 @@ export async function sendMail({ to, subject, text, replyTo, headers }: Mail): P
     return false;
   }
 
-  const from = process.env.MAIL_FROM ?? `${SITE_CONFIG.name} <${SITE_CONFIG.email}>`;
+  const from = process.env.MAIL_FROM ?? `${SITE_CONFIG.name} <${SITE_CONFIG.mail.orders}>`;
 
   try {
     const res = await fetch(RESEND_ENDPOINT, {
@@ -71,7 +74,7 @@ export async function sendMail({ to, subject, text, replyTo, headers }: Mail): P
         subject,
         text,
         html: asHtml(text),
-        reply_to: replyTo ?? SITE_CONFIG.email,
+        reply_to: replyTo ?? SITE_CONFIG.mail.support,
         ...(headers ? { headers } : {}),
       }),
       signal: AbortSignal.timeout(10000),
@@ -226,7 +229,7 @@ ${order.needs_technician ? 'MONTEURBEZOEK — bel de klant binnen één werkdag.
 Open in het CRM: ${SITE_CONFIG.origin}/admin/orders`;
 
   return {
-    to: SITE_CONFIG.email,
+    to: SITE_CONFIG.mail.orders,
     subject: `${order.needs_technician ? '[MONTEUR] ' : ''}${oldKey ? '[OPSTUREN] ' : ''}Bestelling ${order.order_number} betaald`,
     text,
     replyTo: order.email,

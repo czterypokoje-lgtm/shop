@@ -50,7 +50,7 @@ Vanaf: ${q.page || '—'}`;
         source: 'webshop_quote',
       }])).error
     : false;
-  const mailed = await sendMail({ to: SITE_CONFIG.email, subject: `Prijsaanvraag: ${car || q.kenteken}`, text, replyTo: q.email || undefined });
+  const mailed = await sendMail({ to: SITE_CONFIG.mail.leads, subject: `Prijsaanvraag: ${car || q.kenteken}`, text, replyTo: q.email || undefined });
 
   // Neither the CRM nor the inbox got it: say so, never pretend.
   return saved || mailed ? { ok: true } : { ok: false, error: `Versturen lukte niet. Bel of app ons op ${SITE_CONFIG.phone}.` };
