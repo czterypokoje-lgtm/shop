@@ -17,6 +17,19 @@ export const SITE_CONFIG = {
   phoneTel: '+31611751231',
   whatsapp: '31611751231',
   email: 'info@autosleutel24.nl',
+  /**
+   * One address per job, so the inbox can sort them. All are aliases of the
+   * same Google Workspace mailbox: changing one here never loses mail, it only
+   * changes the label it lands under.
+   */
+  mail: {
+    /** Order mail is sent from here, and the office's "order paid" alert goes here. */
+    orders: 'bestellingen@autosleutel24.nl',
+    /** Where a customer's reply to any shop e-mail lands. */
+    support: 'klantenservice@autosleutel24.nl',
+    /** New enquiries from the site, such as price requests. */
+    leads: 'contact@autosleutel24.nl',
+  },
 
   address: {
     // CarKey24's registered address: seller identity (art. 3:15d BW) and the returns address. Not a shop.
