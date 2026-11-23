@@ -81,10 +81,32 @@ export default function ShippingReturnsPage() {
         </p>
 
         <h2 id="retour" style={{ ...h2, scrollMarginTop: 100 }}>Retourneren — 14 dagen bedenktijd</h2>
+        {/* The withdrawal function (BW 6:230oa): prominent here, and in the footer on every page. */}
+        <div
+          style={{
+            display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '.75rem 1.25rem',
+            border: '2px solid var(--shop-accent)', borderRadius: 10, padding: '1rem 1.15rem', margin: '0 0 1.25rem',
+          }}
+        >
+          <p style={{ ...p, margin: 0, flex: '1 1 260px' }}>
+            <strong>Bestelling herroepen?</strong> Dat kan online, zonder account en zonder opgaaf van reden.
+            U krijgt direct een ontvangstbevestiging per e-mail.
+          </p>
+          <Link
+            href="/herroepen"
+            style={{
+              display: 'inline-flex', alignItems: 'center', minHeight: 48, padding: '0 1.3rem', borderRadius: 8,
+              background: 'var(--shop-accent)', color: '#fff', fontWeight: 700, textDecoration: 'none',
+            }}
+          >
+            Overeenkomst hier herroepen
+          </Link>
+        </div>
         <p style={p}>
           U mag uw bestelling binnen <strong>14 dagen</strong> na ontvangst zonder opgaaf van
-          reden retourneren, zolang de sleutel <strong>ongebruikt</strong> is. Een autosleutel die
-          is gefreesd, ingeleerd of uit elkaar gehaald, kunnen wij niet opnieuw verkopen. Daarom:
+          reden retourneren. Uitpakken en bekijken mag. Een autosleutel die is gefreesd, ingeleerd of
+          uit elkaar gehaald, kunnen wij niet opnieuw verkopen: terugsturen mag dan nog steeds, maar wij
+          mogen de waardevermindering inhouden. Daarom:
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '.75rem', margin: '0 0 1.25rem' }}>
           <div style={{ border: '1px solid #bbf7d0', background: '#f0fdf4', borderRadius: 10, padding: '1rem 1.1rem' }}>
@@ -96,7 +118,7 @@ export default function ShippingReturnsPage() {
             </ul>
           </div>
           <div style={{ border: '1px solid #fecaca', background: '#fef2f2', borderRadius: 10, padding: '1rem 1.1rem' }}>
-            <strong style={{ color: '#991b1b' }}>✗ Geen geld terug</strong>
+            <strong style={{ color: '#991b1b' }}>✗ Waardevermindering, vaak geen geld terug</strong>
             <ul style={{ ...p, margin: '.5rem 0 0', paddingLeft: '1.1rem' }}>
               <li>Ingeleerd of geprobeerd in te leren, door u of een ander</li>
               <li>Baard gefreesd of ingekort</li>
@@ -131,7 +153,8 @@ export default function ShippingReturnsPage() {
         <h3 style={{ ...h2, fontSize: '1.1rem', margin: '1.5rem 0 .5rem' }}>Zo retourneert u</h3>
         <ol style={{ ...p, paddingLeft: '1.2rem' }}>
           <li>
-            Meld de retour binnen 14 dagen na ontvangst via{' '}
+            Meld de retour binnen 14 dagen na ontvangst via het{' '}
+            <Link href="/herroepen" style={{ color: 'var(--shop-accent)' }}>herroepingsformulier</Link>, via{' '}
             <a href={`mailto:${SITE_CONFIG.email}`} style={{ color: 'var(--shop-accent)' }}>{SITE_CONFIG.email}</a>{' '}
             of {SITE_CONFIG.phone}, met uw bestelnummer.
           </li>

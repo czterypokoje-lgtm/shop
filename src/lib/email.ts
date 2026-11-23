@@ -1,5 +1,6 @@
 import { SITE_CONFIG } from '@/config/site.config';
 import { SERVICE_LABEL, SERVICE_NEEDS, type ServiceOption } from '@/lib/services';
+import { withdrawnItems, type WithdrawalStatement } from '@/lib/withdrawal';
 
 /**
  * Transactional e-mail.
@@ -173,7 +174,7 @@ ${
   ].filter(Boolean).join('\n\n')
 }
 
-Bedenktijd: u mag de bestelling binnen 14 dagen na ontvangst retourneren, zolang het artikel ongebruikt is. Uit de verpakking halen en bekijken mag. Sleutels die wij op uw verzoek hebben gefreesd of ingeleerd zijn op maat gemaakt en vallen daarbuiten. Is een sleutel ingeleerd (of is dat geprobeerd), gefreesd, geopend of is er elektronica in overgezet, dan is hij niet meer te verkopen en krijgt u bij retour niets terug. De volledige regeling staat op ${SITE_CONFIG.domain}/verzending-en-retour#retour.
+Bedenktijd: u mag de bestelling binnen 14 dagen na ontvangst retourneren, zolang het artikel ongebruikt is. Uit de verpakking halen en bekijken mag. Sleutels die wij op uw verzoek hebben gefreesd of ingeleerd zijn op maat gemaakt en vallen daarbuiten. Is een sleutel ingeleerd (of is dat geprobeerd), gefreesd, geopend of is er elektronica in overgezet, dan is hij niet meer te verkopen en krijgt u bij retour niets terug. De volledige regeling staat op ${SITE_CONFIG.domain}/verzending-en-retour#retour. Herroepen kan ook online: ${SITE_CONFIG.domain}/herroepen
 
 Vragen? Bel ${SITE_CONFIG.phone} of antwoord op deze e-mail.
 
@@ -275,4 +276,110 @@ Vragen? Bel ${SITE_CONFIG.phone} of antwoord op deze e-mail.
 ${SITE_CONFIG.fullName} · ${SITE_CONFIG.domain}`;
 
   return { to: order.email, subject: `Uw bestelling ${order.order_number} is verzonden`, text };
+}
+
+/** The statement as the customer submitted it, field by field: both withdrawal mails quote it. */
+const withdrawalFields = (s: WithdrawalStatement, receivedAt: string) => `Bestelnummer: ${s.orderNumber}
+Naam: ${s.name}
+E-mailadres: ${s.email}
+Herroepen: ${withdrawnItems(s)}
+Reden: ${s.reason || '(niet opgegeven, dat hoeft ook niet)'}
+Ontvangen op: ${receivedAt} (Nederlandse tijd)`;
+
+/**
+ * Acknowledgement of a withdrawal made through /herroepen. Art. 11a lid 3
+ * Directive 2011/83/EU (BW 6:230oa) requires it without undue delay, on a
+ * durable medium, with the content of the statement and the date and time it
+ * was made. It goes to the address the customer typed, whether or not the
+ * order number matched: the statement was made either way.
+ *
+ * Nothing in it says whether the order was found — that is for the office to
+ * follow up, never something the form gives away.
+ */
+export function withdrawalAcknowledgement(s: WithdrawalStatement, receivedAt: string): Mail {
+  const returnAddress = SITE_CONFIG.address.street
+    ? `${SITE_CONFIG.fullName}, ${SITE_CONFIG.address.street}, ${SITE_CONFIG.address.postal} ${SITE_CONFIG.address.city}`
+    : 'het adres dat wij u binnen één werkdag mailen';
+
+  const text = `Beste ${s.name},
+
+Wij hebben uw herroeping ontvangen op ${receivedAt} (Nederlandse tijd). Deze e-mail is daarvan de ontvangstbevestiging; bewaar hem goed.
+
+Wat u ons heeft gestuurd:
+
+${withdrawalFields(s, receivedAt)}
+
+Zo gaat het verder:
+
+1. Stuur het artikel binnen 14 dagen na vandaag terug naar ${returnAddress}. Vermeld uw bestelnummer. De retourkosten zijn voor uw rekening; verstuur het bij voorkeur met track & trace.
+
+2. Wij betalen binnen 14 dagen na ontvangst van uw herroeping terug, inclusief de standaard verzendkosten die u bij de bestelling betaalde, via dezelfde betaalmethode. Wij mogen wachten met terugbetalen tot wij het artikel hebben ontvangen, of tot u heeft aangetoond dat u het heeft teruggestuurd.
+
+3. Sleutels die wij op uw verzoek hebben gefreesd, ingeleerd of waarin wij elektronica hebben overgezet, zijn op maat gemaakt; daarvoor geldt de bedenktijd normaal niet. Is een sleutel ingeleerd, gefreesd of geopend, dan kan de waardevermindering de volledige prijs zijn. Speelt dat bij uw bestelling, dan laten wij het u weten.
+
+Klopt er iets niet, bijvoorbeeld het bestelnummer? Antwoord dan op deze e-mail of bel ${SITE_CONFIG.phone}.
+
+${SITE_CONFIG.fullName}, ${SITE_CONFIG.address.street}, ${SITE_CONFIG.address.postal} ${SITE_CONFIG.address.city}
+KvK ${SITE_CONFIG.kvk}${SITE_CONFIG.btw ? ` · Btw ${SITE_CONFIG.btw}` : ''}
+${SITE_CONFIG.email} · ${SITE_CONFIG.domain}`;
+
+  return {
+    to: s.email,
+    subject: `Ontvangstbevestiging herroeping — ${s.orderNumber}`,
+    text,
+  };
+}
+
+/** What the route found for the order number + e-mail; null when nothing matched. */
+export interface WithdrawalMatch {
+  status: string;
+  created_at: string | null;
+  delivered_at: string | null;
+  items: { title?: string; quantity?: number; service?: ServiceOption }[];
+  /** Set when the order already had a return on record; the database was then left as it was. */
+  previousRequestAt: string | null;
+  /** False when the database update failed: the office records it by hand. */
+  recorded: boolean;
+}
+
+/** The office's copy, so a withdrawal is handled even when the order number was mistyped. */
+export function withdrawalNotification(
+  s: WithdrawalStatement,
+  receivedAt: string,
+  match: WithdrawalMatch | null,
+  acknowledged: boolean
+): Mail {
+  const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('nl-NL', { timeZone: 'Europe/Amsterdam' }) : '—');
+
+  const orderPart = match
+    ? `Bestelling gevonden (bestelnummer en e-mailadres komen overeen).
+Status: ${match.status} · besteld ${day(match.created_at)} · bezorgd ${day(match.delivered_at)}
+${match.items.map((i) => `  ${i.quantity ?? 1}× ${i.title ?? '?'}${i.service && i.service !== 'product_only' ? ` (${SERVICE_LABEL[i.service] ?? i.service})` : ''}`).join('\n')}
+${
+  match.previousRequestAt
+    ? `Er stond al een retour op deze bestelling (gemeld ${day(match.previousRequestAt)}); het CRM is niet overschreven.`
+    : match.recorded
+      ? 'Vastgelegd in het CRM (retour gemeld).'
+      : 'LET OP: vastleggen in het CRM is mislukt — zet de retour met de hand.'
+}`
+    : `GEEN BESTELLING GEVONDEN met dit bestelnummer en e-mailadres. Zoek de bestelling met de hand op (typfout, ander e-mailadres?) — de herroeping is gewoon gedaan en telt.`;
+
+  const text = `Herroeping via het formulier op de webshop
+
+${withdrawalFields(s, receivedAt)}
+
+${orderPart}
+
+Ontvangstbevestiging aan de klant: ${acknowledged ? 'verzonden' : 'NIET VERZONDEN — stuur de klant zelf een ontvangstbevestiging met de inhoud hierboven en de datum en tijd.'}
+
+Beoordelen: binnen 14 dagen na ontvangst? Op maat gemaakt (gefreesd, ingeleerd, overgezet)? Terugbetalen binnen 14 dagen na vandaag, incl. standaard verzendkosten.
+
+Open in het CRM: ${SITE_CONFIG.origin}/admin/orders`;
+
+  return {
+    to: SITE_CONFIG.mail.orders,
+    subject: `[HERROEPING]${match ? '' : ' [GEEN MATCH]'}${acknowledged ? '' : ' [BEVESTIGING NIET VERZONDEN]'} ${s.orderNumber}`,
+    text,
+    replyTo: s.email,
+  };
 }

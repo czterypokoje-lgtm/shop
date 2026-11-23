@@ -24,3 +24,34 @@
   .btn { right: 12px; bottom: 84px; padding: 14px; }
   .label { display: none; }
 }
+
+/* Shown on the first click, before anything from ElevenLabs loads: who the visitor is about to talk to. */
+.notice {
+  position: fixed;
+  right: var(--sp-6);
+  bottom: calc(var(--sp-6) + 58px);
+  z-index: var(--z-float);
+  width: min(340px, calc(100vw - 24px));
+  background: #fff;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: var(--sp-4) var(--sp-5);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, .2);
+}
+.noticeTitle { font-weight: 700; margin: 0 0 var(--sp-2); }
+.noticeText { font-size: .88rem; line-height: 1.45; margin: 0 0 var(--sp-3); }
+.noticeText a { color: var(--shop-accent); }
+.noticeActions { display: flex; gap: var(--sp-2); }
+.noticeStart {
+  background: var(--shop-accent); color: #fff; border: 0; border-radius: var(--radius-full);
+  padding: var(--sp-2) var(--sp-4); font: inherit; font-weight: 700; cursor: pointer;
+}
+.noticeStart:hover { background: var(--shop-accent-dark, var(--shop-accent)); }
+.noticeCancel {
+  background: transparent; color: #475569; border: 1px solid #cbd5e1; border-radius: var(--radius-full);
+  padding: var(--sp-2) var(--sp-4); font: inherit; cursor: pointer;
+}
+@media (max-width: 767px) {
+  .notice { right: 12px; bottom: 84px; }
+}

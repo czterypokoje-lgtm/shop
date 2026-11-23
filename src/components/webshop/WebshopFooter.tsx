@@ -36,6 +36,8 @@ const SERVICE: [string, string][] = [
   ['/betaalmethoden', 'Betaalmethoden'],
   ['/verzending-en-retour', 'Verzending & levertijd'],
   ['/verzending-en-retour#retour', 'Retourneren (14 dagen)'],
+  // The withdrawal function must be reachable from every page for the whole 14 days (BW 6:230oa).
+  ['/herroepen', 'Overeenkomst herroepen'],
   ['/zakelijk-bestellen', 'Zakelijk bestellen'],
   ['/offerte', 'Prijsaanvraag'],
   ['/contact', 'Contact'],
