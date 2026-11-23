@@ -1,4 +1,6 @@
 'use client';
+import { slug, MARKET } from '@/config/market';
+import { t } from '@/i18n';
 import { withBase } from '@/lib/base';
 
 import React, { useState, useSyncExternalStore, useCallback, useEffect } from 'react';
@@ -32,6 +34,14 @@ function snapshot() { if (!loaded) { cache = readCart(); loaded = true; } return
  */
 const EMPTY: ReturnType<typeof readCart> = [];
 const serverSnapshot = () => EMPTY;
+
+/*
+ * The postcode field follows the market: "1404 HT" in NL, five digits in DE.
+ * The market's own pattern is reused rather than restated, wrapped in the
+ * whitespace tolerance the Dutch field has always had so that nobody is
+ * suddenly rejected for a trailing space.
+ */
+const POSTCODE_PATTERN = `\\s*(?:${MARKET.postcodePattern.source.replace(/^\^|\$$/g, '')})\\s*`;
 
 /**
  * Checkout.
@@ -114,7 +124,7 @@ export default function CheckoutForm({
       if (!res.ok) {
         track('checkout_error', { reason: String(json.mollie ?? json.error ?? res.status).slice(0, 100), status: res.status });
         tagSession('checkout_error', res.status);
-        setError(json.mollie ? `${json.error} (${json.mollie})` : (json.error ?? 'Er ging iets mis. Probeer het opnieuw.'));
+        setError(json.mollie ? `${json.error} (${json.mollie})` : (json.error ?? t('co.err.generic')));
         setBusy(false);
         return;
       }
@@ -126,11 +136,11 @@ export default function CheckoutForm({
         return;
       }
       track('checkout_error', { reason: 'no_checkout_url' });
-      setError('De betaling kon niet worden gestart.');
+      setError(t('co.err.noPayment'));
       setBusy(false);
     } catch {
       track('checkout_error', { reason: 'network' });
-      setError('Netwerkfout. Controleer uw verbinding en probeer het opnieuw.');
+      setError(t('co.err.network'));
       setBusy(false);
     }
   }
@@ -138,7 +148,7 @@ export default function CheckoutForm({
   if (!totals.lines.length) {
     return (
       <p className={styles.empty}>
-        Uw winkelmand is leeg. <Link href="/catalogus">Naar de catalogus</Link>
+        {t('shop.cartEmpty')} <Link href={`/${slug('catalogus')}`}>{t('shop.toCatalogue')}</Link>
       </p>
     );
   }
@@ -146,48 +156,45 @@ export default function CheckoutForm({
   return (
     <form onSubmit={submit} className={styles.grid}>
       <div className={styles.card}>
-        <h2 className={styles.h2}>Uw gegevens</h2>
+        <h2 className={styles.h2}>{t('co.yourDetails')}</h2>
 
-        <label><span className={styles.label}>Naam *</span><input name="name" required autoComplete="name" className={styles.field} /></label>
-        <label><span className={styles.label}>E-mailadres *</span><input name="email" type="email" required autoComplete="email" className={styles.field} /></label>
-        <label><span className={styles.label}>Telefoonnummer</span><input name="phone" type="tel" autoComplete="tel" className={styles.field} /></label>
+        <label><span className={styles.label}>{t('co.name')}</span><input name="name" required autoComplete="name" className={styles.field} /></label>
+        <label><span className={styles.label}>{t('co.email')}</span><input name="email" type="email" required autoComplete="email" className={styles.field} /></label>
+        <label><span className={styles.label}>{t('co.phone')}</span><input name="phone" type="tel" autoComplete="tel" className={styles.field} /></label>
 
         <div className={styles.pair}>
-          <label><span className={styles.label}>Postcode *</span><input name="postcode" required autoComplete="postal-code" placeholder="1011 AB" value={postcode} onChange={(e) => setPostcode(e.target.value)} pattern="\s*[1-9][0-9]{3}\s?[a-zA-Z]{2}\s*" title="Nederlandse postcode, bijv. 1011 AB" className={styles.field} /></label>
-          <label><span className={styles.label}>Huisnummer *</span><input name="housenumber" required autoComplete="address-line2" inputMode="text" className={styles.field} /></label>
+          <label><span className={styles.label}>{t('co.postcode')}</span><input name="postcode" required autoComplete="postal-code" placeholder={MARKET.postcodeExample} value={postcode} onChange={(e) => setPostcode(e.target.value)} pattern={POSTCODE_PATTERN} title={`${t('co.postcode.title')} ${MARKET.postcodeExample}`} className={styles.field} /></label>
+          <label><span className={styles.label}>{t('co.housenumber')}</span><input name="housenumber" required autoComplete="address-line2" inputMode="text" className={styles.field} /></label>
         </div>
-        <label><span className={styles.label}>Straat *</span><input name="street" required autoComplete="address-line1" className={styles.field} /></label>
-        <label><span className={styles.label}>Plaats *</span><input name="city" required autoComplete="address-level2" className={styles.field} /></label>
+        <label><span className={styles.label}>{t('co.street')}</span><input name="street" required autoComplete="address-line1" className={styles.field} /></label>
+        <label><span className={styles.label}>{t('co.city')}</span><input name="city" required autoComplete="address-level2" className={styles.field} /></label>
 
+        {/*
+          * The vehicle the work is for. In the Netherlands that is the
+          * kenteken, which the RDW register resolves. A German Kennzeichen
+          * resolves nothing here, so the German shop asks for the FIN from the
+          * Zulassungsbescheinigung Teil I instead — the field name stays
+          * `kenteken` because that is what the order API and the office's
+          * order view call it.
+          */}
         {needsKenteken && (
           <div className={styles.warn}>
-            <p>
-              {needsTechnician
-                ? 'U heeft gekozen voor een monteurbezoek. Wij hebben uw kenteken nodig om de juiste sleutel voor te bereiden.'
-                : 'Voor frezen en overzetten hebben wij uw kenteken nodig — daarmee bepalen wij het juiste sleutelprofiel.'}
-            </p>
-            <label><span className={styles.label}>Kenteken *</span><input name="kenteken" required placeholder="XX-XXX-X" className={`${styles.field} ${styles.plate}`} /></label>
-            <p className={styles.small}>
-              Wij werken alleen aan een voertuig als u kunt aantonen dat het van u is. Onze
-              monteur vraagt ter plaatse om een legitimatie; bij opsturen vragen wij een kopie
-              van het kentekenbewijs.
-            </p>
+            <p>{needsTechnician ? t('co.vehicle.tech') : t('co.vehicle.ask')}</p>
+            <label><span className={styles.label}>{t('co.vehicle.label')}</span><input name="kenteken" required placeholder={t('co.vehicle.ph')} className={`${styles.field} ${styles.plate}`} /></label>
+            <p className={styles.small}>{t('co.vehicle.proof')}</p>
           </div>
         )}
 
         {byAppointment && (
           <div className={styles.info}>
-            <p><strong>Monteur op afspraak.</strong> {BY_APPOINTMENT_TEXT}</p>
+            <p><strong>{t('co.byAppointment')}</strong> {BY_APPOINTMENT_TEXT}</p>
           </div>
         )}
 
         {needsOldKey && (
           <div className={styles.info}>
             <p>
-              <strong>U stuurt uw oude sleutel naar ons op.</strong> Na uw betaling ontvangt u
-              per e-mail het verzendadres en een korte instructie. Wij zetten de elektronica
-              over, frezen de baard en sturen alles binnen twee werkdagen na ontvangst terug —
-              verzekerd en met track &amp; trace.
+              <strong>{t('co.oldKey.title')}</strong> {t('co.oldKey.text')}
             </p>
           </div>
         )}
@@ -200,19 +207,17 @@ export default function CheckoutForm({
         />
 
         <p className={styles.terms}>
-          Door te bestellen gaat u akkoord met onze{' '}
-          <Link href="/algemene-voorwaarden">algemene voorwaarden</Link> en{' '}
-          <Link href="/privacybeleid">privacybeleid</Link>. U heeft 14 dagen
-          herroepingsrecht (<Link href="/verzending-en-retour#retour">retourneren</Link>) zolang het
-          artikel ongebruikt is; een sleutel die is ingeleerd (of waarmee dat is geprobeerd),
-          gefreesd, geopend of waarin elektronica is overgezet, levert bij retour niets meer op.
-          {totals.lines.some((l) => l.service !== 'product_only') &&
-            ' Let op: een sleutel die wij voor u frezen of inleren wordt op maat gemaakt; daarvoor geldt geen herroepingsrecht.'}
+          {t('co.terms.pre')}{' '}
+          <Link href={`/${slug('algemene-voorwaarden')}`}>{t('co.terms.tc')}</Link> {t('co.terms.and')}{' '}
+          <Link href={`/${slug('privacybeleid')}`}>{t('co.terms.pp')}</Link>. {t('co.terms.withdrawal')}{' '}
+          (<Link href={`/${slug('verzending-en-retour')}#retour`}>{t('co.terms.returns')}</Link>)
+          {t('co.terms.unused')}
+          {totals.lines.some((l) => l.service !== 'product_only') && ` ${t('co.terms.madeToOrder')}`}
         </p>
       </div>
 
       <aside className={`${styles.card} ${styles.summary}`}>
-        <h2 className={styles.h2}>Uw bestelling</h2>
+        <h2 className={styles.h2}>{t('co.yourOrder')}</h2>
 
         <ul className={styles.lines}>
           {totals.lines.map((l) => (
@@ -227,17 +232,20 @@ export default function CheckoutForm({
         </ul>
 
         <dl className={styles.totals}>
-          <div><dt>Subtotaal</dt><dd>{formatPrice(totals.subtotalInc)}</dd></div>
-          <div><dt>Verzending</dt><dd>{totals.shipping === 0 ? 'Gratis' : formatPrice(totals.shipping)}</dd></div>
-          <div className={styles.grand}><dt>Totaal</dt><dd>{formatPrice(totals.totalInc)}</dd></div>
-          <div className={styles.vat}><dt>waarvan btw (21%)</dt><dd>{formatPrice(totals.totalVat)}</dd></div>
+          <div><dt>{t('cart.subtotal')}</dt><dd>{formatPrice(totals.subtotalInc)}</dd></div>
+          <div><dt>{t('cart.shipping')}</dt><dd>{totals.shipping === 0 ? t('cart.free') : formatPrice(totals.shipping)}</dd></div>
+          <div className={styles.grand}><dt>{t('cart.total')}</dt><dd>{formatPrice(totals.totalInc)}</dd></div>
+          <div className={styles.vat}><dt>{t('cart.vatOf')} ({Math.round(MARKET.vatRate * 100)}%)</dt><dd>{formatPrice(totals.totalVat)}</dd></div>
         </dl>
 
         {error && <p role="alert" className={styles.error}>{error}</p>}
 
-        {/* BW 6:230v lid 3: the button must say that ordering means paying. */}
+        {/*
+          * BW 6:230v lid 3 — and in Germany § 312j Abs. 3 BGB, which demands
+          * the exact words "zahlungspflichtig bestellen" on the button.
+          */}
         <button type="submit" disabled={busy} className={styles.submit}>
-          {busy ? 'Bezig…' : 'Bestellen en betalen'}
+          {busy ? t('co.busy') : t('co.submit')}
         </button>
 
         <div className={styles.payments}>{paymentStrip}</div>

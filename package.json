@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:de": "NEXT_PUBLIC_MARKET=de next dev -p 3141",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { withBase } from '@/lib/base';
 import React from 'react';
 import { PAYMENT_METHODS as METHODS } from '@/lib/payments';
@@ -40,7 +41,7 @@ export default function PaymentMethods({
   return (
     <div className={`pay-strip${compact ? ' pay-strip--compact' : ''}`}>
       <div className="pay-strip-group">
-        <span className="pay-strip-label">Veilig betalen met</span>
+        <span className="pay-strip-label">{t('shop.securePaymentWith')}</span>
         <ul className="pay-strip-list">{methods.map((m) => <Tile key={m.id} {...m} />)}</ul>
       </div>
       <div className="pay-strip-group">

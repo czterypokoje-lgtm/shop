@@ -1,3 +1,4 @@
+import { slug } from '@/config/market';
 import { NextResponse } from 'next/server';
 import { rateLimit, getClientIp, tooManyRequests } from '@/lib/rateLimit';
 import { getShopProducts } from '@/lib/shopCatalog';
@@ -78,6 +79,6 @@ export async function GET(request: Request) {
     car: { ...car, model: model ?? rdwModel.toLowerCase().replace(/(^|[\s-])\S/g, (c) => c.toUpperCase()) },
     modelMatched: forModel.length > 0,
     count: forModel.length || forMake.length,
-    url: `/catalogus?${params}`,
+    url: `/${slug('catalogus')}?${params}`,
   });
 }

@@ -1,3 +1,5 @@
+import { t } from '@/i18n';
+import { slug, alternatesFor } from '@/config/market';
 import type { Metadata } from 'next';
 import { facetLabel, type Filters } from '@/lib/catalog';
 import { SITE_CONFIG } from '@/config/site.config';
@@ -38,21 +40,38 @@ export function catalogMetadata(sp: Params, path?: string): Metadata {
   const onlyMake = f.make && !f.category;
 
   const title = onlyCategory
-    ? `${facetLabel('category', f.category!)} kopen`
+    ? `${facetLabel('category', f.category!)} ${t('meta.cat.buy')}`
     : onlyMake
-      ? `Autosleutels en onderdelen voor ${f.make}`
+      ? `${t('meta.cat.forMake')} ${f.make}`
       : f.make && f.category
-        ? `${facetLabel('category', f.category)} voor ${f.make}`
-        : 'Catalogus — autosleutels en onderdelen';
+        ? `${facetLabel('category', f.category)} ${t('meta.for')} ${f.make}`
+        : t('meta.cat.default');
   const canonical =
-    path ?? (onlyCategory ? `/categorie/${f.category}` : onlyMake ? `/merk/${sp.make}` : '/catalogus');
+    /*
+     * Canonical must use this market's public spelling. Emitting /categorie on
+     * the German build would point the canonical at a URL that 301s to
+     * /kategorie — telling Google the preferred URL is one we redirect away.
+     */
+    path ?? (onlyCategory ? `/${slug('categorie')}/${f.category}` : onlyMake ? `/${slug('merk')}/${sp.make}` : `/${slug('catalogus')}`);
 
   return {
     title,
     description: onlyMake
-      ? `Autosleutels, behuizingen en afstandsbedieningen voor ${f.make}. Prijzen incl. btw, levertijd 3–5 werkdagen.`
-      : 'Sleutelbehuizingen, afstandsbedieningen, smart keys, transponders en batterijen. Filter op automerk, type en aantal knoppen.',
-    alternates: { canonical: `${SITE_CONFIG.domain}${canonical}` },
+      ? `${t('meta.cat.makeDesc')} ${f.make}. ${t('meta.cat.makeDesc2')}`
+      : t('catalogue.metaIntro'),
+    /*
+     * hreflang only where the counterpart is genuinely the same page: the
+     * catalogue, a category and a brand all exist in both markets off the
+     * same catalogue data. Advice and legal pages deliberately get none.
+     */
+    alternates: {
+      canonical: `${SITE_CONFIG.domain}${canonical}`,
+      languages: onlyCategory
+        ? alternatesFor(['categorie', f.category!])
+        : onlyMake
+          ? alternatesFor(['merk', String(sp.make)])
+          : alternatesFor(['catalogus']),
+    },
     ...(extra.length || (f.category && f.make) ? { robots: { index: false, follow: true } } : {}),
   };
 }

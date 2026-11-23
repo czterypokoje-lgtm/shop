@@ -1,3 +1,5 @@
+import { MARKET_ID } from '@/config/market';
+import { t } from '@/i18n';
 import catalogJson from './catalog.json';
 import { keyTypeFacet, electronicsFacet, keyForm } from './keyType';
 // Price and shipping helpers live apart so client components can use them without bundling the catalogue.
@@ -288,7 +290,47 @@ export interface FacetOption {
   count: number;
 }
 
-const LABELS: Record<string, string> = {
+/*
+ * Display labels per market. Only the LABEL changes — the keys are facet
+ * values that travel in URLs and saved filters, so they stay as they are.
+ * German wording follows measured demand: Autoschlüssel 36,340/mo,
+ * Ersatzschlüssel 8,440, Funkschlüssel 2,020 (Funkfernbedienung: 50).
+ */
+const LABELS_DE: Record<string, string> = {
+  'sleutel zonder startonderbreker': 'Schlüssel ohne Wegfahrsperre',
+  'transpondersleutel': 'Transponderschlüssel',
+  'microtaster & antenne': 'Mikrotaster & Antenne',
+  'KeyDIY universal': 'KeyDIY universal',
+  'Xhorse universal': 'Xhorse universal',
+  'Autel universal': 'Autel universal',
+  'IEA universal': 'IEA universal',
+  printplaten: 'Platinen (PCB)',
+  noodsleutels: 'Notschlüssel',
+  'universal-remotes': 'Universalschlüssel',
+  diensten: 'Leistungen',
+  'overige-sleutels': 'Weitere Schlüssel',
+  motorsleutels: 'Motorradschlüssel',
+  afstandsbedieningen: 'Autoschlüssel mit Funkfernbedienung',
+  'smart-keys': 'Smart Keys / Keyless',
+  sleutelbaarden: 'Schlüsselbärte',
+  behuizingen: 'Schlüsselgehäuse',
+  transponders: 'Transponder',
+  batterijen: 'Schlüsselbatterien',
+  sloten: 'Schlösser & Zylinder',
+  woningsleutels: 'Haus- & Firmenschlüssel',
+  'sleutels-zonder-chip': 'Schlüssel ohne Wegfahrsperre',
+  transpondersleutels: 'Transponderschlüssel',
+  programmeerapparatuur: 'Programmiergeräte',
+  'frezen-en-tasters': 'Fräser & Taster',
+  sleutelmachines: 'Schlüsselmaschinen',
+  accessoires: 'Zubehör',
+  gereedschap: 'Werkzeug',
+  genuine: 'Original',
+  oem: 'OEM',
+  aftermarket: 'Aftermarket',
+};
+
+const LABELS_NL: Record<string, string> = {
   'sleutel zonder startonderbreker': 'Sleutel zonder startonderbreker',
   'transpondersleutel': 'Transpondersleutel',
   'microtaster & antenne': 'Microtaster & antenne',
@@ -322,15 +364,32 @@ const LABELS: Record<string, string> = {
   aftermarket: 'Aftermarket',
 };
 
+const LABELS: Record<string, string> = MARKET_ID === 'de' ? { ...LABELS_NL, ...LABELS_DE } : LABELS_NL;
+
 export const facetLabel = (key: FacetKey, value: string): string => {
-  if (key === 'buttons') return `${value} knoppen`;
-  if (key === 'electronics') return value === 'ja' ? 'Ja, met elektronica' : 'Nee, zonder elektronica';
-  if (key === 'keyType') return ({ klapsleutel: 'Klapsleutel (compleet)', 'smart key': 'Smart key (compleet)', 'met afstandsbediening': 'Sleutel met afstandsbediening (compleet)', 'klapsleutel behuizing': 'Klapsleutel behuizing (leeg)', 'smart key behuizing': 'Smart key behuizing (leeg)', behuizing: 'Sleutelbehuizing (leeg)' } as Record<string, string>)[value] ?? value;
+  if (key === 'buttons') return `${value} ${t('title.buttons')}`;
+  if (key === 'electronics') return value === 'ja' ? t('facet.electronicsYes') : t('facet.electronicsNo');
+  if (key === 'keyType') {
+    // Keys are the stored filter values (Dutch, in URLs); labels are per market.
+    const KT: Record<string, string> = {
+      klapsleutel: t('facet.kt.flip'),
+      'smart key': t('facet.kt.smart'),
+      'met afstandsbediening': t('facet.kt.remote'),
+      'klapsleutel behuizing': t('facet.kt.flipShell'),
+      'smart key behuizing': t('facet.kt.smartShell'),
+      behuizing: t('facet.kt.shell'),
+    };
+    return KT[value] ?? value;
+  }
   if (key === 'chip' || key === 'blade') return value;
   // Subcategories are stored as the plain Dutch word ("cilindersleutel") so
   // the catalogue stays readable; a filter label starts with a capital.
   return LABELS[value] ?? value.charAt(0).toUpperCase() + value.slice(1);
 };
+
+/** The display name of a category or subcategory, in this build's market. */
+export const categoryLabel = (value: string): string =>
+  LABELS[value] ?? value.charAt(0).toUpperCase() + value.slice(1);
 
 /** Reads the value(s) a product contributes to a given facet. */
 function valuesFor(p: CatalogProduct, key: FacetKey): (string | number | null)[] {

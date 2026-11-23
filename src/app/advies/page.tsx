@@ -1,3 +1,5 @@
+import { t } from '@/i18n';
+import { slug } from '@/config/market';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ADVIES } from '@/content/advies';
@@ -31,10 +33,10 @@ export default function AdviesIndex() {
       <div className={s.wrap}>
         <div className={s.cards}>
           {ADVIES.map((a) => (
-            <Link key={a.slug} href={`/advies/${a.slug}`} className={s.card}>
+            <Link key={a.slug} href={`/${slug('advies')}/${a.slug}`} className={s.card}>
               <h2>{a.title}</h2>
               <p>{a.description}</p>
-              <span className={s.more}>Lees verder →</span>
+              <span className={s.more}>{t('advice.readMore')}</span>
             </Link>
           ))}
         </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { slug } from '@/config/market';
 import { useEffect, useState, useCallback, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import styles from './ConsentBanner.module.css';
@@ -94,8 +95,8 @@ export default function ConsentBanner() {
           Wij gebruiken noodzakelijke cookies om de site te laten werken. Met uw
           toestemming gebruiken wij ook cookies voor statistieken en marketing.
           U kunt uw keuze altijd wijzigen. Lees meer in ons{' '}
-          <Link href="/cookiebeleid">cookiebeleid</Link> en{' '}
-          <Link href="/privacybeleid">privacybeleid</Link>.
+          <Link href={`/${slug('cookiebeleid')}`}>cookiebeleid</Link> en{' '}
+          <Link href={`/${slug('privacybeleid')}`}>privacybeleid</Link>.
         </p>
 
         {showOptions && (

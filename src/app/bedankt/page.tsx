@@ -1,3 +1,5 @@
+import { slug, MARKET } from '@/config/market';
+import { t } from '@/i18n';
 import React from 'react';
 import { mollieKey } from '@/lib/mollieKey';
 import Link from 'next/link';
@@ -11,7 +13,7 @@ import TrackView from '@/components/webshop/TrackView';
 import styles from './page.module.css';
 
 export const metadata: Metadata = {
-  title: { absolute: 'Bedankt voor uw bestelling | Autosleutel24' },
+  title: { absolute: `${t('ty.meta')} | ${MARKET.brandName}` },
   robots: { index: false, follow: false },
 };
 
@@ -99,16 +101,14 @@ export default async function ThankYouPage({
       {failed && <TrackView event="payment_failed" tag={['step', 'payment_failed']} params={{ status: order.status, value: Number(order.total_inc) }} />}
       {paid ? (
         <>
-          <h1 className={styles.title}>Bedankt, uw betaling is ontvangen</h1>
+          <h1 className={styles.title}>{t('ty.paidTitle')}</h1>
           <p className={styles.number}>{order.order_number}</p>
-          <p className={styles.text}>
-            U ontvangt een bevestiging per e-mail. Wij verzenden binnen 3 - 5 werkdagen.
-          </p>
+          <p className={styles.text}>{t('ty.paidText')}</p>
           <ul className={styles.lines}>
             {order.items.map((l, i) => (
               <li key={i}><span>{l.quantity}× {l.title}</span><span>{formatPrice(l.lineTotal)}</span></li>
             ))}
-            <li className={styles.total}><span>Totaal incl. btw</span><span>{formatPrice(Number(order.total_inc))}</span></li>
+            <li className={styles.total}><span>{t('ty.totalInc')}</span><span>{formatPrice(Number(order.total_inc))}</span></li>
           </ul>
           <PaidEffects
             orderNumber={order.order_number}
@@ -123,26 +123,23 @@ export default async function ThankYouPage({
         </>
       ) : failed ? (
         <>
-          <h1 className={styles.title}>De betaling is niet gelukt</h1>
-          <p className={styles.text}>
-            Er is niets afgeschreven. Uw winkelmand staat nog klaar — probeer het opnieuw of kies een
-            andere betaalmethode.
-          </p>
-          <Link href="/winkelmand" className={styles.cta}>Terug naar winkelmand</Link>
+          <h1 className={styles.title}>{t('ty.failedTitle')}</h1>
+          <p className={styles.text}>{t('ty.failedText')}</p>
+          <Link href={`/${slug('winkelmand')}`} className={styles.cta}>{t('ty.backToCart')}</Link>
         </>
       ) : (
         <>
-          <h1 className={styles.title}>Bedankt voor uw bestelling</h1>
+          <h1 className={styles.title}>{t('ty.pendingTitle')}</h1>
           {order && <p className={styles.number}>{order.order_number}</p>}
           <p className={styles.text}>
-            Wij wachten nog op de bevestiging van uw bank. Zodra die binnen is, ontvangt u een e-mail.
-            Duurt dat langer dan een uur? Bel <a href={`tel:${SITE_CONFIG.phoneTel}`}>{SITE_CONFIG.phone}</a> of{' '}
-            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">stuur een WhatsApp</a>.
+            {t('ty.pendingText')} {t('ty.pendingCall')}{' '}
+            <a href={`tel:${SITE_CONFIG.phoneTel}`}>{SITE_CONFIG.phone}</a> {t('shop.listOr')}{' '}
+            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">{t('ty.pendingWa')}</a>.
           </p>
         </>
       )}
 
-      <Link href="/catalogus" className={styles.more}>Verder winkelen</Link>
+      <Link href={`/${slug('catalogus')}`} className={styles.more}>{t('cart.continue')}</Link>
     </div>
   );
 }

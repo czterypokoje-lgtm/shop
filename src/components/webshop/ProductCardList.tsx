@@ -1,3 +1,4 @@
+import { slug as marketSlug } from '@/config/market';
 import React from 'react';
 import Link from 'next/link';
 import { slugify } from '@/lib/utils';
@@ -61,7 +62,7 @@ export default function ProductCard({
   inStock = null,
   categorySlug = null,
 }: ProductCardProps) {
-  const href = `/product/${urlSlug ?? slug ?? slugify(title)}`;
+  const href = `/${marketSlug('product')}/${urlSlug ?? slug ?? slugify(title)}`;
   const amount = price ?? NaN;
   const reference = oldPrice ?? NaN;
 

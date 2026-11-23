@@ -1,5 +1,7 @@
 'use client';
 
+import { slug } from '@/config/market';
+import { t } from '@/i18n';
 import React, { useMemo, useState, useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import { useSearchParams, usePathname } from 'next/navigation';
@@ -34,7 +36,7 @@ const SORT_OPTIONS: { value: string; label: string }[] = [
 const GROUP_TITLES: Record<FacetKey, string> = {
   category: 'Categorie',
   subcategory: 'Type',
-  make: 'Automerk',
+  make: t('shop.make'),
   manufacturer: 'Fabrikant',
   condition: 'Uitvoering',
   buttons: 'Aantal knoppen',
@@ -107,12 +109,12 @@ export default function CatalogFilters({
        * (Screaming Frog, 23 Oct 2026). It now goes to /categorie/{value}, or to
        * /catalogus when the category is cleared.
        */
-      if (key === 'category' && (pathname === '/catalogus' || pathname.startsWith('/categorie/'))) {
+      if (key === 'category' && (pathname === `/${slug('catalogus')}` || pathname.startsWith(`/${slug('categorie')}/`))) {
         const current = params.get('category') ?? pathname.match(/^\/categorie\/([^/?]+)/)?.[1] ?? null;
         const next = new URLSearchParams(params.toString());
         next.delete('category');
         next.delete('page');
-        const target = value === null || value === current ? '/catalogus' : `/categorie/${encodeURIComponent(value)}`;
+        const target = value === null || value === current ? `/${slug('catalogus')}` : `/${slug('categorie')}/${encodeURIComponent(value)}`;
         const qs = next.toString();
         return qs ? `${target}?${qs}` : target;
       }
@@ -175,13 +177,13 @@ export default function CatalogFilters({
         </svg>
         Filters
         {activeCount > 0 && <span className="shop-filter-badge">{activeCount}</span>}
-        <span className="shop-filter-open-count">{resultCount} producten</span>
+        <span className="shop-filter-open-count">{resultCount} {t('shop.products')}</span>
       </label>
 
       <div className="shop-toolbar-row">
         <details className="shop-sort">
           <summary>
-            Sorteren
+            {t('shop.sortBy')}
             <span aria-hidden="true" className="shop-sort-caret">⌄</span>
           </summary>
           <div className="shop-sort-menu">
@@ -206,7 +208,7 @@ export default function CatalogFilters({
           aria-pressed={onlyInStock}
         >
           <span className={`shop-stock-switch ${onlyInStock ? 'shop-stock-switchOn' : ''}`} aria-hidden="true" />
-          Alleen op voorraad
+          {t('shop.onlyInStock')}
         </Link>
       </div>
 
@@ -220,7 +222,7 @@ export default function CatalogFilters({
 
       <div className={styles.head}>
         <span className={styles.count}>
-          <strong>{resultCount}</strong> {resultCount === 1 ? 'product' : 'producten'}
+          <strong>{resultCount}</strong> {resultCount === 1 ? t('shop.product') : t('shop.products')}
         </span>
         {activeCount > 0 && (
           <Link href={pathname} scroll={false} className={styles.clear}>
@@ -232,7 +234,7 @@ export default function CatalogFilters({
       <div className={styles.sortRow}>
         <details className="shop-sort shop-sort--sidebar">
           <summary>
-            Sorteren
+            {t('shop.sortBy')}
             <span aria-hidden="true" className="shop-sort-caret">⌄</span>
           </summary>
           <div className="shop-sort-menu">
@@ -257,7 +259,7 @@ export default function CatalogFilters({
           aria-pressed={onlyInStock}
         >
           <span className={`shop-stock-switch ${onlyInStock ? 'shop-stock-switchOn' : ''}`} aria-hidden="true" />
-          Alleen op voorraad
+          {t('shop.onlyInStock')}
         </Link>
       </div>
 
@@ -350,7 +352,7 @@ export default function CatalogFilters({
       {/* The way out of the drawer, with the number it will show. */}
       <div className="shop-filter-apply">
         <label htmlFor="shop-filter-toggle">
-          Toon {resultCount} {resultCount === 1 ? 'product' : 'producten'}
+          {t('shop.show')} {resultCount} {resultCount === 1 ? t('shop.product') : t('shop.products')}
         </label>
       </div>
     </aside>

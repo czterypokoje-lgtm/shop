@@ -1,4 +1,6 @@
 'use client';
+import { slug as marketSlug } from '@/config/market';
+import { t } from '@/i18n';
 import { CORE_PROVINCES } from '@/lib/serviceArea';
 import WhatWeNeed from './WhatWeNeed';
 import DeliveryPromise from './DeliveryPromise';
@@ -30,31 +32,14 @@ import styles from './ProductBuyBox.module.css';
  * one line that decides whether someone buys the part or not.
  */
 const CATEGORY_NOTE: Record<string, string> = {
-  behuizingen:
-    'Dit is alleen een sleutelbehuizing en bevat geen interne elektronica, transponder of ' +
-    'batterij. Zet de elektronica uit uw huidige afstandsbediening over in deze nieuwe ' +
-    'behuizing voor een snelle reparatie.',
-  printplaten:
-    'Dit is alleen de printplaat (PCB). Behuizing en sleutelbaard zitten er niet bij; de ' +
-    'plaat moet na montage op uw auto worden ingeleerd.',
-  sleutelbaarden:
-    'Dit is een ongefreesde sleutelbaard. Hij moet op uw slot worden gefreesd voordat ' +
-    'hij past.',
-  transponders:
-    'Dit is een losse transponderchip zonder behuizing of afstandsbediening. De chip moet ' +
-    'op uw auto worden ingeleerd.',
-  noodsleutels:
-    'Dit is een noodsleutel zonder elektronica: hij opent het portier, maar start de auto ' +
-    'niet.',
-  afstandsbedieningen:
-    'Complete sleutel inclusief behuizing, elektronica en transponder. De sleutelbaard ' +
-    'wordt op uw slot gefreesd en de sleutel wordt op uw auto ingeleerd.',
-  'smart-keys':
-    'Complete smart key inclusief elektronica en transponder. Moet op uw auto worden ' +
-    'ingeleerd voordat hij werkt.',
-  'universal-remotes':
-    'Universele sleutel: hij wordt met een programmeertool (KeyDIY, Xhorse, Autel of IEA) ' +
-    'op het gewenste voertuig gezet.',
+  behuizingen: t('buy.note.shell'),
+  printplaten: t('buy.note.pcb'),
+  sleutelbaarden: t('buy.note.blade'),
+  transponders: t('buy.note.transponder'),
+  noodsleutels: t('buy.note.emergency'),
+  afstandsbedieningen: t('buy.note.remote'),
+  'smart-keys': t('buy.note.smart'),
+  'universal-remotes': t('buy.note.universal'),
 };
 
 export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice, description, slug, category, inStock = true, rating = 0, reviewCount = 0 }: { title: string, subtitle?: string, brand?: string, price: number, oldPrice: number, description?: string, slug?: string, needsProgramming?: boolean, category?: string, inStock?: boolean, rating?: number, reviewCount?: number }) {
@@ -84,12 +69,12 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
     <div className={styles.box}>
       <div className={styles.head}>
         {brand && (
-          <Link href={`/catalogus?manufacturer=${encodeURIComponent(brand)}`} className={styles.brand}>
-            Alles van {brand}
+          <Link href={`/${marketSlug('catalogus')}?manufacturer=${encodeURIComponent(brand)}`} className={styles.brand}>
+            {t('buy.allFrom')} {brand}
           </Link>
         )}
         {reviewCount > 0 && (
-          <a href="#reviews" className={styles.rating} aria-label={`${rating.toFixed(1).replace('.', ',')} van 5 sterren, ${reviewCount} reviews`}>
+          <a href="#reviews" className={styles.rating} aria-label={`${rating.toFixed(1).replace('.', ',')} ${t('rev.outOf5')}, ${reviewCount} ${t('rev.reviews')}`}>
             <span className={styles.ratingStars} style={{ ['--fill' as string]: `${(rating / 5) * 100}%` }} aria-hidden="true">★★★★★</span>
             <span className={styles.ratingCount}>({reviewCount})</span>
           </a>
@@ -111,7 +96,7 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
       <div className={styles.priceRow}>
         <span className={styles.price}>{formatPrice(servicePriceTotal)}</span>
         {hasReference && <span className={styles.oldPrice}>{formatPrice(oldPrice)}</span>}
-        <span className={styles.vat}>incl. btw</span>
+        <span className={styles.vat}>{t('buy.inclVat')}</span>
       </div>
 
       {/* Offer and payment rows, the way the big shops list them under the price. Only real offers. */}
@@ -120,8 +105,8 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
           <svg className={styles.tag} width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.4 11.6 12.4 2.6A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7c0 .5.2 1 .6 1.4l9 9a2 2 0 0 0 2.8 0l7-7a2 2 0 0 0 0-2.8ZM6.5 8a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z" /></svg>
           <span>
             {servicePriceTotal >= FREE_SHIPPING_FROM
-              ? <><b className={styles.benefit}>✓ Gratis verzending</b> bij deze bestelling</>
-              : <>Nog <b className={styles.offer}>{formatPrice(FREE_SHIPPING_FROM - servicePriceTotal)}</b> tot gratis verzending <span className={styles.shipNote}>(verzending {formatPrice(SHIPPING_COST)})</span></>}
+              ? <><b className={styles.benefit}>✓ {t('buy.freeShipYes')}</b> {t('buy.onThisOrder')}</>
+              : <>{t('cart.toGoPre')} <b className={styles.offer}>{formatPrice(FREE_SHIPPING_FROM - servicePriceTotal)}</b> {t('cart.toGoPost')} <span className={styles.shipNote}>({t('buy.shippingIs')} {formatPrice(SHIPPING_COST)})</span></>}
           </span>
         </div>
         <div className={styles.row}>
@@ -131,13 +116,13 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
               <img key={l.id} src={withBase(`/images/logos/${l.id}.svg`)} alt="" />
             ))}
           </span>
-          <span>Veilig betalen met {PAYMENT_METHODS.map((m) => m.label).join(', ').replace(/, ([^,]*)$/, ' of $1')}</span>
+          <span>{t('shop.securePaymentWith')} {PAYMENT_METHODS.map((m) => m.label).join(', ').replace(/, ([^,]*)$/, ` ${t('shop.listOr')} $1`)}</span>
         </div>
       </div>
 
       {services.length > 1 && (
         <div className={styles.services}>
-          <h3 className={styles.h3}>Wat moeten wij ermee doen? <span className={styles.h3Sub}>(één of meer aanvinken)</span></h3>
+          <h3 className={styles.h3}>{t('buy.whatToDo')} <span className={styles.h3Sub}>{t('buy.whatToDo.sub')}</span></h3>
           <div className={styles.serviceList}>
             {([
               ['cut_only', cut, (v: boolean) => { setCut(v); if (v) setTech(false); }],
@@ -158,19 +143,18 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
           </div>
           <p className={styles.serviceHint}>
             {purchaseType === 'product_only'
-              ? 'Niets aangevinkt: u ontvangt alleen het artikel.'
+              ? t('buy.nothingTicked')
               : purchaseType === 'cut_and_send'
-                ? `Frezen + overzetten: + ${formatPrice(SERVICE_SURCHARGE.cut_and_send)}`
+                ? `${SERVICE_LABEL.cut_and_send}: + ${formatPrice(SERVICE_SURCHARGE.cut_and_send)}`
                 : purchaseType === 'mobile_tech'
-                  ? `Monteur aan huis in ${CORE_PROVINCES}. Elders in Nederland op afspraak.`
+                  /* NL only: servicesFor() drops mobile_tech in markets that cannot drive to the car. */
+                  ? `${t('buy.techIn')} ${CORE_PROVINCES}. ${t('buy.techElsewhere')}`
                   : null}
           </p>
 
           {(SERVICE_NEEDS[purchaseType].kenteken || SERVICE_NEEDS[purchaseType].oldKey) && (
             <p className={styles.notice}>
-              {SERVICE_NEEDS[purchaseType].oldKey
-                ? 'Wij vragen bij het afrekenen uw kenteken. Na uw bestelling ontvangt u het adres waar u uw oude sleutel naartoe stuurt — wij sturen hem binnen twee werkdagen na ontvangst terug.'
-                : 'Wij vragen bij het afrekenen uw kenteken. Zonder eigendomsbewijs frezen of programmeren wij niet.'}
+              {SERVICE_NEEDS[purchaseType].oldKey ? t('buy.notice.oldKey') : t('buy.notice.vehicle')}
             </p>
           )}
         </div>
@@ -179,16 +163,16 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
       <WhatWeNeed service={purchaseType} />
 
       <button id="buy-cta" type="button" className={styles.cta} disabled={!inStock} onClick={handleAdd}>
-        {!inStock ? 'Uitverkocht' : added ? 'Toegevoegd ✓' : 'In winkelmand'}
+        {!inStock ? t('shop.soldOut') : added ? t('shop.added') : t('shop.addToCart')}
       </button>
       {added && (
-        <Link href="/winkelmand" className={styles.toCart}>
-          Bekijk winkelmand en reken af →
+        <Link href={`/${marketSlug('winkelmand')}`} className={styles.toCart}>
+          {t('buy.toCart')} →
         </Link>
       )}
       {!inStock && (
         <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={styles.toCart}>
-          Vraag via WhatsApp wanneer hij weer leverbaar is →
+          {t('buy.askWhenBack')} →
         </a>
       )}
 
@@ -200,7 +184,7 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
             onClick={() => setOpenPanel((c) => (c ? null : 'description'))}
             aria-expanded={openPanel === 'description'}
           >
-            <h3 className={styles.panelTitle}>Beschrijving</h3>
+            <h3 className={styles.panelTitle}>{t('buy.description')}</h3>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={openPanel ? styles.chevronOpen : ''} aria-hidden="true">
               <polyline points="6 9 12 15 18 9" />
             </svg>
@@ -209,11 +193,11 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
             {description ? (
               <div className="product-desc-cleaned" dangerouslySetInnerHTML={{ __html: description }} />
             ) : (
-              <p>Geen beschrijving beschikbaar voor dit product.</p>
+              <p>{t('buy.noDescription')}</p>
             )}
             {note && (
               <>
-                <div className={styles.noteTitle}>Belangrijke informatie:</div>
+                <div className={styles.noteTitle}>{t('buy.importantInfo')}</div>
                 <p className={styles.noteText}>{note}</p>
               </>
             )}
@@ -222,13 +206,13 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
 
         {/* Always visible: the reasons to buy from a small shop. Each one is in the terms. */}
         <div className={styles.panel}>
-          <h3 className={styles.includesTitle}>Bij elke bestelling</h3>
+          <h3 className={styles.includesTitle}>{t('buy.withEveryOrder')}</h3>
           <ul className={styles.includes}>
             {[
-              ['14 dagen bedenktijd, mits ongebruikt (niet ingeleerd, gefreesd of geopend)', 'M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z'],
-              ['12 maanden garantie op elektronica', 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'],
-              ['Gratis hulp via WhatsApp bij het inleren', 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'],
-              ['Levertijd 3 - 5 werkdagen', 'M1 3h15v13H1zM16 8h4l3 3v5h-7V8z'],
+              [t('buy.usp.returns'), 'M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z'],
+              [t('buy.usp.warranty'), 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'],
+              [t('buy.usp.whatsapp'), 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'],
+              [t('home.delivery'), 'M1 3h15v13H1zM16 8h4l3 3v5h-7V8z'],
             ].map(([label, path]) => (
               <li key={label}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d={path} /></svg>
@@ -236,19 +220,19 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
               </li>
             ))}
           </ul>
-          <Link href="/verzending-en-retour#retour" className={styles.policyLink}>Verzending, retour en garantie</Link>
+          <Link href={`/${marketSlug('verzending-en-retour')}#retour`} className={styles.policyLink}>{t('ship.title')}</Link>
         </div>
       </div>
 
       <div className={styles.expert}>
         <div className={styles.expertFace}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={withBase("/autosleutel-bijmaken-utrecht-amsterdam-mobiel.webp")} alt="Berkan — expert autosleutels" width={64} height={64} />
+          <img src={withBase("/autosleutel-bijmaken-utrecht-amsterdam-mobiel.webp")} alt={t('buy.expert.alt')} width={64} height={64} />
           <span>Berkan</span>
         </div>
         <div>
-          <h3 className={styles.h3}>Snel en gratis antwoord op je vragen</h3>
-          <div className={styles.expertSub}>Expert hulp | Gevestigd in Nederland</div>
+          <h3 className={styles.h3}>{t('buy.expert.title')}</h3>
+          <div className={styles.expertSub}>{t('buy.expert.sub')}</div>
           <div className={styles.expertLinks}>
             <a href={`tel:${SITE_CONFIG.phoneTel}`}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg>

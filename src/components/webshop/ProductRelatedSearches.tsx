@@ -1,3 +1,4 @@
+import { slug } from '@/config/market';
 import React from 'react';
 import { slugify } from '@/lib/utils';
 import Link from 'next/link';
@@ -11,13 +12,13 @@ export default function ProductRelatedSearches({ product }: { product: ShopProdu
     const primaryMake = product.makes[0];
     searches.push({
       label: `${primaryMake} autosleutels`,
-      href: `/merk/${slugify(primaryMake)}`
+      href: `/${slug('merk')}/${slugify(primaryMake)}`
     });
     
     if (product.category) {
       searches.push({
         label: `${primaryMake} ${facetLabel('category', product.category).toLowerCase()}`,
-        href: `/catalogus?makes=${primaryMake}&category=${product.category}`
+        href: `/${slug('catalogus')}?makes=${primaryMake}&category=${product.category}`
       });
     }
   }
@@ -25,7 +26,7 @@ export default function ProductRelatedSearches({ product }: { product: ShopProdu
   if (product.category) {
     searches.push({
       label: `Alle ${facetLabel('category', product.category).toLowerCase()}`,
-      href: `/categorie/${product.category}`
+      href: `/${slug('categorie')}/${product.category}`
     });
   }
 

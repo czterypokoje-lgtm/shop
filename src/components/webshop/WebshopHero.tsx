@@ -1,3 +1,6 @@
+import { t } from '@/i18n';
+import { MARKET } from '@/config/market';
+import { slug as marketSlug } from '@/config/market';
 import { withBase } from '@/lib/base';
 import React from 'react';
 import Link from 'next/link';
@@ -12,10 +15,10 @@ import HeroSearch from './HeroSearch';
  * is a composite of keys we actually sell, not a stock picture.
  */
 const QUICK: [string, string][] = [
-  ['behuizingen', 'Sleutelbehuizing'],
-  ['afstandsbedieningen', 'Afstandsbediening'],
-  ['smart-keys', 'Smart key'],
-  ['batterijen', 'Batterij'],
+  ['behuizingen', t('kind.shell')],
+  ['afstandsbedieningen', t('kind.remoteKey')],
+  ['smart-keys', t('kind.smartKey')],
+  ['batterijen', t('menu.batteries')],
 ];
 
 /** `count`: products for sale right now, from the merged catalogue — never a rounded-up number. */
@@ -24,15 +27,15 @@ export default function WebshopHero({ count }: { count: number }) {
     <section className="webshop-hero">
       <div className="container webshop-hero-inner">
         <div className="webshop-hero-content">
-          <p className="webshop-hero-kicker">{count.toLocaleString('nl-NL')} autosleutels en onderdelen op voorraad<span className="webshop-hero-kicker-more"> · minder dan bij de dealer</span></p>
-          <h1 className="webshop-hero-title">Vind de sleutel die past op uw auto</h1>
-          <p className="webshop-hero-subtitle">Vul uw kenteken in en zie direct welke sleutels, behuizingen en onderdelen passen.</p>
+          <p className="webshop-hero-kicker">{count.toLocaleString(MARKET.inLanguage)} {t('hero.kicker')}<span className="webshop-hero-kicker-more"> · {t('hero.kickerMore')}</span></p>
+          <h1 className="webshop-hero-title">{t('hero.title')}</h1>
+          <p className="webshop-hero-subtitle">{t('hero.subtitle')}</p>
 
           <HeroSearch />
 
           <div className="webshop-hero-quick">
-            <span>Of kies direct:</span>
-            {QUICK.map(([slug, label]) => <Link key={slug} href={`/categorie/${slug}`}>{label}</Link>)}
+            <span>{t('hero.orPick')}</span>
+            {QUICK.map(([slug, label]) => <Link key={slug} href={`/${marketSlug('categorie')}/${slug}`}>{label}</Link>)}
           </div>
 
           <ul className="webshop-hero-facts">
@@ -45,8 +48,8 @@ export default function WebshopHero({ count }: { count: number }) {
 
         <div className="webshop-hero-visual">
           <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="webshop-hero-badge">
-            <strong>Gratis advies</strong>
-            <span>App een foto van uw sleutel</span>
+            <strong>{t('hero.freeAdvice')}</strong>
+            <span>{t('hero.sendPhoto')}</span>
           </a>
           <Image
             src={withBase('/images/brand/hero-monteur-wijst.webp')}

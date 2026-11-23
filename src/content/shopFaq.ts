@@ -7,7 +7,7 @@ import { SITE_CONFIG } from '@/config/site.config';
  * Every number comes from the constants the checkout charges, so an answer
  * here can never disagree with the basket.
  */
-export const SHOP_FAQ: { group: string; items: { q: string; a: string }[] }[] = [
+const SHOP_FAQ_NL: { group: string; items: { q: string; a: string }[] }[] = [
   {
     group: 'Bestellen en betalen',
     items: [
@@ -43,3 +43,9 @@ export const SHOP_FAQ: { group: string; items: { q: string; a: string }[] }[] = 
     ],
   },
 ];
+
+/* Per market — the German answers differ in fact, not only in language. */
+import { MARKET_ID } from '@/config/market';
+import { SHOP_FAQ_DE } from './de/shopFaq';
+
+export const SHOP_FAQ = MARKET_ID === 'de' ? SHOP_FAQ_DE : SHOP_FAQ_NL;

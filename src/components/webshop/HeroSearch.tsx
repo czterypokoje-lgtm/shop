@@ -1,5 +1,8 @@
 'use client';
 
+import { t } from '@/i18n';
+import { MARKET } from '@/config/market';
+import { slug } from '@/config/market';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { withBase } from '@/lib/base';
@@ -22,7 +25,14 @@ const norm = (x: string) => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
  */
 export default function HeroSearch() {
   const router = useRouter();
-  const [tab, setTab] = useState<Tab>('kenteken');
+  /*
+   * The plate tab exists only in the Netherlands. /api/kenteken/onderdelen
+   * resolves a plate through the Dutch RDW register; a German Kennzeichen
+   * returns nothing, so offering the tab would put a dead feature in the
+   * most prominent position on the home page.
+   */
+  const PLATE_SEARCH = MARKET.id === 'nl';
+  const [tab, setTab] = useState<Tab>(PLATE_SEARCH ? 'kenteken' : 'auto');
   const [plate, setPlate] = useState('');
   const [make, setMake] = useState('');
   const [model, setModel] = useState('');
@@ -35,14 +45,14 @@ export default function HeroSearch() {
 
   const byPlate = async () => {
     const k = plate.replace(/[^A-Za-z0-9]/g, '');
-    if (k.length < 4) return setMsg({ ok: false, text: 'Vul uw kenteken in, bijvoorbeeld 12-ABC-3.' });
+    if (k.length < 4) return setMsg({ ok: false, text: t('hero.err.plate') });
     setBusy(true);
     setMsg(null);
     try {
       const r: Found = await fetch(withBase(`/api/kenteken/onderdelen?kenteken=${k}`)).then((x) => x.json());
       if (!r.ok || !r.car) {
         track('kenteken_search', { found: false });
-        return setMsg({ ok: false, text: r.error ?? 'Geen auto gevonden. Kies uw merk en model.' });
+        return setMsg({ ok: false, text: r.error ?? t('hero.err.notFound') });
       }
       const car = `${r.car.make} ${r.car.model}${r.car.year ? ` (${r.car.year})` : ''}`;
       track('kenteken_search', { found: true, make: r.car.make, model: r.car.model, year: r.car.year, results: r.count ?? 0 });
@@ -50,7 +60,7 @@ export default function HeroSearch() {
       setMsg({ ok: true, text: `${car} gevonden · ${r.count} passende onderdelen` });
       router.push(r.url);
     } catch {
-      setMsg({ ok: false, text: 'De kentekencheck werkt even niet. Kies uw merk en model.' });
+      setMsg({ ok: false, text: t('hero.err.down') });
     } finally {
       setBusy(false);
     }
@@ -60,18 +70,22 @@ export default function HeroSearch() {
     e.preventDefault();
     if (tab === 'kenteken') return void byPlate();
     if (tab === 'auto') {
-      if (!make) return setMsg({ ok: false, text: 'Kies eerst het merk.' });
+      if (!make) return setMsg({ ok: false, text: t('hero.err.make') });
       track('car_finder', { make, model: model || undefined });
       const p = new URLSearchParams({ make });
       if (model) p.set('q', model);
-      return router.push(`/catalogus?${p}`);
+      return router.push(`/${slug('catalogus')}?${p}`);
     }
-    if (code.trim().length < 2) return setMsg({ ok: false, text: 'Vul een artikelcode of zoekwoord in.' });
+    if (code.trim().length < 2) return setMsg({ ok: false, text: t('hero.err.code') });
     track('search', { search_term: code.trim() });
-    router.push(`/zoeken?q=${encodeURIComponent(code.trim())}`);
+    router.push(`/${slug('zoeken')}?q=${encodeURIComponent(code.trim())}`);
   };
 
-  const TABS: [Tab, string][] = [['kenteken', 'Kenteken'], ['auto', 'Merk & model'], ['code', 'Artikelcode']];
+  const TABS: [Tab, string][] = [
+    ...(PLATE_SEARCH ? ([['kenteken', t('hero.tab.plate')]] as [Tab, string][]) : []),
+    ['auto', t('hero.tab.car')],
+    ['code', t('hero.tab.code')],
+  ];
 
   return (
     <form className={s.card} onSubmit={submit}>
@@ -92,12 +106,12 @@ export default function HeroSearch() {
         )}
         {tab === 'auto' && (
           <div className={s.selects}>
-            <select value={make} onChange={(e) => { setMake(e.target.value); setModel(''); }} aria-label="Merk" className={s.field}>
-              <option value="">Merk</option>
+            <select value={make} onChange={(e) => { setMake(e.target.value); setModel(''); }} aria-label={t('hero.make')} className={s.field}>
+              <option value="">{t('hero.make')}</option>
               {MAKES.map((m) => <option key={m} value={m}>{m}</option>)}
             </select>
             <select value={model} onChange={(e) => setModel(e.target.value)} aria-label="Model" className={s.field} disabled={!models.length}>
-              <option value="">Alle modellen</option>
+              <option value="">{t('hero.allModels')}</option>
               {models.map((m) => <option key={m} value={m}>{m}</option>)}
             </select>
           </div>
@@ -106,7 +120,7 @@ export default function HeroSearch() {
           <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Bijv. HU66 of Golf behuizing" aria-label="Artikelcode of zoekwoord" className={`${s.field} ${s.codeField}`} />
         )}
         <button type="submit" className={s.go} disabled={busy}>
-          {busy ? 'Zoeken…' : tab === 'kenteken' ? 'Vind mijn sleutel' : 'Toon onderdelen'}
+          {busy ? t('hero.searching') : tab === 'kenteken' ? t('hero.find') : t('hero.showParts')}
         </button>
       </div>
 
@@ -114,8 +128,8 @@ export default function HeroSearch() {
         <p className={msg.ok ? s.ok : s.err} role="status">{msg.text}</p>
       ) : (
         <p className={s.help}>
-          {tab === 'kenteken' ? 'Wij zoeken uw auto op bij de RDW en tonen alleen wat past.' : 'Twijfelt u?'}{' '}
-          <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">Stuur een foto van uw sleutel via WhatsApp</a>
+          {tab === 'kenteken' ? t('hero.note.plate') : t('hero.note.other')}{' '}
+          <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">{t('hero.whatsapp')}</a>
         </p>
       )}
     </form>

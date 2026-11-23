@@ -1,11 +1,13 @@
 import React from 'react';
+import { MARKET } from '@/config/market';
+import { t } from '@/i18n';
 import { photoUrl, type Review } from '@/lib/reviews';
 import s from './Reviews.module.css';
 import ReviewForm from './ReviewForm';
 import { OPEN_REVIEWS } from '@/config/site.config';
 
 const Stars = ({ n, size }: { n: number; size?: 'lg' }) => (
-  <span className={`${s.starRow}${size === 'lg' ? ` ${s.starLg}` : ''}`} aria-label={`${n.toFixed(1).replace('.', ',')} van 5 sterren`}>
+  <span className={`${s.starRow}${size === 'lg' ? ` ${s.starLg}` : ''}`} aria-label={`${n.toFixed(1).replace('.', ',')} ${t('rev.outOf5')}`}>
     {[1, 2, 3, 4, 5].map((i) => (
       <span key={i} className={s.star} style={{ ['--fill' as string]: `${Math.max(0, Math.min(1, n - i + 1)) * 100}%` }}>★</span>
     ))}
@@ -36,15 +38,15 @@ function Card({ r }: { r: Review }) {
             {r.photos.map((p) => (
               <a key={p} href={photoUrl(p)} target="_blank" rel="noopener noreferrer">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={photoUrl(p)} alt={`Foto van ${r.author_name}`} loading="lazy" width={96} height={96} />
+                <img src={photoUrl(p)} alt={`${t('rev.photoOf')} ${r.author_name}`} loading="lazy" width={96} height={96} />
               </a>
             ))}
           </div>
         )}
         <div className={s.meta}>
-          <span className={r.verified ? s.verified : s.unverified}>{r.verified ? 'Geverifieerde aankoop' : 'Niet geverifieerd'}</span>
+          <span className={r.verified ? s.verified : s.unverified}>{r.verified ? t('rev.verified') : t('rev.unverified')}</span>
           <strong>{r.author_name}</strong>
-          <time dateTime={r.published_at}>{new Date(r.published_at).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' })}</time>
+          <time dateTime={r.published_at}>{new Date(r.published_at).toLocaleDateString(MARKET.inLanguage, { day: 'numeric', month: 'short', year: 'numeric' })}</time>
         </div>
       </div>
     </li>
@@ -72,18 +74,16 @@ export default function ProductReviews({ reviews, slug, title }: { reviews: Revi
   const count = reviews.length;
   const avg = count ? reviews.reduce((a, r) => a + r.rating, 0) / count : 0;
   const share = (stars: number) => (count ? Math.round((reviews.filter((r) => r.rating === stars).length / count) * 100) : 0);
-  const note = OPEN_REVIEWS
-    ? 'Reviews met "Geverifieerde aankoop" zijn van klanten die dit product bij ons kochten. Andere reviews controleren wij voordat ze online komen; ze zijn gemarkeerd als "Niet geverifieerd". Wij plaatsen ook kritische reviews.'
-    : 'Alleen klanten die dit product bij ons hebben besteld kunnen een beoordeling plaatsen. Wij plaatsen alle beoordelingen, ook kritische.';
+  const note = OPEN_REVIEWS ? t('rev.note.open') : t('rev.note.closed');
 
   if (count === 0) {
     return (
       <section id="reviews" className={s.section}>
         <div className={s.emptyBox}>
           <div className={s.emptyStars} aria-hidden="true">★★★★★</div>
-          <h2>Nog geen reviews voor dit product</h2>
-          <p className={s.empty}>{OPEN_REVIEWS ? 'Heeft u dit product of een vergelijkbare sleutel? Vertel andere automobilisten hoe het bevalt.' : 'Na uw bestelling ontvangt u een persoonlijke link om een review te schrijven.'}</p>
-          <WriteReview slug={slug} title={title} label="Schrijf de eerste review" />
+          <h2>{t('rev.noneTitle')}</h2>
+          <p className={s.empty}>{OPEN_REVIEWS ? t('rev.noneOpen') : t('rev.noneClosed')}</p>
+          <WriteReview slug={slug} title={title} label={t('rev.writeFirst')} />
           <p className={s.note}>{note}</p>
         </div>
       </section>
@@ -93,11 +93,11 @@ export default function ProductReviews({ reviews, slug, title }: { reviews: Revi
   return (
     <section id="reviews" className={s.section}>
       <div className={s.headRow}>
-        <h2>Klantbeoordelingen</h2>
-        <WriteReview slug={slug} title={title} label="Schrijf een review" />
+        <h2>{t('rev.heading')}</h2>
+        <WriteReview slug={slug} title={title} label={t('rev.write')} />
       </div>
       <div className={s.summary}>
-        <span>{count} {count === 1 ? 'beoordeling' : 'beoordelingen'}</span>
+        <span>{count} {count === 1 ? t('rev.one') : t('rev.many')}</span>
         <Stars n={avg} size="lg" />
         <span>{fmt(avg)} / 5,00</span>
       </div>
@@ -106,7 +106,7 @@ export default function ProductReviews({ reviews, slug, title }: { reviews: Revi
         <div className={s.bars}>
           {[5, 4, 3, 2, 1].map((n) => (
             <div key={n} className={s.barRow}>
-              <span>{n} {n === 1 ? 'ster' : 'sterren'}</span>
+              <span>{n} {n === 1 ? t('rev.star') : t('rev.stars')}</span>
               <span className={s.track}><span style={{ width: `${share(n)}%` }} /></span>
               <span className={s.pct}>{share(n)}%</span>
             </div>
@@ -118,7 +118,7 @@ export default function ProductReviews({ reviews, slug, title }: { reviews: Revi
           <ul className={s.list}>{reviews.slice(0, FIRST).map((r) => <Card key={r.id} r={r} />)}</ul>
           {count > FIRST && (
             <details className={s.more}>
-              <summary>Meer beoordelingen tonen ({count - FIRST})</summary>
+              <summary>{t('rev.showMore')} ({count - FIRST})</summary>
               <ul className={s.list}>{reviews.slice(FIRST).map((r) => <Card key={r.id} r={r} />)}</ul>
             </details>
           )}

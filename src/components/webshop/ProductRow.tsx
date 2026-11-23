@@ -1,3 +1,5 @@
+import { t } from '@/i18n';
+import { slug as marketSlug } from '@/config/market';
 import React from 'react';
 import Link from 'next/link';
 import ProductCard from '@/components/webshop/ProductCard';
@@ -44,7 +46,7 @@ export default async function ProductRow({
   if (products.length < 4) return null;
 
   const heading = title ?? facetLabel('category', category);
-  const href = `/categorie/${category}`;
+  const href = `/${marketSlug('categorie')}/${category}`;
   const prices = inCategory.map((p) => p.price).filter((x): x is number => x != null);
   const from = prices.length ? Math.min(...prices) : null;
 
@@ -53,7 +55,7 @@ export default async function ProductRow({
       <div className={s.wrap}>
         <div className={s.head}>
           <h2>{heading}</h2>
-          <Link href={href}>Alles bekijken →</Link>
+          <Link href={href}>{t('home.viewAll')}</Link>
         </div>
         <div className={s.row}>
           <Link href={href} className={s.cover}>
@@ -65,9 +67,9 @@ export default async function ProductRow({
               <strong>{heading}<span className={s.dot}>.</span></strong>
               {tagline && <span className={s.tagline}>{tagline}</span>}
               <span className={s.meta}>
-                {inCategory.length} op voorraad{from != null && <> · vanaf <b>{formatPrice(from)}</b></>}
+                {inCategory.length} {t('shop.inStockCount')}{from != null && <> · {t('shop.from')} <b>{formatPrice(from)}</b></>}
               </span>
-              <span className={s.coverCta}>Bekijk alle →</span>
+              <span className={s.coverCta}>{t('home.viewAll2')}</span>
             </span>
           </Link>
           <div className={s.cards}>

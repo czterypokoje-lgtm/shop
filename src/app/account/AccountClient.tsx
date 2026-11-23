@@ -1,4 +1,5 @@
 'use client';
+import { slug } from '@/config/market';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -41,7 +42,7 @@ export default function AccountClient({ isB2B }: { isB2B: boolean }) {
         </p>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <Link href="/catalogus" style={{
+          <Link href={`/${slug('catalogus')}`} style={{
             background: '#16a34a', color: '#fff', fontWeight: 700, fontSize: '1.1rem',
             padding: '1rem', borderRadius: 8, textDecoration: 'none'
           }}>
@@ -114,7 +115,7 @@ export default function AccountClient({ isB2B }: { isB2B: boolean }) {
         </button>
 
         <p style={{ fontSize: '0.85rem', color: '#64748b', textAlign: 'center', marginTop: '1rem' }}>
-          Consument? U heeft geen account nodig om te bestellen. <Link href="/catalogus" style={{ color: 'var(--shop-accent)', fontWeight: 600 }}>Ga naar de catalogus</Link>.
+          Consument? U heeft geen account nodig om te bestellen. <Link href={`/${slug('catalogus')}`} style={{ color: 'var(--shop-accent)', fontWeight: 600 }}>Ga naar de catalogus</Link>.
         </p>
       </form>
     </div>

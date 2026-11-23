@@ -1,3 +1,4 @@
+import { slug } from '@/config/market';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SITE_CONFIG, WHATSAPP_URL, isBtwConfigured } from '@/config/site.config';
@@ -42,7 +43,7 @@ export default function ContactPage() {
       </dl>
 
       <p className={styles.more}>
-        Retourneren of een klacht? Zie <Link href="/verzending-en-retour">verzending, retour en garantie</Link>.
+        Retourneren of een klacht? Zie <Link href={`/${slug('verzending-en-retour')}`}>verzending, retour en garantie</Link>.
       </p>
     </div>
   );

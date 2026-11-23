@@ -1,13 +1,53 @@
 import type { Metadata } from 'next';
 import { SITE_CONFIG } from '@/config/site.config';
+import { MARKET_ID, slug } from '@/config/market';
+import { DATENSCHUTZ_DE, LEGAL_UPDATED_DE } from '@/content/de/legal';
 
-export const metadata: Metadata = {
-  title: 'Privacybeleid',
-  description: `Privacybeleid van ${SITE_CONFIG.fullName}. GDPR/AVG conform.`,
-  alternates: { canonical: `${SITE_CONFIG.domain}/privacybeleid` },
-};
+export const metadata: Metadata =
+  MARKET_ID === 'de'
+    ? {
+        title: 'Datenschutzerklärung',
+        description: `Wie ${SITE_CONFIG.fullName} personenbezogene Daten verarbeitet: Verantwortlicher, Rechtsgrundlagen, Auftragsverarbeiter, Speicherdauer und Ihre Rechte nach der DSGVO.`,
+        alternates: { canonical: `${SITE_CONFIG.domain}/${slug('privacybeleid')}` },
+      }
+    : {
+        title: 'Privacybeleid',
+        description: `Privacybeleid van ${SITE_CONFIG.fullName}. GDPR/AVG conform.`,
+        alternates: { canonical: `${SITE_CONFIG.domain}/privacybeleid` },
+      };
 
 export default function PrivacyPage() {
+  return MARKET_ID === 'de' ? <DatenschutzPage /> : <NlPrivacyPage />;
+}
+
+/** Datenschutzerklärung, German build. Text lives in src/content/de/legal.ts. */
+function DatenschutzPage() {
+  return (
+    <main>
+      <section style={{ background: 'linear-gradient(135deg, #070e1a 0%, #0a1628 100%)', padding: '4rem 2rem' }}>
+        <div style={{ maxWidth: 800, margin: '0 auto' }}>
+          <h1 style={{ color: '#fff' }}>Datenschutzerklärung</h1>
+          <p style={{ color: 'rgba(255,255,255,0.6)' }}>{LEGAL_UPDATED_DE}</p>
+        </div>
+      </section>
+
+      <div className="container" style={{ padding: '3rem 2rem', maxWidth: 900 }}>
+        {DATENSCHUTZ_DE.map((sec) => (
+          <div key={sec.h} style={{ marginBottom: '2rem', paddingBottom: '2rem', borderBottom: '1px solid var(--color-border)' }}>
+            <h2 style={{ fontSize: '1.15rem', marginBottom: '0.75rem' }}>{sec.h}</h2>
+            {sec.p.map((text, i) => (
+              <p key={i} style={{ lineHeight: 1.7, fontSize: '0.95rem', whiteSpace: 'pre-line', marginBottom: '0.75rem' }}>
+                {text}
+              </p>
+            ))}
+          </div>
+        ))}
+      </div>
+    </main>
+  );
+}
+
+function NlPrivacyPage() {
   return (
     <main>
       <section style={{ background: 'linear-gradient(135deg, #070e1a 0%, #0a1628 100%)', padding: '4rem 2rem' }}>

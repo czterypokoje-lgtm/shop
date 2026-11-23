@@ -11,6 +11,9 @@
  * sides import this file directly and get the real objects.
  */
 
+import { MARKET } from '@/config/market';
+import { t } from '@/i18n';
+
 /**
  * What we do to the part before the customer gets it.
  *
@@ -45,20 +48,20 @@ export const SERVICE_SURCHARGE: Record<ServiceOption, number> = {
 };
 
 export const SERVICE_LABEL: Record<ServiceOption, string> = {
-  product_only: 'Alleen product',
-  cut_only: 'Frezen op sleutelcode',
-  send_in: 'Elektronica overzetten',
-  cut_and_send: 'Frezen + elektronica overzetten',
-  mobile_tech: 'Monteur aan huis',
+  product_only: t('svc.product_only'),
+  cut_only: t('svc.cut_only'),
+  send_in: t('svc.send_in'),
+  cut_and_send: t('svc.cut_and_send'),
+  mobile_tech: t('svc.mobile_tech'),
 };
 
 /** One line on the buy box, under the label. */
 export const SERVICE_DESCRIPTION: Record<ServiceOption, string> = {
-  product_only: 'U ontvangt het artikel zoals het is.',
-  cut_only: 'U geeft uw sleutelcode of kenteken door, wij frezen de baard en sturen hem op.',
-  send_in: 'U stuurt uw oude sleutel op, wij zetten de elektronica over in de nieuwe.',
-  cut_and_send: 'Wij zetten de elektronica over én frezen de baard op uw sleutelcode.',
-  mobile_tech: 'Wij komen naar uw auto, frezen de sleutel en leren hem in.',
+  product_only: t('svc.product_only.d'),
+  cut_only: t('svc.cut_only.d'),
+  send_in: t('svc.send_in.d'),
+  cut_and_send: t('svc.cut_and_send.d'),
+  mobile_tech: t('svc.mobile_tech.d'),
 };
 
 /** What we have to ask for before this service can be carried out. */
@@ -111,7 +114,17 @@ export const serviceTotal = (s: ServiceOption, quantity: number) =>
   s === 'mobile_tech' ? SERVICE_SURCHARGE[s] : SERVICE_SURCHARGE[s] * quantity;
 
 export function servicesFor(category: string | null | undefined): ServiceOption[] {
-  const list = SERVICES_BY_CATEGORY[category ?? ''] ?? ['product_only'];
+  const all = SERVICES_BY_CATEGORY[category ?? ''] ?? ['product_only'];
+  /*
+   * Drop what this market cannot carry out. Done here rather than in each
+   * caller because this is the one chokepoint every path goes through — the
+   * buy box, the cards, the cart AND the server-side check in
+   * api/checkout/route.ts. A filter in the UI alone would still let a crafted
+   * request buy a technician visit to Hamburg.
+   */
+  const list = MARKET.unavailableServices.length
+    ? all.filter((o) => !MARKET.unavailableServices.includes(o))
+    : all;
   // Cutting and transfer are two separate jobs; where both exist, both together can be ordered.
   return list.includes('cut_only') && list.includes('send_in') ? [...list, 'cut_and_send'] : list;
 }

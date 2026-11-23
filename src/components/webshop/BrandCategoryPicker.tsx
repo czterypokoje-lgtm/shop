@@ -1,3 +1,4 @@
+import { slug } from '@/config/market';
 import React from 'react';
 import Link from 'next/link';
 import { facetLabel, type CatalogProduct } from '@/lib/catalog';
@@ -37,7 +38,7 @@ export default function BrandCategoryPicker({ make, products, active }: { make: 
   const tiles = [...groups].sort((a, b) => rank(a[0]) - rank(b[0]) || b[1].length - a[1].length);
   if (tiles.length < 2) return null;
 
-  const base = `/merk/${slugify(make)}`;
+  const base = `/${slug('merk')}/${slugify(make)}`;
 
   // Once chosen, the tiles shrink to one row of pills: the products are what the visitor came for now.
   if (active) {

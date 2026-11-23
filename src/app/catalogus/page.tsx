@@ -1,3 +1,5 @@
+import { slug, slug as marketSlug } from '@/config/market';
+import { t } from '@/i18n';
 import { withBase } from '@/lib/base';
 import React, { Suspense } from 'react';
 import TrackView from '@/components/webshop/TrackView';
@@ -94,7 +96,7 @@ export default async function CatalogPage({
       ? `Autosleutels en onderdelen voor ${onlyMake}`
       : filters.make && filters.category
         ? `${facetLabel('category', filters.category)} voor ${filters.make}`
-        : 'Catalogus';
+        : t('shop.catalogue');
 
   const narrowed = onlyInStock ? matched.filter((p) => p.inStock) : matched;
   const sorted = sortProducts(narrowed, sort);
@@ -114,11 +116,11 @@ export default async function CatalogPage({
         params={{ item_list_name: heading, results: results.length, make: filters.make, category: filters.category, items: pageItems.slice(0, 20).map((p, i) => ({ item_id: p.slug, item_name: p.titleNl, item_category: p.category ?? undefined, price: p.price, index: i })) }}
       />
       <nav style={{ fontSize: '.85rem', color: '#64748b', marginBottom: '1rem' }}>
-        <Link href="/" style={{ color: '#64748b' }}>Home</Link>
+        <Link href="/" style={{ color: '#64748b' }}>{t('shop.home')}</Link>
         <span aria-hidden="true"> › </span>
         {filters.make && filters.category ? (
           <>
-            <Link href={`/merk/${slugify(filters.make)}`} style={{ color: '#64748b' }}>{filters.make}</Link>
+            <Link href={`/${slug('merk')}/${slugify(filters.make)}`} style={{ color: '#64748b' }}>{filters.make}</Link>
             <span aria-hidden="true"> › </span>
             <span>{facetLabel('category', filters.category)}</span>
           </>
@@ -139,7 +141,7 @@ export default async function CatalogPage({
         {copy?.intro ?? (filters.make && filters.category
           ? `${results.length} ${facetLabel('category', filters.category).toLowerCase()} voor ${filters.make}, op voorraad en binnen 3–5 werkdagen bij u. Twijfelt u welke past? Kies hieronder een ander type of app ons een foto.`
           : undefined) ??
-          'Sleutelbehuizingen, afstandsbedieningen, smart keys, transponders en batterijen. Filter op automerk en type — of laat onze monteur het hele werk doen.'}
+          t('catalogue.intro')}
       </p>
 
       {filters.make && <BrandCategoryPicker make={filters.make} products={all} active={filters.category} />}
@@ -158,7 +160,7 @@ export default async function CatalogPage({
           return (
             <Link
               key={brand}
-              href={active ? '/catalogus' : `/catalogus?manufacturer=${encodeURIComponent(brand)}`}
+              href={active ? `/${marketSlug('catalogus')}` : `/${marketSlug('catalogus')}?manufacturer=${encodeURIComponent(brand)}`}
               style={{
                 display: 'inline-flex', alignItems: 'center', gap: '.4rem',
                 padding: '.45rem .85rem', borderRadius: 999,
@@ -237,7 +239,7 @@ export default async function CatalogPage({
               )}
 
               <span style={{ fontSize: '.88rem', color: '#475569' }}>
-                Pagina {page} van {totalPages} — {results.length} producten
+                {t('shop.page')} {page} {t('shop.of')} {totalPages} — {results.length} {t('shop.products')}
               </span>
 
               {page < totalPages ? (

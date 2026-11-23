@@ -1,3 +1,4 @@
+import { slug as marketSlug } from '@/config/market';
 import React from 'react';
 import Link from 'next/link';
 import AddToCartButton from '@/components/webshop/AddToCartButton';
@@ -25,7 +26,7 @@ interface ProductCardProps {
  * from the catalogue and real, verified-purchase reviews (BW 6:193c).
  */
 export default function ProductCard({ slug, urlSlug, title, category, categorySlug = null, amount = null, img, inStock = true }: ProductCardProps) {
-  const href = `/product/${urlSlug ?? slug}`;
+  const href = `/${marketSlug('product')}/${urlSlug ?? slug}`;
   return (
     <div className={s.card}>
       <Link href={href} className={s.media}>

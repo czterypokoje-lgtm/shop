@@ -1,3 +1,5 @@
+import { slug as marketSlug } from '@/config/market';
+import { t } from '@/i18n';
 import counts from '@/lib/navCounts.json';
 import brands from '@/lib/brands.json';
 
@@ -54,13 +56,13 @@ export interface MenuGroup {
 
 const byCategory = (label: string, slug: string, note?: string): MenuLink | null => {
   const count = CATEGORY_COUNTS[slug] ?? 0;
-  return count ? { label, href: `/categorie/${slug}`, count, note } : null;
+  return count ? { label, href: `/${marketSlug('categorie')}/${slug}`, count, note } : null;
 };
 
 const bySubcategory = (label: string, name: string, note?: string): MenuLink | null => {
   const count = SUBCATEGORY_COUNTS[name] ?? 0;
   return count
-    ? { label, href: `/catalogus?subcategory=${encodeURIComponent(name)}`, count, note }
+    ? { label, href: `/${marketSlug('catalogus')}?subcategory=${encodeURIComponent(name)}`, count, note }
     : null;
 };
 
@@ -68,103 +70,103 @@ const keep = (...links: (MenuLink | null)[]): MenuLink[] => links.filter((l): l 
 
 export const MENU: MenuGroup[] = [
   {
-    label: 'Autosleutels',
+    label: t('menu.carKeys'),
     image: '/images/products/p-c1b4c9c216ce.webp',
-    href: '/categorie/afstandsbedieningen',
+    href: `/${marketSlug('categorie')}/afstandsbedieningen`,
     columns: [
       {
-        title: 'Naar type',
+        title: t('menu.col.byType'),
         links: keep(
-          byCategory('Autosleutels met afstandsbediening', 'afstandsbedieningen', 'Complete sleutel: behuizing, elektronica en baard'),
-          bySubcategory('Smart keys / keyless', 'smart key', 'Instappen zonder de sleutel te pakken'),
-          bySubcategory('Transpondersleutels', 'transpondersleutel', 'Sleutel met chip, zonder afstandsbediening'),
-          bySubcategory('Zonder startonderbreker', 'sleutel zonder startonderbreker'),
-          byCategory('Transpondersleutels', 'transpondersleutels', 'Sleutel met chip, zonder afstandsbediening'),
-          byCategory('Zonder startonderbreker', 'sleutels-zonder-chip', 'Alleen frezen, geen programmering'),
-          byCategory('Noodsleutels', 'noodsleutels', 'Opent het portier, start de auto niet'),
-          byCategory('Motorsleutels', 'motorsleutels', 'Motor en scooter'),
-          byCategory('Overige sleutels', 'overige-sleutels')
+          byCategory(t('menu.remoteKeys'), 'afstandsbedieningen', t('menu.remoteKeys.note')),
+          bySubcategory(t('menu.smartKeys'), 'smart key', t('menu.smartKeys.note')),
+          bySubcategory(t('menu.transponderKeys'), 'transpondersleutel', t('menu.transponderKeys.note')),
+          bySubcategory(t('menu.noImmo'), 'sleutel zonder startonderbreker'),
+          byCategory(t('menu.transponderKeys'), 'transpondersleutels', t('menu.transponderKeys.note')),
+          byCategory(t('menu.noImmo'), 'sleutels-zonder-chip', t('menu.noImmo.note')),
+          byCategory(t('menu.emergency'), 'noodsleutels', t('menu.emergency.note')),
+          byCategory(t('menu.motorcycle'), 'motorsleutels', t('menu.motorcycle.note')),
+          byCategory(t('menu.otherKeys'), 'overige-sleutels')
         ),
       },
     ],
   },
   {
-    label: 'Behuizingen',
+    label: t('menu.shells'),
     image: '/images/products/p-df1b6316315e.webp',
-    href: '/categorie/behuizingen',
+    href: `/${marketSlug('categorie')}/behuizingen`,
     columns: [
       {
         // Named by what they are, not by who supplies them.
-        title: 'Sleutelbehuizingen',
+        title: t('menu.col.shells'),
         links: keep(
-          byCategory('Alle behuizingen', 'behuizingen')
+          byCategory(t('menu.allShells'), 'behuizingen')
         ),
       },
     ],
   },
   {
-    label: 'Onderdelen',
+    label: t('menu.parts'),
     image: '/images/products/p-ab54e13e9338.webp',
-    href: '/categorie/printplaten',
+    href: `/${marketSlug('categorie')}/printplaten`,
     columns: [
       {
-        title: 'In de sleutel',
+        title: t('menu.col.inKey'),
         links: keep(
-          byCategory('Printplaten (PCB)', 'printplaten', 'De elektronica los'),
-          byCategory('Transponders', 'transponders', 'De chip die de auto herkent'),
-          byCategory('Batterijen', 'batterijen', 'Knoopcellen, per type'),
-          byCategory('Sleutelbaarden', 'sleutelbaarden', 'Ongefreesd, wij frezen op uw slot')
+          byCategory(t('menu.pcb'), 'printplaten', t('menu.pcb.note')),
+          byCategory(t('menu.transponders'), 'transponders', t('menu.transponders.note')),
+          byCategory(t('menu.batteries'), 'batterijen', t('menu.batteries.note')),
+          byCategory(t('menu.blades'), 'sleutelbaarden', t('menu.blades.note'))
         ),
       },
     ],
   },
   {
-    label: 'Universele sleutels',
+    label: t('menu.universal'),
     image: '/images/products/p-ec063bab16a0.webp',
-    href: '/categorie/universal-remotes',
+    href: `/${marketSlug('categorie')}/universal-remotes`,
     columns: [
       {
-        title: 'Per merk gereedschap',
+        title: t('menu.col.byToolBrand'),
         links: keep(
           bySubcategory('Xhorse', 'Xhorse universal'),
           bySubcategory('KeyDIY', 'KeyDIY universal'),
           bySubcategory('Autel', 'Autel universal'),
           bySubcategory('IEA', 'IEA universal'),
-          bySubcategory('Universele afstandsbedieningen', 'universele afstandsbediening'),
-          byCategory('Alles bekijken', 'universal-remotes')
+          bySubcategory(t('menu.universalRemotes'), 'universele afstandsbediening'),
+          byCategory(t('menu.viewAll'), 'universal-remotes')
         ),
       },
     ],
   },
   {
     // Workshop stock, named for who it is for (see src/lib/focus.ts).
-    label: 'Vakhandel',
-    href: '/categorie/accessoires',
+    label: t('menu.trade'),
+    href: `/${marketSlug('categorie')}/accessoires`,
     columns: [
       {
-        title: 'Accessoires per merk',
+        title: t('menu.col.accessoriesByBrand'),
         links: keep(
-          bySubcategory('Xhorse accessoires', 'Xhorse accessoires', 'Adapters, kabels, emulators'),
-          bySubcategory('Zed-FULL accessoires', 'Zed-FULL accessoires'),
-          bySubcategory('Autel accessoires', 'Autel accessoires'),
-          bySubcategory('OBDSTAR accessoires', 'OBDSTAR accessoires')
+          bySubcategory(t('menu.acc.xhorse'), 'Xhorse accessoires', t('menu.acc.xhorse.note')),
+          bySubcategory(t('menu.acc.zedfull'), 'Zed-FULL accessoires'),
+          bySubcategory(t('menu.acc.autel'), 'Autel accessoires'),
+          bySubcategory(t('menu.acc.obdstar'), 'OBDSTAR accessoires')
         ),
       },
       {
-        title: 'Werkplaats',
+        title: t('menu.col.workshop'),
         links: keep(
-          byCategory('Programmeerapparatuur', 'programmeerapparatuur', 'Sleutels uitlezen en programmeren'),
-          byCategory('Handgereedschap', 'gereedschap'),
-          bySubcategory('Garageopeners', 'garageopener'),
-          bySubcategory('Microtaster & antenne', 'microtaster & antenne'),
-          byCategory('Alle accessoires', 'accessoires')
+          byCategory(t('menu.programmers'), 'programmeerapparatuur', t('menu.programmers.note')),
+          byCategory(t('menu.handTools'), 'gereedschap'),
+          bySubcategory(t('menu.garageOpeners'), 'garageopener'),
+          bySubcategory(t('menu.microswitch'), 'microtaster & antenne'),
+          byCategory(t('menu.allAccessories'), 'accessoires')
         ),
       },
     ],
   },
   {
-    label: 'Merken',
-    href: '/merken',
+    label: t('menu.brands'),
+    href: `/${marketSlug('merken')}`,
     variant: 'brands',
     columns: [],
   },

@@ -1,4 +1,5 @@
 'use client';
+import { t } from '@/i18n';
 import React, { useEffect, useRef, useState } from 'react';
 import { formatPrice, FREE_SHIPPING_FROM } from '@/lib/money';
 import { addToCart } from '@/lib/cart';
@@ -70,9 +71,9 @@ export default function StickyBuyBar({
       <div className="shop-sticky-buy-text">
         <span className="shop-sticky-buy-title">{title}</span>
         <span className="shop-sticky-buy-usps">
-          <span>✓ <b>Gratis</b> verzending vanaf {formatPrice(FREE_SHIPPING_FROM)}</span>
-          <span>✓ 14 dagen bedenktijd</span>
-          <span>✓ Gratis advies via WhatsApp</span>
+          <span>✓ {t('shop.freeShippingFrom')} <b>{formatPrice(FREE_SHIPPING_FROM)}</b></span>
+          <span>✓ {t('home.cooling')}</span>
+          <span>✓ {t('sticky.advice')}</span>
         </span>
         <span className="shop-sticky-buy-price">{formatPrice(price)}</span>
       </div>
@@ -84,7 +85,7 @@ export default function StickyBuyBar({
         className="shop-sticky-buy-btn"
         tabIndex={visible ? 0 : -1}
       >
-        {!inStock ? 'Uitverkocht' : added ? 'Toegevoegd ✓' : 'In winkelmand'}
+        {!inStock ? t('shop.soldOut') : added ? t('shop.added') : t('shop.addToCart')}
       </button>
     </div>
   );

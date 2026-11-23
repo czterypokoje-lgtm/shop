@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { MARKET_ID, germanSlugPairs } from './src/config/market';
 
 const nextConfig: NextConfig = {
   // Set to /webshop when the shop is served at www.autosleutel24.nl/webshop through a rewrite on the main site.
@@ -14,7 +15,18 @@ const nextConfig: NextConfig = {
        * Origin does not match the host — every form here (reviews, business
        * login) failed with a 500 on the live site and worked locally.
        */
-      allowedOrigins: ['www.autosleutel24.nl', 'autosleutel24.nl'],
+      /*
+       * Both German spellings are registered: schluesselfuerauto.de is the
+       * primary and schluesselfurauto.de ('fur') is held defensively and 301s
+       * to it at the DNS/host layer. Both are listed because a server action
+       * whose Origin is not here returns 500 — the failure this block already
+       * documents for the Dutch site.
+       */
+      allowedOrigins: [
+        'www.autosleutel24.nl', 'autosleutel24.nl',
+        'schluesselfuerauto.de', 'www.schluesselfuerauto.de',
+        'schluesselfurauto.de', 'www.schluesselfurauto.de',
+      ],
     },
   },
   // Make slugs used to drop accented letters (citron, koda); keep the old URLs working.
@@ -24,7 +36,39 @@ const nextConfig: NextConfig = {
       { source: '/merk/citron', destination: '/merk/citroen', permanent: true },
       { source: '/merk/koda/:path*', destination: '/merk/skoda/:path*', permanent: true },
       { source: '/merk/koda', destination: '/merk/skoda', permanent: true },
+      /*
+       * German build only: the Dutch spelling of every renamed route 301s to
+       * the German one. This is not cosmetic — array-form rewrites are applied
+       * AFTER the filesystem check, so without these redirects /catalogus and
+       * /katalog would both serve the same page and the German site would
+       * publish its whole catalogue twice over.
+       *
+       * No loop, and this is checked rather than assumed: the documented
+       * routing order (node_modules/next/dist/docs/.../rewrites.md) is
+       * 2. redirects -> 6. afterFiles rewrites, and step 6 re-checks dynamic
+       * routes/static files after a match, NOT redirects. The pipeline runs
+       * once per request, so a rewrite at 6 never rewinds to 2.
+       */
+      ...(MARKET_ID === 'de'
+        ? germanSlugPairs().flatMap(({ de, nl }) => [
+            { source: `/${nl}`, destination: `/${de}`, permanent: true },
+            { source: `/${nl}/:path*`, destination: `/${de}/:path*`, permanent: true },
+          ])
+        : []),
     ];
+  },
+
+  /*
+   * German URLs over the Dutch route tree. The route folders stay Dutch — one
+   * route tree, one set of pages — and only the public spelling changes, so a
+   * German page can never drift from its Dutch counterpart.
+   */
+  async rewrites() {
+    if (MARKET_ID !== 'de') return [];
+    return germanSlugPairs().flatMap(({ de, nl }) => [
+      { source: `/${de}`, destination: `/${nl}` },
+      { source: `/${de}/:path*`, destination: `/${nl}/:path*` },
+    ]);
   },
   async headers() {
     return [

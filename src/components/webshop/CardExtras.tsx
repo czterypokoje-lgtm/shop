@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { ratingSummaries } from '@/lib/reviews';
 import { FREE_SHIPPING_FROM, formatPrice } from '@/lib/money';
 import { PAYMENT_METHODS } from '@/lib/payments';
@@ -17,7 +18,12 @@ import s from './CardExtras.module.css';
 /** The service a customer most often adds, as Halfords shows its fitting. */
 const ADDON_ORDER: ServiceOption[] = ['mobile_tech', 'send_in', 'cut_only'];
 /** Short labels that fit a card on one line. */
-const ADDON_SHORT: Partial<Record<ServiceOption, string>> = { mobile_tech: 'Monteur aan huis', send_in: 'Overzetten', cut_only: 'Frezen' };
+// Short chips on the card; the full wording lives in SERVICE_LABEL (per market).
+const ADDON_SHORT: Partial<Record<ServiceOption, string>> = {
+  mobile_tech: t('svc.mobile_tech'),
+  send_in: t('svc.send_in'),
+  cut_only: t('svc.cut_only'),
+};
 
 export async function CardBuyBlock({
   slug,
@@ -65,7 +71,7 @@ export async function CardBuyBlock({
       <div className={s.offer}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.4 11.6 12.4 2.6A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7c0 .5.2 1 .6 1.4l9 9a2 2 0 0 0 2.8 0l7-7a2 2 0 0 0 0-2.8ZM6.5 8a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z" /></svg>
         <span>
-          <b>GRATIS VERZENDING</b> {free ? <>bij dit artikel</> : <>vanaf {formatPrice(FREE_SHIPPING_FROM)}</>}
+          <b>{t('shop.freeShipping')}</b> {free ? <>{t('shop.freeShippingOnThis')}</> : <>{t('shop.freeShippingFrom').replace(/^Gratis (verzending|Versand) /i, '')} {formatPrice(FREE_SHIPPING_FROM)}</>}
         </span>
       </div>
 
@@ -76,7 +82,7 @@ export async function CardBuyBlock({
             <img key={l.id} src={withBase(`/images/logos/${l.id}.svg`)} alt="" />
           ))}
         </span>
-        <span><b>Veilig betalen</b><br />met iDEAL, PayPal of creditcard</span>
+        <span><b>{t('shop.securePayment')}</b><br />{PAYMENT_METHODS.slice(0, 3).map((m) => m.label).join(', ')}</span>
       </div>
 
       <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={`${s.line} ${s.help}`}>

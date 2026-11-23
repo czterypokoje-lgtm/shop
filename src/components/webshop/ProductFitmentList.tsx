@@ -1,3 +1,4 @@
+import { slug } from '@/config/market';
 import React from 'react';
 import Link from 'next/link';
 import type { ShopProduct } from '@/lib/shopCatalog';
@@ -65,7 +66,7 @@ export default function ProductFitmentList({ product }: { product: ShopProduct }
         {[...byMake.entries()].map(([make, models]) => (
           <div key={make}>
             <Link
-              href={`/merk/${slugify(make)}`}
+              href={`/${slug('merk')}/${slugify(make)}`}
               style={{ fontSize: '.9rem', fontWeight: 800, color: 'var(--shop-accent)', textDecoration: 'none' }}
             >
               {make}
@@ -92,7 +93,7 @@ export default function ProductFitmentList({ product }: { product: ShopProduct }
 
       <p style={{ fontSize: '.82rem', color: '#475569', margin: '1rem 0 0', lineHeight: 1.5 }}>
         Staat uw model er niet bij, of twijfelt u?{' '}
-        <Link href="/contact" style={{ color: 'var(--shop-accent)' }}>Stuur ons uw kenteken</Link> — dan
+        <Link href={`/${slug('contact')}`} style={{ color: 'var(--shop-accent)' }}>Stuur ons uw kenteken</Link> — dan
         zoeken wij de juiste sleutel voor u op.
       </p>
     </section>

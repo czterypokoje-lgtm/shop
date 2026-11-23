@@ -1,3 +1,4 @@
+import { slug as marketSlug } from '@/config/market';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ADVIES } from '@/content/advies';
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
 export default function FaqPage() {
   const groups = [
     ...SHOP_FAQ,
-    { group: 'Over autosleutels', items: ADVIES.flatMap((a) => a.faq.map((f) => ({ ...f, href: `/advies/${a.slug}` }))) },
+    { group: 'Over autosleutels', items: ADVIES.flatMap((a) => a.faq.map((f) => ({ ...f, href: `/${marketSlug('advies')}/${a.slug}` }))) },
   ];
   const all = groups.flatMap((g) => g.items);
   const jsonLd = {

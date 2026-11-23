@@ -1,3 +1,5 @@
+import { t } from '@/i18n';
+import { slug, MARKET } from '@/config/market';
 import Link from 'next/link';
 import { formatPrice, FREE_SHIPPING_FROM } from '@/lib/money';
 import { withBase } from '@/lib/base';
@@ -19,26 +21,26 @@ const WHY: { img: string; alt: string; title: string; text: string; cta: string;
   {
     img: '/images/brand/monteur-inleren-bij-auto.webp',
     alt: 'Monteur leert een nieuwe autosleutel in bij de auto',
-    title: 'Ingeleerd door een specialist',
+    title: t('home.taughtBySpecialist'),
     text: 'Kies bij uw bestelling voor inleren door onze monteur: bij u aan huis of uw sleutel opgestuurd. Dan weet u zeker dat hij werkt.',
-    cta: 'Zo werkt inleren',
+    cta: t('home.taughtCta'),
     href: `${MAIN_SITE}/diensten/autosleutel-bijmaken`,
     external: true,
   },
   {
     img: '/images/brand/bestelling-inpakken.webp',
     alt: 'Een bestelling met een autosleutel wordt ingepakt',
-    title: 'Binnen 3–5 werkdagen in huis',
+    title: t('home.inHouse'),
     text: `Op werkdagen verzonden, met track & trace. Gratis verzending vanaf ${formatPrice(FREE_SHIPPING_FROM)} en 14 dagen bedenktijd.`,
-    cta: 'Verzending en retour',
-    href: '/verzending-en-retour',
+    cta: t('home.shipCta'),
+    href: `/${slug('verzending-en-retour')}`,
   },
   {
     img: '/images/brand/advies-whatsapp.webp',
     alt: 'Advies over de juiste sleutel via WhatsApp',
-    title: 'Twijfelt u? App ons een foto',
+    title: t('home.doubtPhoto'),
     text: 'Stuur een foto van uw sleutel. Wij zoeken het juiste artikel voor u op, gratis en vrijblijvend.',
-    cta: 'Stuur een foto via WhatsApp',
+    cta: t('home.photoCta'),
     href: WHATSAPP_URL,
     external: true,
   },
@@ -48,7 +50,7 @@ export function HomeWhyUs() {
   return (
     <section className={s.section}>
       <div className="container">
-        <h2 className={s.h2}>Waarom bij Autosleutel24</h2>
+        <h2 className={s.h2}>{t('home.why')} {MARKET.brandName}</h2>
         <div className={s.why}>
           {WHY.map((w) => {
             const body = (

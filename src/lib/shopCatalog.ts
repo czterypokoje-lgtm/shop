@@ -1,3 +1,4 @@
+import { MARKET } from '@/config/market';
 import 'server-only';
 import { PRODUCT_COPY } from '@/content/productCopy';
 import { publicImage } from '@/lib/publicImage';
@@ -140,8 +141,19 @@ function merge(product: CatalogProduct, override: OverrideRow | undefined): Shop
   const tracked = override?.track_stock === true;
   const quantity = tracked ? Number(override!.stock_quantity) : null;
 
-  // The office's own title wins; otherwise the search words, then the feed's.
-  const title = override?.title_override ?? customerTitle(product) ?? product.titleNl;
+  /*
+   * The office's own title wins; otherwise the composed search words, then the
+   * feed's own.
+   *
+   * That last fallback is per market. A-Key is a German supplier, so
+   * `product.title` is the ORIGINAL German and `product.titleNl` is the Dutch
+   * rendering build-catalog.mjs derives from it. On the German build, falling
+   * back to the Dutch derivation would translate German into Dutch and back
+   * again — the supplier's own words are both more accurate and already in the
+   * right language.
+   */
+  const fallbackTitle = MARKET.id === 'de' ? (product.title ?? product.titleNl) : product.titleNl;
+  const title = override?.title_override ?? customerTitle(product) ?? fallbackTitle;
 
   return {
     ...product,

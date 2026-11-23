@@ -1,6 +1,9 @@
 'use client';
 
 import { useState } from 'react';
+import { MARKET } from '@/config/market';
+import { t } from '@/i18n';
+import { WHATSAPP_URL } from '@/config/site.config';
 import { SERVICE_NEEDS, SERVICE_LABEL, type ServiceOption } from '@/lib/services';
 import styles from './WhatWeNeed.module.css';
 
@@ -22,6 +25,14 @@ import styles from './WhatWeNeed.module.css';
  * consumer was told BEFORE ordering. The returns page already claims "dat ziet
  * u ook vóór het bestellen" — this is what makes that sentence true.
  */
+/*
+ * Dropping by a partner is a Dutch answer: the partners are in Amsterdam,
+ * Utrecht, Den Haag, Alkmaar and Apeldoorn. Offering it to a German buyer
+ * offers a counter they cannot reach, so that tab exists in NL only — the
+ * same gate HeroSearch puts on the plate search.
+ */
+const WALK_IN = MARKET.id === 'nl';
+
 export default function WhatWeNeed({ service }: { service: ServiceOption }) {
   const needs = SERVICE_NEEDS[service];
   const [source, setSource] = useState<'card' | 'dealer' | 'langs' | null>(null);
@@ -33,70 +44,56 @@ export default function WhatWeNeed({ service }: { service: ServiceOption }) {
 
   return (
     <section className={styles.box} aria-labelledby="wwn-title">
-      <h3 id="wwn-title" className={styles.title}>Wat hebben wij van u nodig?</h3>
-      <p className={styles.lead}>Voor <strong>{SERVICE_LABEL[service]}</strong> hebben wij dit nodig:</p>
+      <h3 id="wwn-title" className={styles.title}>{t('wwn.title')}</h3>
+      <p className={styles.lead}>{t('wwn.leadPre')} <strong>{SERVICE_LABEL[service]}</strong> {t('wwn.leadPost')}</p>
 
       <ol className={styles.steps}>
         {cuts && (
           <li>
-            <b>Uw sleutelcode</b> — of uw kenteken, als u de code niet heeft.
+            <b>{t('wwn.code')}</b> {t('wwn.codeOr')}
             <div className={styles.where}>
-              <span className={styles.whereLabel}>Waar vindt u die code?</span>
-              <div className={styles.tabs} role="group" aria-label="Waar vindt u uw sleutelcode">
+              <span className={styles.whereLabel}>{t('wwn.where')}</span>
+              <div className={styles.tabs} role="group" aria-label={t('wwn.where')}>
                 <button type="button" className={source === 'card' ? styles.tabOn : styles.tab}
                         aria-pressed={source === 'card'} onClick={() => setSource('card')}>
-                  Op de security card
+                  {t('wwn.tab.card')}
                 </button>
                 <button type="button" className={source === 'dealer' ? styles.tabOn : styles.tab}
                         aria-pressed={source === 'dealer'} onClick={() => setSource('dealer')}>
-                  Via de dealer
+                  {t('wwn.tab.dealer')}
                 </button>
-                <button type="button" className={source === 'langs' ? styles.tabOn : styles.tab}
-                        aria-pressed={source === 'langs'} onClick={() => setSource('langs')}>
-                  Langskomen
-                </button>
+                {WALK_IN && (
+                  <button type="button" className={source === 'langs' ? styles.tabOn : styles.tab}
+                          aria-pressed={source === 'langs'} onClick={() => setSource('langs')}>
+                    {t('wwn.tab.visit')}
+                  </button>
+                )}
               </div>
               {source === 'card' && (
-                <p className={styles.answer}>
-                  Bij de auto hoort een <b>security card</b> met de sleutelcode erop. Die zit meestal
-                  in het handschoenenkastje, bij de autopapieren. Neem de code daarvan over en geef
-                  hem aan ons door.
-                </p>
+                <p className={styles.answer}>{t('wwn.a.card')}</p>
               )}
-              {source === 'langs' && (
-                <p className={styles.answer}>
-                  Liever niet zelf zoeken? Kom langs bij een van onze partners in
-                  <b> Amsterdam, Utrecht, Den Haag, Alkmaar of Apeldoorn</b> — daar wordt uw sleutel
-                  ter plekke gefreesd en ingeleerd.
-                </p>
+              {WALK_IN && source === 'langs' && (
+                <p className={styles.answer}>{t('wwn.a.visit')}</p>
               )}
               {source === 'dealer' && (
-                <p className={styles.answer}>
-                  Heeft u de kaart niet meer? Bel de dealer van uw automerk met uw kenteken erbij —
-                  zij zoeken de sleutelcode voor u op. Dit is de enige manier om aan een code te
-                  komen die u niet al heeft.
-                </p>
+                <p className={styles.answer}>{t('wwn.a.dealer')}</p>
               )}
             </div>
           </li>
         )}
         {needs.oldKey && (
           <li>
-            <b>Uw oude sleutel</b> — na uw bestelling krijgt u van ons het adres waar u hem
-            naartoe stuurt. Wij zetten de elektronica over en sturen beide sleutels terug.
+            <b>{t('wwn.oldKey')}</b> {t('wwn.oldKey.text')}
           </li>
         )}
-        {needs.kenteken && !cuts && <li><b>Uw kenteken</b> — dat vragen wij bij het afrekenen.</li>}
+        {needs.kenteken && !cuts && <li><b>{t('wwn.vehicle')}</b> {t('wwn.vehicle.text')}</li>}
       </ol>
 
       {cuts && (
         <p className={styles.warn}>
-          <b>Let op:</b> wij frezen <b>exact de code die u doorgeeft</b>. Een gefreesde sleutel is
-          op maat gemaakt — daarvoor geldt de bedenktijd niet en wij kunnen hem niet terugnemen.
-          Wij kunnen <b>geen sleutelcode afleiden uit een foto</b>: de code moet van de security card
-          of van de dealer komen. Weet u hem niet zeker?
-          <a href="https://wa.me/31611751231" className={styles.wa}> App ons eerst</a> of kom langs bij
-          een partner — dan frezen wij niets op een code waar twijfel over bestaat.
+          <b>{t('wwn.warn.label')}</b> {t('wwn.warn.we')} <b>{t('wwn.warn.exact')}</b>. {t('wwn.warn.madeToOrder')}{' '}
+          {t('wwn.warn.noPhotoPre')} <b>{t('wwn.warn.noPhoto')}</b>: {t('wwn.warn.source')}
+          <a href={WHATSAPP_URL} className={styles.wa}> {t('wwn.warn.wa')}</a> {t('wwn.warn.tail')}
         </p>
       )}
     </section>

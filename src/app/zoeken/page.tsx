@@ -1,3 +1,4 @@
+import { slug, slug as marketSlug } from '@/config/market';
 import { withBase } from '@/lib/base';
 import type { Metadata } from 'next';
 import TrackView from '@/components/webshop/TrackView';
@@ -50,7 +51,7 @@ export default async function SearchPage({
           )}
 
           {/* A second search box, so a failed search can be corrected here. */}
-          <form action={withBase("/zoeken")} method="get" style={{ display: 'flex', maxWidth: 620, marginTop: '1rem' }}>
+          <form action={withBase(`/${marketSlug('zoeken')}`)} method="get" style={{ display: 'flex', maxWidth: 620, marginTop: '1rem' }}>
             <input
               type="text"
               name="q"
@@ -77,7 +78,7 @@ export default async function SearchPage({
             <p style={{ color: '#475569', marginTop: '0.75rem', lineHeight: 1.6 }}>
               Zoek op de artikelcode van uw sleutel (bijvoorbeeld <strong>JPR105E</strong>),
               op merk, of op het soort onderdeel. Weet u het niet zeker?{' '}
-              <Link href="/contact" style={{ color: 'var(--shop-accent)' }}>
+              <Link href={`/${slug('contact')}`} style={{ color: 'var(--shop-accent)' }}>
                 Geef uw kenteken door
               </Link>{' '}
               — dan zoeken wij het voor u op.

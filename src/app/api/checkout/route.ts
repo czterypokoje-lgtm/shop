@@ -18,6 +18,8 @@ import {
   type ServiceOption,
 } from '@/lib/services';
 import { inCoreArea } from '@/lib/serviceArea';
+import { MARKET } from '@/config/market';
+import { t } from '@/i18n';
 import { isB2B } from '@/lib/b2b';
 import { rateLimit, rateLimitConfigured, getClientIp, tooManyRequests } from '@/lib/rateLimit';
 
@@ -107,7 +109,7 @@ export async function POST(request: Request) {
   // prices nobody set. Refuse rather than guess.
   if (!(await overridesHealthy())) {
     return NextResponse.json(
-      { error: `De webshop is even niet bereikbaar. Bel ons op ${SITE_CONFIG.phone}.` },
+      { error: `${t('api.unreachable')} ${SITE_CONFIG.phone}` },
       { status: 503 }
     );
   }
@@ -209,17 +211,38 @@ export async function POST(request: Request) {
   if (!EMAIL.test(email)) {
     return NextResponse.json({ error: 'Controleer uw e-mailadres' }, { status: 400 });
   }
-  // Netherlands only for now (Belgium follows); a Belgian postcode gets a clear answer, not a parcel we cannot send for €4,99.
-  if (POSTCODE_BE.test(postcode)) {
-    return NextResponse.json({ error: 'Wij verzenden op dit moment alleen binnen Nederland. België volgt binnenkort.' }, { status: 400 });
-  }
-  if (!POSTCODE_NL.test(postcode)) {
-    return NextResponse.json({ error: 'Controleer uw postcode (bijv. 1234 AB)' }, { status: 400 });
+  /*
+   * The postcode decides whether we can actually deliver, so it is checked
+   * against the market this build serves — not against the Netherlands by
+   * default. Before this was market-aware the German shop rejected every
+   * German order here: a 5-digit postcode failed POSTCODE_NL and the customer
+   * was told to check a postcode that was perfectly correct.
+   */
+  if (MARKET.id === 'nl') {
+    // Netherlands only for now (Belgium follows); a Belgian postcode gets a clear answer, not a parcel we cannot send for €4,99.
+    if (POSTCODE_BE.test(postcode)) {
+      return NextResponse.json({ error: 'Wij verzenden op dit moment alleen binnen Nederland. België volgt binnenkort.' }, { status: 400 });
+    }
+    if (!POSTCODE_NL.test(postcode)) {
+      return NextResponse.json({ error: 'Controleer uw postcode (bijv. 1234 AB)' }, { status: 400 });
+    }
+  } else if (!MARKET.postcodePattern.test(postcode)) {
+    return NextResponse.json(
+      { error: `Bitte prüfen Sie Ihre Postleitzahl (z. B. ${MARKET.postcodeExample})` },
+      { status: 400 },
+    );
   }
 
   const needsTechnician = items.some((i) => i.service === 'mobile_tech');
-  // Outside the standard provinces the visit is planned by phone first (src/lib/serviceArea.ts).
-  const byAppointment = needsTechnician && !inCoreArea(postcode);
+  /*
+   * Outside the standard provinces the visit is planned by phone first
+   * (src/lib/serviceArea.ts). Dutch market only: inCoreArea() reads the first
+   * four digits of a Dutch postcode, and a German one would be scored against
+   * Dutch province ranges — Dusseldorf 40210 reads as the Betuwe. servicesFor()
+   * already strips mobile_tech outside NL, so needsTechnician cannot be true
+   * there; this guard makes that explicit rather than load-bearing-by-accident.
+   */
+  const byAppointment = MARKET.id === 'nl' && needsTechnician && !inCoreArea(postcode);
   /*
    * Cutting a blade and programming a key both need the vehicle, and both are
    * work we will not do for someone who cannot show the car is theirs. The
@@ -288,6 +311,15 @@ export async function POST(request: Request) {
           total_inc: totalInc,
           total_ex_vat: totalExVat,
           total_vat: Math.round((totalInc - totalExVat) * 100) / 100,
+          /*
+           * Which shop sold it, and at what VAT rate (migration 0081). The rate
+           * is stored rather than inferred: when OSS registration moves German
+           * orders to 19%, orders on either side of that day must keep the rate
+           * they were actually charged, and total_ex_vat/total_vat above cannot
+           * be reproduced later without it.
+           */
+          market: MARKET.id,
+          vat_rate: VAT_RATE,
           needs_technician: needsTechnician,
           ...(byAppointment ? { internal_note: 'Monteur buiten vast werkgebied: op afspraak. Klant bellen om een datum te plannen.' } : {}),
         },

@@ -94,4 +94,19 @@ const CORE: Record<string, string> = {
     'Behuizing met twee knoppen voor de Suzuki Swift en SX4, in een andere uitvoering dan de SURC106. Leg ze naast uw huidige sleutel en kies de vorm die overeenkomt.',
 };
 
-export const PRODUCT_COPY: Record<string, string> = { ...VAG, ...RENAULT_OPEL, ...PSA_FORD_FIAT, ...ASIA1, ...REST, ...CORE };
+const PRODUCT_COPY_NL: Record<string, string> = { ...VAG, ...RENAULT_OPEL, ...PSA_FORD_FIAT, ...ASIA1, ...REST, ...CORE };
+
+/*
+ * Per market. The German set covers exactly the same keys but is written for
+ * Germany rather than translated: no "Monteur vor Ort" (not on sale there),
+ * no licence-plate lookup (the plate search is the Dutch RDW register), and
+ * no cut blade described as a working key. See ./de/productCopy.ts.
+ *
+ * Call sites import PRODUCT_COPY as before; only which object it resolves to
+ * changes.
+ */
+import { MARKET_ID } from '@/config/market';
+import { PRODUCT_COPY_DE } from './de/productCopy';
+
+export const PRODUCT_COPY: Record<string, string> =
+  MARKET_ID === 'de' ? PRODUCT_COPY_DE : PRODUCT_COPY_NL;

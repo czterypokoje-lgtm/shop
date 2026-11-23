@@ -1,3 +1,5 @@
+import { t } from '@/i18n';
+import { slug as marketSlug } from '@/config/market';
 import React from 'react';
 import Link from 'next/link';
 import {
@@ -114,7 +116,7 @@ export default async function CategoryGrid() {
         const photo = photoFor(slug);
         return (
           <Link
-            href={`/categorie/${slug}`}
+            href={`/${marketSlug('categorie')}/${slug}`}
             key={slug}
             className="category-card"
             style={{ textDecoration: 'none' }}
@@ -134,7 +136,7 @@ export default async function CategoryGrid() {
               {fromPrice(slug) != null ? <>vanaf <strong>{formatPrice(fromPrice(slug))}</strong><span className="category-card-count"> · </span></> : null}
               <span className={fromPrice(slug) != null ? 'category-card-count' : undefined}>{count} artikelen</span>
             </div>
-            <span className="category-card-btn">Bekijk</span>
+            <span className="category-card-btn">{t('home.view')}</span>
           </Link>
         );
       })}

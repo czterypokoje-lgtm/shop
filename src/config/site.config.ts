@@ -3,6 +3,8 @@
 // Update with real business data before launch
 // ============================================================
 
+import { MARKET } from './market';
+
 export const SITE_CONFIG = {
   name: 'Autosleutel24',
   fullName: 'CarKey24', // legal entity for Mollie verification; switch back to Autosleutel24 after
@@ -13,22 +15,19 @@ export const SITE_CONFIG = {
   // Trimmed, https:// added, no trailing slash: a stray space or '/' made Mollie reject redirect and webhook URLs.
   domain: ((u) => (u && !/^https?:\/\//.test(u) ? `https://${u}` : u) || 'http://localhost:3000')((process.env.NEXT_PUBLIC_SITE_URL ?? '').trim().replace(/\/+$/, '')),
 
-  phone: '06 11 75 12 31',
-  phoneTel: '+31611751231',
-  whatsapp: '31611751231',
-  email: 'info@autosleutel24.nl',
+  // Per market — the German shop answers on its own address (src/config/market.ts).
+  phone: MARKET.phone,
+  phoneTel: MARKET.phoneTel,
+  whatsapp: MARKET.whatsapp,
+  email: MARKET.email,
 
-  address: {
-    // CarKey24's registered address: seller identity (art. 3:15d BW) and the returns address. Not a shop.
-    // Matches the base city on the real Google Business Profile — "Midden-
-    // Nederland" isn't a real place Google can match NAP data against, and
-    // a mismatch here works against local ranking, not for it.
-    street: 'Kapelstraat 9c',
-    city: 'Bussum',
-    region: 'Noord-Holland',
-    postal: '1404 HT',
-    country: 'NL',
-  },
+  // CarKey24's registered address: seller identity (art. 3:15d BW / §5 DDG) and
+  // the returns address. Not a shop. Matches the base city on the real Google
+  // Business Profile — "Midden-Nederland" isn't a real place Google can match
+  // NAP data against, and a mismatch works against local ranking, not for it.
+  // The German market keeps this same address: there is no German establishment,
+  // which is exactly why the Widerrufsbelehrung must say returns travel to NL.
+  address: MARKET.address,
   // Service area: 75km radius centred on Bussum/Gooi HQ
   geo: { lat: '52.2740', lng: '5.1611' },
   serviceArea: {

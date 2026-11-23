@@ -1,3 +1,4 @@
+import { slug } from '@/config/market';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -105,7 +106,7 @@ export default async function ModelPage({ params }: Props) {
       <section className={s.hero}>
         <div className={s.wrap}>
           <nav className={s.crumbs} aria-label="Kruimelpad">
-            <Link href="/">Webshop</Link> › <Link href={`/merk/${page.makeSlug}`}>{page.make}</Link> › <span>{page.model}</span>
+            <Link href="/">Webshop</Link> › <Link href={`/${slug('merk')}/${page.makeSlug}`}>{page.make}</Link> › <span>{page.model}</span>
           </nav>
           <div className={s.heroGrid}>
             <div>
@@ -165,7 +166,7 @@ export default async function ModelPage({ params }: Props) {
           ))}
         </section>
 
-        <p className={s.back}><Link href={`/merk/${page.makeSlug}`}>← Alle sleutels voor {page.make}</Link></p>
+        <p className={s.back}><Link href={`/${slug('merk')}/${page.makeSlug}`}>← Alle sleutels voor {page.make}</Link></p>
       </div>
     </div>
   );

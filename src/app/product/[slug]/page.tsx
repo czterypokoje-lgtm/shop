@@ -1,3 +1,4 @@
+import { MARKET, slug as marketSlug, alternatesFor } from '@/config/market';
 import { withBase } from '@/lib/base';
 import React from 'react';
 import ProductReviews from '@/components/webshop/ProductReviews';
@@ -61,7 +62,7 @@ export async function generateMetadata(
   return {
     title: { absolute: `${entry.titleNl} | Autosleutel24` },
     description,
-    alternates: { canonical: url },
+    alternates: { canonical: url, languages: alternatesFor(['product'], `/${entry.urlSlug}`) },
     // Workshop stock stays for sale but out of the index (see src/lib/focus.ts).
     ...(isConsumerProduct(entry) ? {} : { robots: { index: false, follow: true } }),
     openGraph: {
@@ -84,7 +85,7 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
     notFound();
   }
   // Any other spelling of the URL resolves to the one public URL.
-  if (resolvedParams.slug !== entry.urlSlug) permanentRedirect(`/product/${entry.urlSlug}`);
+  if (resolvedParams.slug !== entry.urlSlug) permanentRedirect(`/${marketSlug('product')}/${entry.urlSlug}`);
 
   /*
    * The battery that belongs in this key, looked up in our own catalogue.
@@ -160,7 +161,7 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
     offers: sellPrice
       ? {
           '@type': 'Offer',
-          url: `${SITE_CONFIG.domain}/product/${entry.urlSlug}`,
+          url: `${SITE_CONFIG.domain}/${marketSlug('product')}/${entry.urlSlug}`,
           priceCurrency: 'EUR',
           price: sellPrice.toFixed(2),
           availability: entry.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
@@ -174,7 +175,13 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
               value: sellPrice >= FREE_SHIPPING_FROM ? 0 : SHIPPING_COST,
               currency: 'EUR',
             },
-            shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'NL' },
+            /*
+             * Where we actually ship, per market. This said 'NL' on every
+             * build: a German shop telling Google it delivers to the
+             * Netherlands is a Merchant Center mismatch against the price and
+             * currency on the same page.
+             */
+            shippingDestination: { '@type': 'DefinedRegion', addressCountry: MARKET.areaServed.identifier },
             deliveryTime: {
               '@type': 'ShippingDeliveryTime',
               // Same as Merchant Center: A-Key hands over in 1–2 working days, the carrier needs 2–3 (3–5 in total).
@@ -184,7 +191,8 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
           },
           hasMerchantReturnPolicy: {
             '@type': 'MerchantReturnPolicy',
-            applicableCountry: 'NL',
+            // The country the buyer is in, not where the parcel returns to.
+            applicableCountry: MARKET.areaServed.identifier,
             returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
             merchantReturnDays: 14,
             returnMethod: 'https://schema.org/ReturnByMail',
@@ -252,7 +260,7 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
               {entry.category && (
                 <>
                   <Link
-                    href={`/categorie/${entry.category}`}
+                    href={`/${marketSlug('categorie')}/${entry.category}`}
                     style={{ color: '#64748b', textDecoration: 'none' }}
                   >
                     {facetLabel('category', entry.category)}

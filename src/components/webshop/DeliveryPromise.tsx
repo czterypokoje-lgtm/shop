@@ -1,9 +1,16 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { MARKET } from '@/config/market';
+import { t } from '@/i18n';
 
-const DAYS = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'];
-const MONTHS = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+/*
+ * Day and month names come from the platform rather than a hand-written list:
+ * the same code then reads "woensdag 12 november" in Dutch and
+ * "Mittwoch, 12. November" in German without a second table to keep in step.
+ */
+const LONG = new Intl.DateTimeFormat(MARKET.inLanguage, { weekday: 'long', day: 'numeric', month: 'long' });
+const SHORT = new Intl.DateTimeFormat(MARKET.inLanguage, { weekday: 'long', day: 'numeric' });
 
 /** Add n working days, skipping weekends. Dutch public holidays are not modelled. */
 function addWorkingDays(from: Date, n: number) {
@@ -16,7 +23,7 @@ function addWorkingDays(from: Date, n: number) {
   return d;
 }
 
-const fmt = (d: Date) => `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+const fmt = (d: Date) => LONG.format(d);
 
 /**
  * The delivery promise, as a date.
@@ -46,12 +53,12 @@ export default function DeliveryPromise({ inStock }: { inStock: boolean }) {
     const to = addWorkingDays(now, 5);
     setRange(
       from.getMonth() === to.getMonth()
-        ? `${DAYS[from.getDay()]} ${from.getDate()} en ${fmt(to)}`
-        : `${fmt(from)} en ${fmt(to)}`
+        ? `${SHORT.format(from)} ${t('title.and')} ${fmt(to)}`
+        : `${fmt(from)} ${t('title.and')} ${fmt(to)}`
     );
   }, [inStock]);
 
-  if (!inStock) return <>Uitverkocht</>;
-  if (!range) return <>Op voorraad · levertijd 3–5 werkdagen</>;
-  return <>Op voorraad · bezorgd tussen {range}</>;
+  if (!inStock) return <>{t('shop.soldOut')}</>;
+  if (!range) return <>{t('del.inStock')} · {t('home.delivery')}</>;
+  return <>{t('del.inStock')} · {t('del.between')} {range}</>;
 }

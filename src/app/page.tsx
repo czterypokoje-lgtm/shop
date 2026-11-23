@@ -1,3 +1,7 @@
+import { t } from '@/i18n';
+import { SITE_CONFIG } from '@/config/site.config';
+import { alternatesFor } from '@/config/market';
+import { categoryLabel } from '@/lib/catalog';
 import React from 'react';
 import WebshopHero from '@/components/webshop/WebshopHero';
 import CategoryGrid from '@/components/webshop/CategoryGrid';
@@ -21,10 +25,9 @@ export const revalidate = 300;
 export const metadata = {
   // Not "OEM": this catalogue is aftermarket throughout, and the title is
   // the first place a customer is told what they are buying.
-  title: 'Autosleutel24 Webshop — autosleutels, behuizingen & printplaten',
-  description:
-    'Vind de juiste autosleutel, behuizing of printplaat voor uw auto. Filter op frequentie, ' +
-    'transponder en sleutelbaard. Bestel online voor minder dan de dealerprijs.',
+  title: t('meta.home.title'),
+  description: t('meta.home.desc'),
+  alternates: { canonical: SITE_CONFIG.domain, languages: alternatesFor([]) },
 };
 
 export default async function WebshopPage() {
@@ -70,7 +73,7 @@ export default async function WebshopPage() {
         three blocks that were empty or editorial made a catalogue of 924
         articles read as though it had eight.
       */}
-      <ProductRow category="afstandsbedieningen" title="Autosleutels met afstandsbediening" cover="/images/brand/cover-afstandsbedieningen.webp" tagline="Complete sleutel: behuizing, elektronica en baard." />
+      <ProductRow category="afstandsbedieningen" title={categoryLabel('afstandsbedieningen')} cover="/images/brand/cover-afstandsbedieningen.webp" tagline="Complete sleutel: behuizing, elektronica en baard." />
 
       <ProductRow category="behuizingen" title="Sleutelbehuizingen" cover="/images/brand/cover-behuizingen.webp" tagline="Versleten of kapot? Uw elektronica in een nieuwe behuizing." />
 

@@ -1,4 +1,5 @@
 import React from 'react';
+import { t } from '@/i18n';
 import type { ShopProduct } from '@/lib/shopCatalog';
 
 /**
@@ -25,21 +26,17 @@ function boxContents(product: ShopProduct): string[] {
 
   switch (product.category) {
     case 'behuizingen':
-      return [`1x ${title}`, 'Losse behuizing — zonder elektronica, transponder of batterij'];
+      return [`1x ${title}`, t('prod.box.shell')];
     case 'printplaten':
-      return [`1x ${title}`, 'Losse printplaat — zonder behuizing en zonder sleutelbaard'];
+      return [`1x ${title}`, t('prod.box.pcb')];
     case 'sleutelbaarden':
-      return [`1x ${title}`, 'Ongefreesde sleutelbaard — moet op uw slot worden gefreesd'];
+      return [`1x ${title}`, t('prod.box.blade')];
     case 'transponders':
-      return [`1x ${title}`, 'Losse transponder — moet op uw auto worden ingeleerd'];
+      return [`1x ${title}`, t('prod.box.transponder')];
     case 'noodsleutels':
       return [`1x ${title}`];
     default:
-      return [
-        `1x ${title}`,
-        'Batterij geplaatst',
-        'Moet op uw auto worden ingeleerd (programmeren)',
-      ];
+      return [`1x ${title}`, t('prod.box.battery'), t('prod.box.toLearn')];
   }
 }
 
@@ -47,15 +44,13 @@ function boxContents(product: ShopProduct): string[] {
 function programmingAnswer(product: ShopProduct): string {
   switch (product.category) {
     case 'behuizingen':
-      return 'Nee. U zet de elektronica uit uw huidige sleutel over in deze behuizing; ' +
-        'de auto merkt geen verschil. Alleen de sleutelbaard moet nog worden gefreesd.';
+      return t('prod.prog.shell');
     case 'sleutelbaarden':
-      return 'Nee, maar de baard moet wel op uw slot worden gefreesd.';
+      return t('prod.prog.blade');
     case 'printplaten':
-      return 'Ja. Een printplaat is nieuwe elektronica en moet op uw auto worden ingeleerd.';
+      return t('prod.prog.pcb');
     default:
-      return 'Ja. De transponder in deze sleutel moet op uw auto worden ingeleerd door ' +
-        'een specialist. Wij doen dat ter plaatse, of u laat het elders doen.';
+      return t('prod.prog.key');
   }
 }
 
@@ -78,7 +73,7 @@ export default function ProductAccordions({ product }: { product: ShopProduct })
       {/* Specificaties */}
       <details style={containerStyle} open>
         <summary className="faq-question" style={{ padding: '1.5rem', background: '#fff', borderBottom: '1px solid #f1f5f9' }}>
-          <h2 style={titleStyle}>Specificaties</h2>
+          <h2 style={titleStyle}>{t('prod.specs')}</h2>
           <svg className="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <polyline points="6 9 12 15 18 9"></polyline>
           </svg>
@@ -101,16 +96,11 @@ export default function ProductAccordions({ product }: { product: ShopProduct })
               </tbody>
             </table>
           ) : (
-            <p style={{ color: '#475569', margin: 0 }}>
-              Onze leverancier publiceert voor dit artikel geen technische specificaties.
-              Bel of app ons met uw kenteken — dan zoeken wij uit welke uitvoering u nodig heeft.
-            </p>
+            <p style={{ color: '#475569', margin: 0 }}>{t('prod.noSpecs')}</p>
           )}
 
           <p style={{ marginTop: '1.25rem', marginBottom: 0, fontSize: '0.85rem', color: '#64748b' }}>
-            Specificaties zoals opgegeven door de fabrikant. Twijfelt u of dit de juiste
-            uitvoering is? Vergelijk de frequentie en de transponder met uw huidige sleutel,
-            of stuur ons uw kenteken.
+            {t('prod.specsNote')}
           </p>
         </div>
       </details>
@@ -118,7 +108,7 @@ export default function ProductAccordions({ product }: { product: ShopProduct })
       {/* Beschrijving */}
       <details style={containerStyle}>
         <summary className="faq-question" style={{ padding: '1.5rem', background: '#fff', borderBottom: '1px solid #f1f5f9' }}>
-          <h2 style={titleStyle}>Productinformatie</h2>
+          <h2 style={titleStyle}>{t('prod.productInfo')}</h2>
           <svg className="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <polyline points="6 9 12 15 18 9"></polyline>
           </svg>
@@ -141,7 +131,7 @@ export default function ProductAccordions({ product }: { product: ShopProduct })
               {product.content.vehicles.length > 0 && (
                 <div style={{ marginTop: '1.5rem' }}>
                   <h3 style={{ fontSize: '.78rem', fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase', color: '#64748b', margin: '0 0 1rem' }}>
-                    Geschikt voor
+                    {t('title.fitsFor')}
                   </h3>
 
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: '1.25rem 2rem' }}>
@@ -167,7 +157,7 @@ export default function ProductAccordions({ product }: { product: ShopProduct })
               {product.content.chips.length > 0 && (
                 <div style={{ marginTop: '1.5rem' }}>
                   <h3 style={{ fontSize: '.78rem', fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase', color: '#64748b', margin: '0 0 .6rem' }}>
-                    Ondersteunde chips
+                    {t('prod.chips')}
                   </h3>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '.35rem' }}>
                     {product.content.chips.map((chip) => (
@@ -193,7 +183,7 @@ export default function ProductAccordions({ product }: { product: ShopProduct })
             />
           ) : (
             <p style={{ color: '#1a1a1a', fontSize: '0.95rem', lineHeight: 1.7, margin: 0 }}>
-              Geen uitgebreide beschrijving beschikbaar voor dit product.
+              {t('prod.noDescription')}
             </p>
           )}
 
@@ -207,7 +197,7 @@ export default function ProductAccordions({ product }: { product: ShopProduct })
           {(product.supplierNote?.length ?? 0) > 0 && (
             <div style={{ marginTop: '1.5rem', paddingTop: '1.25rem', borderTop: '1px solid #e2e8f0' }}>
               <p style={{ fontSize: '0.8rem', fontWeight: 700, color: '#64748b', margin: '0 0 .5rem', textTransform: 'uppercase', letterSpacing: '.04em' }}>
-                Goed om te weten
+                {t('prod.goodToKnow')}
               </p>
               <ul lang="de" style={{ margin: 0, paddingLeft: '1.1rem', color: '#475569', fontSize: '0.88rem', lineHeight: 1.6 }}>
                 {product.supplierNote!.map((line) => (
@@ -215,7 +205,7 @@ export default function ProductAccordions({ product }: { product: ShopProduct })
                 ))}
               </ul>
               <p style={{ fontSize: '0.8rem', color: '#64748b', margin: '.75rem 0 0' }}>
-                Vragen over de specificaties? Bel of app ons — wij lezen het voor u na.
+                {t('prod.specsAsk')}
               </p>
             </div>
           )}
@@ -225,7 +215,7 @@ export default function ProductAccordions({ product }: { product: ShopProduct })
       {/* Wat zit er in de doos */}
       <details style={containerStyle}>
         <summary className="faq-question" style={{ padding: '1.5rem', background: '#fff', borderBottom: '1px solid #f1f5f9' }}>
-          <h2 style={titleStyle}>Wat zit er in de doos</h2>
+          <h2 style={titleStyle}>{t('prod.inTheBox')}</h2>
           <svg className="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <polyline points="6 9 12 15 18 9"></polyline>
           </svg>
@@ -235,7 +225,7 @@ export default function ProductAccordions({ product }: { product: ShopProduct })
             {boxContents(product).map((line) => (
               <li key={line}>{line}</li>
             ))}
-            <li>12 maanden garantie</li>
+            <li>{t('prod.warranty')}</li>
           </ul>
         </div>
       </details>
@@ -243,7 +233,7 @@ export default function ProductAccordions({ product }: { product: ShopProduct })
       {/* Q&A */}
       <details style={containerStyle}>
         <summary className="faq-question" style={{ padding: '1.5rem', background: '#fff', borderBottom: '1px solid #f1f5f9' }}>
-          <h2 style={titleStyle}>Veelgestelde vragen</h2>
+          <h2 style={titleStyle}>{t('advice.faq')}</h2>
           <svg className="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <polyline points="6 9 12 15 18 9"></polyline>
           </svg>
@@ -251,7 +241,7 @@ export default function ProductAccordions({ product }: { product: ShopProduct })
         <div style={{ padding: '2rem' }}>
           <div style={{ marginBottom: '1.5rem' }}>
             <h3 style={{ fontWeight: 700, color: '#0f172a', marginBottom: '0.25rem', fontSize: '1rem' }}>
-              Moet dit artikel nog geprogrammeerd worden?
+              {t('prod.q.programming')}
             </h3>
             <p style={{ fontSize: '0.95rem', color: '#334155', margin: 0 }}>{programmingAnswer(product)}</p>
           </div>
@@ -259,23 +249,20 @@ export default function ProductAccordions({ product }: { product: ShopProduct })
           {product.frequency && (
             <div style={{ marginBottom: '1.5rem' }}>
               <h3 style={{ fontWeight: 700, color: '#0f172a', marginBottom: '0.25rem', fontSize: '1rem' }}>
-                Hoe weet ik of {product.frequency} de juiste frequentie is?
+                {t('prod.q.freqPre')} {product.frequency} {t('prod.q.freqPost')}
               </h3>
               <p style={{ fontSize: '0.95rem', color: '#334155', margin: 0 }}>
-                De frequentie staat meestal op de printplaat in uw huidige sleutel, of in het
-                typegoedkeuringsnummer op de achterkant. Wijkt hij af, dan werkt de
-                afstandsbediening niet — stuur ons bij twijfel uw kenteken.
+                {t('prod.a.freq')}
               </p>
             </div>
           )}
 
           <div>
             <h3 style={{ fontWeight: 700, color: '#0f172a', marginBottom: '0.25rem', fontSize: '1rem' }}>
-              Kan ik dit ook door jullie laten monteren?
+              {t('prod.q.service')}
             </h3>
             <p style={{ fontSize: '0.95rem', color: '#334155', margin: 0 }}>
-              Ja. Kies bij het bestellen voor een monteurbezoek; wij komen naar u toe en
-              programmeren de sleutel ter plaatse op uw auto.
+              {t('prod.a.service')}
             </p>
           </div>
         </div>

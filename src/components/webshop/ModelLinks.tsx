@@ -1,3 +1,4 @@
+import { slug } from '@/config/market';
 import Link from 'next/link';
 import { getShopProducts } from '@/lib/shopCatalog';
 import { modelPages } from '@/lib/models';
@@ -18,7 +19,7 @@ export default async function ModelLinks({ make }: { make: string }) {
       <ul>
         {models.map((m) => (
           <li key={m.modelSlug}>
-            <Link href={`/merk/${m.makeSlug}/${m.modelSlug}`}>
+            <Link href={`/${slug('merk')}/${m.makeSlug}/${m.modelSlug}`}>
               {m.model} <span>{m.products.length}</span>
             </Link>
           </li>

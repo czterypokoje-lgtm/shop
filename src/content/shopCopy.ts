@@ -15,7 +15,7 @@ export interface PageCopy {
 const CHECK_FIRST =
   'Twijfelt u welke u nodig heeft? Stuur een foto van uw huidige sleutel via WhatsApp, dan zoeken wij het juiste artikelnummer voor u op.';
 
-export const CATEGORY_COPY: Record<string, PageCopy> = {
+const CATEGORY_COPY_NL: Record<string, PageCopy> = {
   afstandsbedieningen: {
     intro:
       'Een complete afstandsbediening: behuizing, elektronica en sleutelbaard in één. Voor als uw sleutel kwijt of defect is, of als u een reservesleutel wilt.',
@@ -224,7 +224,7 @@ const brand = (make: string, blades: string, extra: string): PageCopy => ({
 const SHELL =
   'Is alleen de buitenkant versleten of gebroken, dan is een nieuwe behuizing de goedkoopste oplossing: u zet de printplaat over en de auto hoeft niet opnieuw geprogrammeerd te worden. Werkt de sleutel zelf niet meer, of bent u hem kwijt, kies dan een complete afstandsbediening.';
 
-export const BRAND_COPY: Record<string, PageCopy> = {
+const BRAND_COPY_NL: Record<string, PageCopy> = {
   Volkswagen: brand('Volkswagen', 'Veel Volkswagen-klapsleutels gebruiken het HU66-profiel; oudere modellen vaak een ID48-transponder.', SHELL),
   Audi: brand('Audi', 'Oudere Audi-klapsleutels gebruiken veelal het HU66-profiel, nieuwere modellen hebben een smart key.', SHELL),
   Seat: brand('Seat', 'Seat deelt veel sleutels met Volkswagen, vaak met het HU66-profiel.', SHELL),
@@ -249,3 +249,18 @@ export const BRAND_COPY: Record<string, PageCopy> = {
   Suzuki: brand('Suzuki', 'Suzuki-sleutels gebruiken onder meer het HU133R-profiel.', SHELL),
   Volvo: brand('Volvo', 'Volvo-sleutels verschillen sterk per generatie, van klapsleutel tot smart key.', SHELL),
 };
+
+/*
+ * Per market. The German set is written against German search demand rather
+ * than translated — see ./de/shopCopy.ts. The import below is a value import,
+ * but de/shopCopy.ts only imports the PageCopy *type* back from here, so the
+ * cycle is erased at compile time and there is none at runtime.
+ */
+import { MARKET_ID } from '@/config/market';
+import { CATEGORY_COPY_DE, BRAND_COPY_DE } from './de/shopCopy';
+
+export const CATEGORY_COPY: Record<string, PageCopy> =
+  MARKET_ID === 'de' ? CATEGORY_COPY_DE : CATEGORY_COPY_NL;
+
+export const BRAND_COPY: Record<string, PageCopy> =
+  MARKET_ID === 'de' ? BRAND_COPY_DE : BRAND_COPY_NL;

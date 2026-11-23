@@ -1,4 +1,5 @@
 'use client';
+import { t } from '@/i18n';
 import React, { useEffect, useRef, useState } from 'react';
 import { addToCart } from '@/lib/cart';
 
@@ -53,7 +54,7 @@ export default function AddToCartButton({
         minHeight: 44,
       }}
     >
-      {disabled ? 'Uitverkocht' : added ? 'Toegevoegd ✓' : 'In winkelmand'}
+      {disabled ? t('shop.soldOut') : added ? t('shop.added') : t('shop.addToCart')}
     </button>
   );
 }

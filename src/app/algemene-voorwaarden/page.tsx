@@ -1,11 +1,16 @@
+import { slug, MARKET_ID } from '@/config/market';
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SITE_CONFIG, isBtwConfigured } from '@/config/site.config';
 import { SHIPPING_COST, FREE_SHIPPING_FROM, VAT_RATE, formatPrice } from '@/lib/catalog';
+import { AGB_DE, LEGAL_UPDATED_DE } from '@/content/de/legal';
 
 /**
- * Algemene voorwaarden.
+ * Algemene voorwaarden — and, on the German build, the AGB that next.config.ts
+ * rewrites /agb onto. Different law, so the German text is its own (see
+ * src/content/de/legal.ts) rather than a translation; the Dutch page below is
+ * live and unchanged.
  *
  * The shop takes orders and, once a payment provider is connected, money — and
  * had no terms at all. BW 6:230m requires the trader's identity, the total
@@ -17,12 +22,20 @@ import { SHIPPING_COST, FREE_SHIPPING_FROM, VAT_RATE, formatPrice } from '@/lib/
  * or a number the code already applies; nothing is invented for effect.
  */
 
-export const metadata: Metadata = {
-  title: 'Algemene voorwaarden',
-  description:
-    'De voorwaarden waaronder Autosleutel24 autosleutels, onderdelen en montage aan huis levert.',
-  alternates: { canonical: `${SITE_CONFIG.domain}/algemene-voorwaarden` },
-};
+export const metadata: Metadata =
+  MARKET_ID === 'de'
+    ? {
+        title: 'Allgemeine Geschäftsbedingungen',
+        description:
+          'Die Bedingungen, zu denen wir Autoschlüssel, Gehäuse und Zubehör nach Deutschland liefern: Preise, Versand, Zahlung, Widerruf und Gewährleistung.',
+        alternates: { canonical: `${SITE_CONFIG.domain}/${slug('algemene-voorwaarden')}` },
+      }
+    : {
+        title: 'Algemene voorwaarden',
+        description:
+          'De voorwaarden waaronder Autosleutel24 autosleutels, onderdelen en montage aan huis levert.',
+        alternates: { canonical: `${SITE_CONFIG.domain}/algemene-voorwaarden` },
+      };
 
 const h2: React.CSSProperties = {
   fontSize: '1.2rem',
@@ -34,6 +47,44 @@ const h2: React.CSSProperties = {
 const p: React.CSSProperties = { color: '#334155', lineHeight: 1.7, margin: '0 0 1rem' };
 
 export default function TermsPage() {
+  return MARKET_ID === 'de' ? <AgbPage /> : <NlTermsPage />;
+}
+
+/** AGB, German build. Text lives in src/content/de/legal.ts. */
+function AgbPage() {
+  return (
+    <main style={{ background: '#fff' }}>
+      <section style={{ background: 'linear-gradient(135deg, #070e1a 0%, #0a1628 100%)', padding: '4rem 1.5rem', textAlign: 'center' }}>
+        <h1 style={{ color: '#fff', margin: 0, fontSize: 'clamp(1.6rem, 5vw, 2.4rem)' }}>
+          Allgemeine Geschäftsbedingungen
+        </h1>
+      </section>
+
+      <div style={{ maxWidth: 760, margin: '0 auto', padding: '2.5rem 1.25rem 5rem' }}>
+        {AGB_DE.map((sec, i) => (
+          <div key={sec.h}>
+            <h2 style={i === 0 ? { ...h2, marginTop: 0 } : h2}>{sec.h}</h2>
+            {sec.p.map((text, j) => (
+              <p key={j} style={{ ...p, whiteSpace: 'pre-line' }}>{text}</p>
+            ))}
+          </div>
+        ))}
+
+        <p style={{ ...p, marginTop: '0.5rem' }}>
+          <Link href="/widerrufsbelehrung" style={{ color: 'var(--shop-accent)' }}>
+            Zur vollständigen Widerrufsbelehrung
+          </Link>
+        </p>
+
+        <p style={{ ...p, marginTop: '2.5rem', fontSize: '.9rem', color: '#64748b' }}>
+          {LEGAL_UPDATED_DE}
+        </p>
+      </div>
+    </main>
+  );
+}
+
+function NlTermsPage() {
   return (
     <main style={{ background: '#fff' }}>
       <section style={{ background: 'linear-gradient(135deg, #070e1a 0%, #0a1628 100%)', padding: '4rem 1.5rem', textAlign: 'center' }}>
@@ -104,7 +155,7 @@ export default function TermsPage() {
           retour trekken wij de waardevermindering af. Wij mogen met terugbetalen wachten tot wij
           het artikel hebben ontvangen (BW 6:230r lid 4). Voor zakelijke klanten is herroeping
           uitgesloten. De volledige regeling staat op{' '}
-          <Link href="/verzending-en-retour" style={{ color: 'var(--shop-accent)' }}>verzending en retour</Link>.
+          <Link href={`/${slug('verzending-en-retour')}`} style={{ color: 'var(--shop-accent)' }}>verzending en retour</Link>.
         </p>
 
         <h2 style={h2}>7. Garantie en conformiteit</h2>

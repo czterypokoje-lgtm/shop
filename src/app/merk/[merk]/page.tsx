@@ -1,3 +1,4 @@
+import { slug as marketSlug } from '@/config/market';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import CatalogPage from '../../catalogus/page';
@@ -18,7 +19,7 @@ const makeFor = (slug: string) =>
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { merk } = await params;
   const make = makeFor(merk);
-  return make ? catalogMetadata({ ...(await searchParams), make }, `/merk/${merk}`) : {};
+  return make ? catalogMetadata({ ...(await searchParams), make }, `/${marketSlug('merk')}/${merk}`) : {};
 }
 
 export default async function BrandPage({ params, searchParams }: Props) {

@@ -1,3 +1,4 @@
+import { slug } from '@/config/market';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import InfoPage from '@/components/webshop/InfoPage';
@@ -30,7 +31,7 @@ export default function AboutPage() {
         <li>{a.street}, {a.postal} {a.city}</li>
         <li>{SITE_CONFIG.email} · {SITE_CONFIG.phone}</li>
       </ul>
-      <p>Op zoek naar een monteur die vandaag komt? Bekijk onze <a href="https://www.autosleutel24.nl">sleutelservice aan huis</a>. Of lees eerst ons <Link href="/advies">advies over autosleutels</Link>.</p>
+      <p>Op zoek naar een monteur die vandaag komt? Bekijk onze <a href="https://www.autosleutel24.nl">sleutelservice aan huis</a>. Of lees eerst ons <Link href={`/${slug('advies')}`}>advies over autosleutels</Link>.</p>
     </InfoPage>
   );
 }

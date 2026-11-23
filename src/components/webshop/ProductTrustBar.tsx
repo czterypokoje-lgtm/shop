@@ -1,3 +1,5 @@
+import { PAYMENT_METHODS } from '@/lib/payments';
+import { t } from '@/i18n';
 import { SITE_CONFIG } from '@/config/site.config';
 import { FREE_SHIPPING_FROM } from '@/lib/money';
 import { withBase } from '@/lib/base';
@@ -36,7 +38,7 @@ export default function ProductTrustBar() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className={styles.logo} src={withBase('/images/logos/ideal.svg')} alt="" />
         <span>
-          <strong className={styles.title}>Veilig betalen met iDEAL</strong>
+          <strong className={styles.title}>{t('shop.securePaymentWith')} {PAYMENT_METHODS[0]?.label}</strong>
           <span className={styles.sub}>Of creditcard · 14 dagen bedenktijd</span>
         </span>
       </div>

@@ -1,3 +1,5 @@
+import { t } from '@/i18n';
+import { slug, MARKET } from '@/config/market';
 import Link from 'next/link';
 import { CARRIERS, LOGOS } from '@/components/webshop/PaymentMethods';
 import ConsentPreferencesButton from '@/components/ConsentBanner/ConsentPreferencesButton';
@@ -31,25 +33,40 @@ const Logo = ({ id, label }: { id: string; label: string }) => (
   </li>
 );
 
+/*
+ * Hrefs go through slug() so the German build links straight to /kasse,
+ * /ratgeber and so on. Linking to the Dutch spelling would still resolve —
+ * the 301s in next.config.ts catch it — but every internal link would then
+ * cost a redirect hop, which is wasted crawl budget and a slower click.
+ */
 const SERVICE: [string, string][] = [
-  ['/bestellen', 'Hoe bestellen'],
-  ['/betaalmethoden', 'Betaalmethoden'],
-  ['/verzending-en-retour', 'Verzending & levertijd'],
-  ['/verzending-en-retour#retour', 'Retourneren (14 dagen)'],
-  ['/zakelijk-bestellen', 'Zakelijk bestellen'],
-  ['/offerte', 'Prijsaanvraag'],
-  ['/contact', 'Contact'],
-  ['/account', 'Zakelijk inloggen'],
+  [`/${slug('bestellen')}`, t('link.howToOrder')],
+  [`/${slug('betaalmethoden')}`, t('link.paymentMethods')],
+  [`/${slug('verzending-en-retour')}`, t('link.shipping')],
+  [`/${slug('verzending-en-retour')}#retour`, t('link.returns')],
+  [`/${slug('zakelijk-bestellen')}`, t('link.business')],
+  ['/offerte', t('link.quote')],
+  [`/${slug('contact')}`, t('link.contact')],
+  [`/${slug('account')}`, t('link.businessLogin')],
 ];
 const COMPANY: [string, string][] = [
-  ['/over-ons', 'Over ons'],
-  ['/catalogus', 'Alle producten'],
-  ['/merken', 'Merken'],
-  ['/advies', 'Advies & uitleg'],
-  ['/veelgestelde-vragen', 'Veelgestelde vragen'],
-  ['/algemene-voorwaarden', 'Algemene voorwaarden'],
-  ['/privacybeleid', 'Privacybeleid'],
-  ['/cookiebeleid', 'Cookiebeleid'],
+  [`/${slug('over-ons')}`, t('link.about')],
+  [`/${slug('catalogus')}`, t('link.allProducts')],
+  [`/${slug('merken')}`, t('link.brands')],
+  [`/${slug('advies')}`, t('link.advice')],
+  [`/${slug('veelgestelde-vragen')}`, t('link.faq')],
+  [`/${slug('algemene-voorwaarden')}`, t('link.terms')],
+  [`/${slug('privacybeleid')}`, t('link.privacy')],
+  [`/${slug('cookiebeleid')}`, t('link.cookies')],
+  /*
+   * §5 DDG requires the Impressum to be reachable from every page, and the
+   * Widerrufsbelehrung belongs beside it. Both routes exist only on the German
+   * build (they notFound() on the Dutch one), so they are added per market
+   * rather than translated into the Dutch list.
+   */
+  ...(MARKET.id === 'de'
+    ? ([['/impressum', t('link.imprint')], ['/widerrufsbelehrung', t('link.withdrawal')]] as [string, string][])
+    : []),
 ];
 
 export default function WebshopFooter() {
@@ -59,7 +76,7 @@ export default function WebshopFooter() {
       <div className={styles.inner}>
         <div className={styles.top}>
           <section>
-            <h4 className={styles.head}><Icon d={PHONE} />Wij zijn er voor u</h4>
+            <h4 className={styles.head}><Icon d={PHONE} />{t('footer.forYou')}</h4>
             <ul className={styles.contact}>
               <li>
                 <span className={styles.dot} aria-hidden="true" />
@@ -79,14 +96,14 @@ export default function WebshopFooter() {
                 <span className={styles.dot} aria-hidden="true" />
                 <div>
                   <a href={`mailto:${SITE_CONFIG.email}`}>{SITE_CONFIG.email}</a>
-                  <small>Voor bestellingen en retouren</small>
+                  <small>{t('footer.forOrders')}</small>
                 </div>
               </li>
             </ul>
           </section>
 
           <section>
-            <h4 className={styles.head}><Icon d={CAMERA} />Twijfelt u welke sleutel?</h4>
+            <h4 className={styles.head}><Icon d={CAMERA} />{t('footer.whichKey')}</h4>
             <div className={styles.promo}>
               <div className={styles.promoTile}>
                 <strong>Foto</strong>
@@ -109,8 +126,8 @@ export default function WebshopFooter() {
                 <small>{SITE_CONFIG.reviewCount} reviews</small>
               </div>
               <div>
-                <p>Onze klanten geven ons gemiddeld een <b>{SITE_CONFIG.rating.replace('.', ',')}</b>. Lees zelf wat zij over onze service zeggen.</p>
-                <a href={SITE_CONFIG.social.google} target="_blank" rel="noopener noreferrer" className={styles.outline}>Lees de reviews</a>
+                <p>{t('footer.rating')} <b>{SITE_CONFIG.rating.replace('.', ',')}</b>. Lees zelf wat zij over onze service zeggen.</p>
+                <a href={SITE_CONFIG.social.google} target="_blank" rel="noopener noreferrer" className={styles.outline}>{t('footer.readReviews')}</a>
               </div>
             </div>
           </section>
@@ -118,11 +135,11 @@ export default function WebshopFooter() {
 
         <div className={styles.bottomGrid}>
           <section>
-            <h4 className={styles.head}><Icon d={EURO} />Veilig betalen</h4>
+            <h4 className={styles.head}><Icon d={EURO} />{t('shop.securePayment')}</h4>
             <ul className={styles.tiles}>{payLogos.map((l) => <Logo key={l.id} {...l} />)}</ul>
           </section>
           <section>
-            <h4 className={styles.head}><Icon d={TRUCK} />Snel geleverd</h4>
+            <h4 className={styles.head}><Icon d={TRUCK} />{t('footer.fastDelivery')}</h4>
             <ul className={styles.tiles}>{CARRIERS.map((c) => <Logo key={c.id} {...c} />)}</ul>
             <p className={styles.note}>3–5 werkdagen · gratis vanaf €{FREE_SHIPPING_FROM} · met track &amp; trace</p>
           </section>
@@ -146,7 +163,7 @@ export default function WebshopFooter() {
             Deze webshop wordt geëxploiteerd door {SITE_CONFIG.fullName}, {SITE_CONFIG.address.street}, {SITE_CONFIG.address.postal} {SITE_CONFIG.address.city} (KvK {SITE_CONFIG.kvk}
             {SITE_CONFIG.btw ? ` · btw ${SITE_CONFIG.btw}` : ''}). De mobiele sleutelservice is van Autosleutel24 (KvK 42123555).
           </p>
-          <p>Alle prijzen incl. btw · <a href={SITE_CONFIG.social.facebook} target="_blank" rel="noopener noreferrer">Facebook</a> · <a href={SITE_CONFIG.social.instagram} target="_blank" rel="noopener noreferrer">Instagram</a></p>
+          <p>{t('footer.pricesInclVat')} · <a href={SITE_CONFIG.social.facebook} target="_blank" rel="noopener noreferrer">Facebook</a> · <a href={SITE_CONFIG.social.instagram} target="_blank" rel="noopener noreferrer">Instagram</a></p>
         </div>
       </div>
     </footer>

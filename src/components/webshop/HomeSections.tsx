@@ -1,3 +1,6 @@
+import { slug, slug as marketSlug } from '@/config/market';
+import { t } from '@/i18n';
+import { PAYMENT_METHODS } from '@/lib/payments';
 import { withBase } from '@/lib/base';
 import React from 'react';
 import Link from 'next/link';
@@ -14,10 +17,10 @@ type Products = Awaited<ReturnType<typeof getShopProducts>>;
 
 /* Every promise here is one the shop already makes elsewhere: 2-3 days, Mollie's methods, BW 6:230o. */
 const TRUST = [
-  { icon: 'truck', title: 'Levertijd 3–5 werkdagen', text: `Gratis verzending vanaf ${formatPrice(FREE_SHIPPING_FROM)}` },
-  { icon: 'chat', title: 'Hulp via WhatsApp', text: 'Twijfelt u welke sleutel past? Stuur een foto.' },
-  { icon: 'lock', title: 'Veilig betalen', text: 'iDEAL, Bancontact of creditcard' },
-  { icon: 'return', title: '14 dagen bedenktijd', text: 'Ongebruikt retour, geld terug' },
+  { icon: 'truck', title: t('home.delivery'), text: `${t('shop.freeShippingFrom')} ${formatPrice(FREE_SHIPPING_FROM)}` },
+  { icon: 'chat', title: t('home.whatsapp'), text: t('home.whatsapp.t') },
+  { icon: 'lock', title: t('shop.securePayment'), text: PAYMENT_METHODS.slice(0, 3).map((m) => m.label).join(', ') },
+  { icon: 'return', title: t('home.cooling'), text: t('home.cooling.t') },
 ];
 
 const ICON: Record<string, React.ReactNode> = {
@@ -57,12 +60,12 @@ export function HomeBrands({ products }: { products: Products }) {
     <section className={s.section}>
       <div className="container">
         <div className={s.head}>
-          <h2>Zoek op uw automerk</h2>
-          <Link href="/merken">Alle merken →</Link>
+          <h2>{t('home.searchByMake')}</h2>
+          <Link href={`/${slug('merken')}`}>{t('home.allBrands')}</Link>
         </div>
         <div className={s.brandRow}>
           {top.map(([make, n]) => (
-            <Link key={make} href={`/merk/${slugify(make)}`} className={s.brandCard}>
+            <Link key={make} href={`/${slug('merk')}/${slugify(make)}`} className={s.brandCard}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={withBase(`/images/brands/${slugify(make)}.webp`)} alt={`${make} auto`} width={320} height={200} loading="lazy" />
               <strong>{make}</strong>
@@ -70,7 +73,7 @@ export function HomeBrands({ products }: { products: Products }) {
             </Link>
           ))}
         </div>
-        <p className={s.credit}>Foto&apos;s: Wikimedia Commons (CC BY / CC BY-SA), bewerkt — <Link href="/merken#fotos">bronvermelding</Link></p>
+        <p className={s.credit}>Foto&apos;s: Wikimedia Commons (CC BY / CC BY-SA), bewerkt — <Link href={`/${slug('merken')}#fotos`}>bronvermelding</Link></p>
       </div>
     </section>
   );
@@ -83,8 +86,8 @@ export function HomeFavorites({ products }: { products: Products }) {
     <section className={s.section}>
       <div className="container">
         <div className={s.head}>
-          <h2>Meest gekozen door klanten</h2>
-          <Link href="/catalogus">Alles bekijken →</Link>
+          <h2>{t('home.mostChosen')}</h2>
+          <Link href={`/${slug('catalogus')}`}>{t('home.viewAll')}</Link>
         </div>
         <div className={s.fav}>
           <div className={s.favHero}>
@@ -109,9 +112,9 @@ export function HomeFavorites({ products }: { products: Products }) {
 }
 
 const GUIDES = [
-  { href: '/merken', img: withBase('/images/blog/autosleutel-kenteken-1.webp'), tag: 'Uitleg', title: 'Welke sleutel past op mijn auto?', text: 'Kies merk, model en bouwjaar — of zoek op kenteken.' },
+  { href: `/${marketSlug('merken')}`, img: withBase('/images/blog/autosleutel-kenteken-1.webp'), tag: 'Uitleg', title: 'Welke sleutel past op mijn auto?', text: 'Kies merk, model en bouwjaar — of zoek op kenteken.' },
   { href: '/offerte', img: withBase('/images/gallery/autosleutel_volkswagen_golf_reservesleutel_maarssen.webp'), tag: 'Service', title: 'Niet gevonden? Wij zoeken het voor u', text: 'Binnen één werkdag een prijs, vrijblijvend.' },
-  { href: '/verzending-en-retour', img: withBase('/images/gallery/autosleutel_toyota_corolla_reservesleutel_zeist.webp'), tag: 'Info', title: 'Verzending, retour en garantie', text: 'Zo werkt bestellen, terugsturen en garantie.' },
+  { href: `/${marketSlug('verzending-en-retour')}`, img: withBase('/images/gallery/autosleutel_toyota_corolla_reservesleutel_zeist.webp'), tag: 'Info', title: 'Verzending, retour en garantie', text: 'Zo werkt bestellen, terugsturen en garantie.' },
 ];
 
 export function HomeGuides() {

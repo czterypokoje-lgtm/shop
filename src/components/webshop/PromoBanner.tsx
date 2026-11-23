@@ -1,3 +1,4 @@
+import { slug } from '@/config/market';
 import { withBase } from '@/lib/base';
 import React from 'react';
 import Link from 'next/link';
@@ -53,7 +54,7 @@ export default async function PromoBanner() {
       >
         {offers.map(({ product, normal, discount }) => (
           <Link
-            href={`/product/${product.urlSlug}`}
+            href={`/${slug('product')}/${product.urlSlug}`}
             key={product.slug}
             style={{
               background: '#fff', borderRadius: 12, padding: '1rem',
@@ -93,7 +94,7 @@ export default async function PromoBanner() {
       </div>
 
       <div style={{ textAlign: 'center', marginTop: '1.5rem' }}>
-        <Link href="/aanbiedingen" style={{ color: 'var(--shop-accent)', fontWeight: 700, textDecoration: 'none' }}>
+        <Link href={`/${slug('aanbiedingen')}`} style={{ color: 'var(--shop-accent)', fontWeight: 700, textDecoration: 'none' }}>
           Alle aanbiedingen bekijken →
         </Link>
       </div>

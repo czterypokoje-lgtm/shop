@@ -9,19 +9,20 @@ import ChatButton from '@/components/ChatButton/ChatButton';
 import AdVisitBeacon from '@/components/Tracking/AdVisitBeacon';
 import WebshopNavigation from '@/components/webshop/WebshopNavigation';
 import WebshopFooter from '@/components/webshop/WebshopFooter';
-import { SITE_CONFIG, SHOP_INDEXABLE } from '@/config/site.config';
+import { SITE_CONFIG, SHOP_INDEXABLE, isBtwConfigured } from '@/config/site.config';
+import { MARKET } from '@/config/market';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.domain),
   title: {
-    template: '%s | Autosleutel24 Shop',
-    default: 'Autosleutels, behuizingen en afstandsbedieningen | Autosleutel24 Shop',
+    template: MARKET.metaTitleTemplate,
+    default: MARKET.metaTitleDefault,
   },
-  description: 'Autosleutels, sleutelbehuizingen, afstandsbedieningen en batterijen voor alle merken. Prijzen incl. btw, verzonden binnen 3–5 werkdagen.',
+  description: MARKET.metaDescription,
   openGraph: {
     type: 'website',
-    locale: 'nl_NL',
-    siteName: `${SITE_CONFIG.name} Shop`,
+    locale: MARKET.ogLocale,
+    siteName: `${MARKET.brandName} Shop`,
     images: [{ url: '/og-image.png', width: 1200, height: 630 }],
   },
   icons: {
@@ -47,16 +48,31 @@ const storeSchema = {
   '@context': 'https://schema.org',
   '@type': 'OnlineStore',
   '@id': `${SITE_CONFIG.domain}/#store`,
-  name: `${SITE_CONFIG.name} Shop`,
-  // The seller of record; the shop trades under the Autosleutel24 name.
+  name: `${MARKET.brandName} Shop`,
+  // The seller of record in both markets; the shop trades under a market brand name.
   legalName: SITE_CONFIG.fullName,
+  /*
+   * The Dutch chamber-of-commerce number, in both markets: CarKey24 has no
+   * German establishment and therefore no HRB number. propertyID says which
+   * register it is, so a German reader is not left to guess.
+   */
   identifier: { '@type': 'PropertyValue', propertyID: 'KvK', value: SITE_CONFIG.kvk },
   // One stock, shipped nationwide: no city pages, the whole country is the area.
-  areaServed: { '@type': 'Country', name: 'Nederland', identifier: 'NL' },
+  areaServed: { '@type': 'Country', name: MARKET.areaServed.name, identifier: MARKET.areaServed.identifier },
   url: SITE_CONFIG.domain,
   email: SITE_CONFIG.email,
   telephone: SITE_CONFIG.phoneTel,
-  ...(SITE_CONFIG.btw ? { vatID: SITE_CONFIG.btw } : {}),
+  /*
+   * Only a real number is ever emitted. SITE_CONFIG.btw is empty until
+   * CarKey24's own number is known, and the shape check keeps a half-filled
+   * placeholder out of structured data as well as off invoices.
+   */
+  ...(isBtwConfigured() ? { vatID: SITE_CONFIG.btw } : {}),
+  /*
+   * The registered Dutch address, unchanged for Germany. It is the §5 DDG
+   * seller identity and the returns address; inventing a German one would be
+   * false and would also break NAP consistency with the Google profile.
+   */
   address: {
     '@type': 'PostalAddress',
     streetAddress: SITE_CONFIG.address.street,
@@ -64,12 +80,21 @@ const storeSchema = {
     addressLocality: SITE_CONFIG.address.city,
     addressCountry: SITE_CONFIG.address.country,
   },
-  inLanguage: 'nl-NL',
+  /* Same desk, answering in the language of the market this build serves. */
+  contactPoint: {
+    '@type': 'ContactPoint',
+    contactType: 'customer support',
+    email: SITE_CONFIG.email,
+    telephone: SITE_CONFIG.phoneTel,
+    availableLanguage: [MARKET.htmlLang],
+    areaServed: MARKET.areaServed.identifier,
+  },
+  inLanguage: MARKET.inLanguage,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="nl">
+    <html lang={MARKET.htmlLang}>
       <head>
         <meta name="theme-color" content="#0d2137" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -106,12 +131,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         */}
         <Script id="ga4">
           {`
-            if (['www.autosleutel24.nl','autosleutel24.nl'].indexOf(location.hostname) !== -1) {
+            if (${JSON.stringify(MARKET.analyticsHosts)}.indexOf(location.hostname) !== -1) {
               var g = document.createElement('script'); g.async = true;
               g.src = 'https://www.googletagmanager.com/gtag/js?id=G-C4WR7TYCTV';
               document.head.appendChild(g);
               gtag('js', new Date());
-              gtag('config', 'G-C4WR7TYCTV', { content_group: 'webshop' });
+              gtag('config', 'G-C4WR7TYCTV', { content_group: '${MARKET.contentGroup}' });
               gtag('config', 'AW-18511036958');
             }
           `}

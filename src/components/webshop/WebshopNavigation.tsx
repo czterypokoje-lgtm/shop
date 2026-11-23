@@ -1,4 +1,5 @@
 'use client';
+import { slug } from '@/config/market';
 import { formatPrice, FREE_SHIPPING_FROM } from '@/lib/money';
 import { withBase } from '@/lib/base';
 import Link from 'next/link';
@@ -9,6 +10,7 @@ import { useState } from 'react';
 import { SITE_CONFIG } from '@/config/site.config';
 
 import { MENU, TOP_BRANDS } from '@/components/webshop/shopMenu';
+import { t } from '@/i18n';
 import { slugify } from '@/lib/utils';
 
 
@@ -92,11 +94,11 @@ export default function WebshopNavigation() {
           * query. It used to hold state and nothing else: typing an article code
           * and pressing the button did nothing at all.
           */}
-        <form action={withBase("/zoeken")} method="get" className="shop-header-search">
+        <form action={withBase(`/${slug('zoeken')}`)} method="get" className="shop-header-search">
           <input 
             type="text" 
             name="q"
-            placeholder="Artikelcode, merk of omschrijving" 
+            placeholder={t('nav.search')} 
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             /* 16px minimum: any smaller and iOS Safari zooms the page in when
@@ -110,18 +112,18 @@ export default function WebshopNavigation() {
 
         {/* Right Icons */}
         <div className="shop-header-actions">
-          <Link href="/account" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.25rem', textDecoration: 'none', color: 'inherit' }}>
+          <Link href={`/${slug('account')}`} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.25rem', textDecoration: 'none', color: 'inherit' }}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-            <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Account</span>
+            <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{t('nav.account')}</span>
           </Link>
-          <Link href="/winkelmand" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.25rem', textDecoration: 'none', color: 'var(--shop-accent)' }}>
+          <Link href={`/${slug('winkelmand')}`} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.25rem', textDecoration: 'none', color: 'var(--shop-accent)' }}>
             <div style={{ position: 'relative' }}>
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
               {cartCount > 0 && (
                 <span style={{ position: 'absolute', top: '-6px', right: '-8px', background: 'var(--shop-accent)', color: '#fff', fontSize: '0.7rem', fontWeight: 800, borderRadius: '50%', width: '18px', height: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{cartCount}</span>
               )}
             </div>
-            <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Winkelmand</span>
+            <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{t('nav.cart')}</span>
           </Link>
         </div>
       </div>
@@ -148,8 +150,8 @@ export default function WebshopNavigation() {
             className="shop-expert-photo"
           />
           <span className="shop-expert-text">
-            <strong>Bel of app ons</strong>
-            <span>met een expert zoals Berkan</span>
+            <strong>{t('nav.callUs')}</strong>
+            <span>{t('nav.expert')}</span>
           </span>
           <svg className="shop-expert-caret" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
             <polyline points="6 9 12 15 18 9" />
@@ -165,7 +167,7 @@ export default function WebshopNavigation() {
           <div className="shop-expert-panel-inner">
           <a href={`tel:${SITE_CONFIG.phoneTel}`} className="shop-expert-action">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
-            <span><strong>{SITE_CONFIG.phone}</strong> · 24/7 bereikbaar</span>
+            <span><strong>{SITE_CONFIG.phone}</strong> · {t('nav.reachable')}</span>
           </a>
           <a
             href={`https://wa.me/${SITE_CONFIG.whatsapp}`}
@@ -174,7 +176,7 @@ export default function WebshopNavigation() {
             className="shop-expert-action"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
-            <span>WhatsApp — stuur uw kenteken, wij zoeken het uit</span>
+            <span>{t('nav.waHelp')}</span>
           </a>
           </div>
         </div>
@@ -184,7 +186,7 @@ export default function WebshopNavigation() {
           FREE_SHIPPING_FROM. Delivery-time text dropped on request — the
           threshold itself stays. */}
       <div className="shop-shipping-bar">
-        Gratis verzending vanaf {formatPrice(FREE_SHIPPING_FROM)}
+        {t('shop.freeShippingFrom')} {formatPrice(FREE_SHIPPING_FROM)}
       </div>
 
       {/*
@@ -218,7 +220,7 @@ export default function WebshopNavigation() {
                         {TOP_BRANDS.map(({ make, count }) => (
                           <Link
                             key={make}
-                            href={`/merk/${slugify(make)}`}
+                            href={`/${slug('merk')}/${slugify(make)}`}
                             className="shop-nav-brand"
                           >
                             {make}
@@ -226,7 +228,7 @@ export default function WebshopNavigation() {
                           </Link>
                         ))}
                       </div>
-                      <Link href="/merken" className="shop-nav-all">
+                      <Link href={`/${slug('merken')}`} className="shop-nav-all">
                         Alle merken bekijken →
                       </Link>
                     </>
@@ -253,7 +255,7 @@ export default function WebshopNavigation() {
                         ))}
                       </div>
                       <Link href={group.href} className="shop-nav-all">
-                        Alles in {group.label.toLowerCase()} →
+                        {t('nav.allIn')} {group.label.toLowerCase()} →
                       </Link>
                     </>
                   )}
@@ -263,8 +265,8 @@ export default function WebshopNavigation() {
           ))}
 
           <li className="shop-nav-item">
-            <Link href="/aanbiedingen" className="shop-nav-link shop-nav-link-accent">
-              Aanbiedingen
+            <Link href={`/${slug('aanbiedingen')}`} className="shop-nav-link shop-nav-link-accent">
+              {t('nav.offers')}
             </Link>
           </li>
         </ul>
@@ -272,7 +274,7 @@ export default function WebshopNavigation() {
 
       <label className="shop-menu-scrim" htmlFor="shop-menu-toggle" aria-hidden="true" />
 
-      <nav className="shop-menu" aria-label="Hoofdmenu">
+      <nav className="shop-menu" aria-label={t('nav.menu')}>
         <div className="shop-menu-head">
           <strong>Menu</strong>
           <label className="shop-menu-close" htmlFor="shop-menu-toggle" aria-label="Menu sluiten">✕</label>
@@ -298,7 +300,7 @@ export default function WebshopNavigation() {
                 <span>{group.label}</span>
               </summary>
               {group.variant === 'brands' ? (
-                <Link href="/merken" className="shop-menu-link" onClick={() => setMenuOpen(false)}>
+                <Link href={`/${slug('merken')}`} className="shop-menu-link" onClick={() => setMenuOpen(false)}>
                   Alle merken
                 </Link>
               ) : (
@@ -317,15 +319,15 @@ export default function WebshopNavigation() {
             </details>
           ))}
 
-          <Link href="/aanbiedingen" className="shop-menu-link" onClick={() => setMenuOpen(false)}>
-            Aanbiedingen
+          <Link href={`/${slug('aanbiedingen')}`} className="shop-menu-link" onClick={() => setMenuOpen(false)}>
+            {t('nav.offers')}
           </Link>
 
           <p className="shop-menu-label">Mijn gegevens</p>
-          <Link href="/winkelmand" className="shop-menu-link" onClick={() => setMenuOpen(false)}>
+          <Link href={`/${slug('winkelmand')}`} className="shop-menu-link" onClick={() => setMenuOpen(false)}>
             Winkelmand{cartCount > 0 ? ` (${cartCount})` : ''}
           </Link>
-          <Link href="/account" className="shop-menu-link" onClick={() => setMenuOpen(false)}>
+          <Link href={`/${slug('account')}`} className="shop-menu-link" onClick={() => setMenuOpen(false)}>
             Zakelijk account
           </Link>
 
@@ -341,7 +343,7 @@ export default function WebshopNavigation() {
           >
             WhatsApp ons
           </a>
-          <Link href="/verzending-en-retour" className="shop-menu-link" onClick={() => setMenuOpen(false)}>
+          <Link href={`/${slug('verzending-en-retour')}`} className="shop-menu-link" onClick={() => setMenuOpen(false)}>
             Verzending &amp; retour
           </Link>
         </div>

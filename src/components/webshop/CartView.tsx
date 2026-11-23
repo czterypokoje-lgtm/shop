@@ -1,5 +1,7 @@
 'use client';
 
+import { slug, MARKET } from '@/config/market';
+import { t } from '@/i18n';
 import React, { useSyncExternalStore, useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import styles from './CartView.module.css';
@@ -70,9 +72,9 @@ export default function CartView({ products }: { products: Slim[] }) {
   if (!totals.lines.length) {
     return (
       <div className={styles.empty}>
-        <p className={styles.emptyTitle}>Uw winkelmand is leeg</p>
-        <p className={styles.emptyText}>Zoek het onderdeel dat op uw auto past — filter op automerk of zoek op artikelcode.</p>
-        <Link href="/catalogus" className={styles.primary}>Naar de catalogus</Link>
+        <p className={styles.emptyTitle}>{t('cart.empty.title')}</p>
+        <p className={styles.emptyText}>{t('cart.empty.text')}</p>
+        <Link href={`/${slug('catalogus')}`} className={styles.primary}>{t('shop.toCatalogue')}</Link>
       </div>
     );
   }
@@ -91,7 +93,7 @@ export default function CartView({ products }: { products: Slim[] }) {
             </div>
 
             <div className={styles.body}>
-              <Link href={`/product/${l.slug}`} className={styles.name}>{l.title}</Link>
+              <Link href={`/${slug('product')}/${l.slug}`} className={styles.name}>{l.title}</Link>
               <div className={styles.service}>
                 {SERVICE_LABEL[l.service]}
                 {l.serviceSurcharge > 0 && ` — ${formatPrice(l.serviceSurcharge)}`}
@@ -99,15 +101,14 @@ export default function CartView({ products }: { products: Slim[] }) {
 
               {l.requiresProgramming && l.service === 'product_only' && (
                 <div className={styles.warn}>
-                  Let op: deze sleutel moet nog op uw auto worden ingeleerd. Zonder programmering
-                  opent hij wel, maar start de auto niet.{' '}
-                  <Link href={`/product/${l.slug}`}>Laat het ons doen</Link>
+                  {t('cart.needsProgramming')}{' '}
+                  <Link href={`/${slug('product')}/${l.slug}`}>{t('cart.letUsDoIt')}</Link>
                 </div>
               )}
 
               <div className={styles.controls}>
                 <label>
-                  Aantal{' '}
+                  {t('cart.quantity')}{' '}
                   <select
                     value={l.quantity}
                     onChange={(e) => setQuantity(l.slug, l.service as ServiceOption, Number(e.target.value))}
@@ -116,7 +117,7 @@ export default function CartView({ products }: { products: Slim[] }) {
                   </select>
                 </label>
                 <button type="button" className={styles.remove} onClick={() => removeLine(l.slug, l.service as ServiceOption)}>
-                  Verwijderen
+                  {t('cart.remove')}
                 </button>
               </div>
             </div>
@@ -127,24 +128,26 @@ export default function CartView({ products }: { products: Slim[] }) {
       </ul>
 
       <aside className={styles.summary}>
-        <h2 className={styles.h2}>Overzicht</h2>
+        <h2 className={styles.h2}>{t('cart.summary')}</h2>
 
         <div className={styles.freeShip}>
-          <div className={styles.bar} role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label="Voortgang gratis verzending">
+          <div className={styles.bar} role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label={t('cart.freeShipProgress')}>
             <span style={{ width: `${progress}%` }} />
           </div>
-          <p>{toGo > 0 ? <>Nog <strong>{formatPrice(toGo)}</strong> tot gratis verzending</> : <strong>U krijgt gratis verzending</strong>}</p>
+          <p>{toGo > 0 ? <>{t('cart.toGoPre')} <strong>{formatPrice(toGo)}</strong> {t('cart.toGoPost')}</> : <strong>{t('cart.freeShipReached')}</strong>}</p>
         </div>
 
         <dl className={styles.totals}>
-          <div><dt>Subtotaal</dt><dd>{formatPrice(totals.subtotalInc)}</dd></div>
-          <div><dt>Verzending</dt><dd>{totals.shipping === 0 ? 'Gratis' : formatPrice(totals.shipping)}</dd></div>
-          <div className={styles.grand}><dt>Totaal</dt><dd>{formatPrice(totals.totalInc)}</dd></div>
-          <div className={styles.vat}><dt>waarvan btw (21%)</dt><dd>{formatPrice(totals.totalVat)}</dd></div>
+          <div><dt>{t('cart.subtotal')}</dt><dd>{formatPrice(totals.subtotalInc)}</dd></div>
+          <div><dt>{t('cart.shipping')}</dt><dd>{totals.shipping === 0 ? t('cart.free') : formatPrice(totals.shipping)}</dd></div>
+          <div className={styles.grand}><dt>{t('cart.total')}</dt><dd>{formatPrice(totals.totalInc)}</dd></div>
+          {/* The rate is read from the market, not written out: a German order
+              is still charged the Dutch rate below the EU threshold. */}
+          <div className={styles.vat}><dt>{t('cart.vatOf')} ({Math.round(MARKET.vatRate * 100)}%)</dt><dd>{formatPrice(totals.totalVat)}</dd></div>
         </dl>
 
-        <Link href="/afrekenen" className={styles.primary}>Afrekenen</Link>
-        <Link href="/catalogus" className={styles.secondary}>Verder winkelen</Link>
+        <Link href={`/${slug('afrekenen')}`} className={styles.primary}>{t('cart.checkout')}</Link>
+        <Link href={`/${slug('catalogus')}`} className={styles.secondary}>{t('cart.continue')}</Link>
       </aside>
     </div>
   );

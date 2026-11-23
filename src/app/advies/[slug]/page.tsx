@@ -1,3 +1,5 @@
+import { t } from '@/i18n';
+import { MARKET, slug } from '@/config/market';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -21,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: a.seoTitle,
     description: a.description,
-    alternates: { canonical: `${SITE_CONFIG.domain}/advies/${a.slug}` },
+    alternates: { canonical: `${SITE_CONFIG.domain}/${slug('advies')}/${a.slug}` },
     openGraph: { type: 'article', title: a.title, description: a.description },
   };
 }
@@ -48,7 +50,7 @@ export default async function AdviesArticle({ params }: { params: Promise<{ slug
   const products = (await getShopProducts()).filter((p) => p.category === cat && p.image && isConsumerProduct(p)).slice(0, 4);
 
   const base = SITE_CONFIG.domain;
-  const url = `${base}/advies/${a.slug}`;
+  const url = `${base}/${slug('advies')}/${a.slug}`;
   const jsonLd = [
     {
       '@context': 'https://schema.org',
@@ -64,8 +66,8 @@ export default async function AdviesArticle({ params }: { params: Promise<{ slug
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Webshop', item: base },
-        { '@type': 'ListItem', position: 2, name: 'Advies', item: `${base}/advies` },
+        { '@type': 'ListItem', position: 1, name: t('crumb.shop'), item: base },
+        { '@type': 'ListItem', position: 2, name: t('crumb.advice'), item: `${base}/${slug('advies')}` },
         { '@type': 'ListItem', position: 3, name: a.title, item: url },
       ],
     },
@@ -82,11 +84,11 @@ export default async function AdviesArticle({ params }: { params: Promise<{ slug
       <section className={s.hero}>
         <div className={`${s.wrap} ${s.narrow}`}>
           <nav className={s.crumbs} aria-label="Kruimelpad">
-            <Link href="/">Webshop</Link> › <Link href="/advies">Advies</Link> › <span>{a.title.split(':')[0]}</span>
+            <Link href="/">{t('crumb.shop')}</Link> › <Link href={`/${slug('advies')}`}>{t('crumb.advice')}</Link> › <span>{a.title.split(':')[0]}</span>
           </nav>
           <h1>{a.title}</h1>
           <p className={s.lead}>{a.intro}</p>
-          <p className={s.meta}>Bijgewerkt op {new Date(a.updated).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+          <p className={s.meta}>{t('advice.updated')} {new Date(a.updated).toLocaleDateString(MARKET.inLanguage, { day: 'numeric', month: 'long', year: 'numeric' })}</p>
         </div>
       </section>
 
@@ -134,7 +136,7 @@ export default async function AdviesArticle({ params }: { params: Promise<{ slug
 
       <div className={`${s.wrap} ${s.narrow}`}>
         <section className={s.faq}>
-          <h2>Veelgestelde vragen</h2>
+          <h2>{t('advice.faq')}</h2>
           {a.faq.map((f) => (
             <details key={f.q}>
               <summary>{f.q}</summary>
@@ -144,9 +146,9 @@ export default async function AdviesArticle({ params }: { params: Promise<{ slug
         </section>
 
         <section className={s.related}>
-          <h2>Meer advies</h2>
+          <h2>{t('advice.more')}</h2>
           <nav className={s.links}>
-            {ADVIES.filter((o) => o.slug !== a.slug).map((o) => <Link key={o.slug} href={`/advies/${o.slug}`}>{o.title.split(':')[0]}</Link>)}
+            {ADVIES.filter((o) => o.slug !== a.slug).map((o) => <Link key={o.slug} href={`/${slug('advies')}/${o.slug}`}>{o.title.split(':')[0]}</Link>)}
           </nav>
         </section>
       </div>

@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next';
 import { SITE_CONFIG, SHOP_INDEXABLE } from '@/config/site.config';
+import { slug } from '@/config/market';
 
 /*
  * Served at /webshop/robots.txt. Crawlers on www.autosleutel24.nl read the
@@ -13,7 +14,11 @@ export default function robots(): MetadataRoute.Robots {
   if (!SHOP_INDEXABLE) {
     return { rules: [{ userAgent: '*', disallow: '/' }], sitemap: `${SITE_CONFIG.domain}/sitemap.xml` };
   }
-  const privatePaths = ['/api/', '/winkelmand', '/afrekenen', '/bedankt', '/account', '/review/', '/zoeken'];
+  // Slug keys, not literals — the German build disallows /warenkorb, not /winkelmand.
+  const privatePaths = [
+    '/api/', '/review/',
+    ...['winkelmand', 'afrekenen', 'bedankt', 'account', 'zoeken'].map((k) => `/${slug(k)}`),
+  ];
   return {
     rules: [
       { userAgent: '*', allow: '/', disallow: privatePaths },

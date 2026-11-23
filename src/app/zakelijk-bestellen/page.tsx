@@ -1,3 +1,4 @@
+import { slug } from '@/config/market';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import InfoPage, { infoStyles as s } from '@/components/webshop/InfoPage';
@@ -30,7 +31,7 @@ export default function BusinessPage() {
         <li><b>Wij nemen contact op</b>Uw vaste contactpersoon belt of mailt u zo snel mogelijk.</li>
         <li><b>Bestellen</b>Via de webshop, of stuur uw lijst per e-mail of WhatsApp en ontvang een offerte.</li>
       </ol>
-      <p className={s.tip}><strong>Vakhandel: </strong>programmeerapparatuur, frezen, sleutelmachines en werkplaatsbenodigdheden vindt u onder <Link href="/categorie/accessoires">Vakhandel</Link>.</p>
+      <p className={s.tip}><strong>Vakhandel: </strong>programmeerapparatuur, frezen, sleutelmachines en werkplaatsbenodigdheden vindt u onder <Link href={`/${slug('categorie')}/accessoires`}>Vakhandel</Link>.</p>
       <p>
         <a className={s.wa} href={`mailto:${SITE_CONFIG.email}?subject=Zakelijk%20account%20aanvragen`}>Zakelijk account aanvragen</a>{' '}
         <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">of via WhatsApp</a>
