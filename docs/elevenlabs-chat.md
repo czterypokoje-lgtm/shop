@@ -20,14 +20,31 @@ de webshop verkoopt onderdelen, van CarKey24).
 - **Security → Allowlist:** voeg `www.autosleutel24.nl` en `autosleutel24.nl` toe.
 - **Authentication:** uit (publieke agent), anders kan de website-chat niet starten.
 
-## 2. Tool `zoek_product` (Webhook tool)
-- Methode: **GET**
-- URL: `https://www.autosleutel24.nl/webshop/api/agent/search`
-- Query parameter: `q` (string) — "Zoekterm: merk + model + soort, of artikelcode. Bijv. 'volkswagen golf behuizing' of 'FH162HU'."
-- Antwoord: tot 5 producten met titel, artikelcode, prijs incl. btw, passende modellen en link.
+## 2. Tools
+
+De volledige agent (bestellingen, retouren, overdracht, kennis) staat in de CRM-repo:
+`docs/webshop-agent.md`. Hier de twee producttools die in de shop wonen. Beide **POST**, Bearer
+**workspace secret `SHOP_AGENT_TOKEN`** (zelfde waarde als in Vercel van shop én CRM), en
+`conversation_id` = Dynamic Variable `{{system__conversation_id}}`.
+
+| Tool | URL | Body |
+|---|---|---|
+| `find_parts` | `https://www.autosleutel24.nl/webshop/api/agent/parts` | `plate` óf `make` + `model` (+ `year`), `key_type`, `buttons`, `conversation_id` |
+| `product_details` | `https://www.autosleutel24.nl/webshop/api/agent/product` | `slug` (uit `find_parts`), `conversation_id` |
+
+`find_parts` is dezelfde functie als de eigen chat (`lib/chat/tools.ts` → `lib/fitment.ts`): "fits" alleen als
+de leverancierslijst merk, model én een jaarbereik met deze auto noemt. Zeg `say` letterlijk; nooit "de auto
+start ermee".
+
+Limieten: per gesprek en per uur in totaal; in productie zonder Upstash weigeren de routes. Zonder
+`SHOP_AGENT_TOKEN` (of korter dan 24 tekens) antwoorden ze 503.
+
+`zoek_product` (`GET /webshop/api/agent/search`) is de oude zoektool zonder passingsoordeel: niet meer
+koppelen aan de agent; de route blijft bestaan voor bestaande configuraties.
 
 ## 3. Vercel (shop-project)
 - `NEXT_PUBLIC_ELEVENLABS_AGENT_ID` = de agent-id (begint met `agent_`). Daarna **Redeploy**.
+- `SHOP_AGENT_TOKEN` = dezelfde lange string als in de CRM en als workspace secret in ElevenLabs.
 - Zonder deze variabele is de Chat-knop onzichtbaar.
 
 ## 4. Gesprekken in de CRM
