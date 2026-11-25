@@ -54,7 +54,7 @@ const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')
 const KEY = { slug: 'k', title: 'Afstandsbediening voor Volkswagen 3 knoppen', quantity: 1 };
 const HOUSING = { slug: 'h', title: 'Sleutelbehuizing voor Peugeot en Opel', quantity: 1 };
 const categoryOf = (s: string) => ({ k: 'afstandsbedieningen', h: 'behuizingen' })[s] ?? null;
-const opts = (over = {}) => ({ categoryOf, linkSecret: SECRET, reviewUrl: (o: string) => `https://shop.test/review/${o}/t`, siteUrl: 'https://shop.test', ...over });
+const opts = (over = {}) => ({ categoryOf, linkSecret: SECRET, reviewUrl: (o: string) => `https://shop.test/review/${o}/t`, resumeUrl: (o: string) => `https://shop.test/bestelling/${o}/t/hervatten`, siteUrl: 'https://shop.test', ...over });
 
 const order = (over = {}) => ({
   id: id(1), order_number: 'AS24-26-TEST01', status: 'delivered', email: 'anna@example.com', name: 'Anna de Vries',
@@ -326,6 +326,32 @@ await check('battery: due 330 days after a housing arrived; stops when bought ag
   }
 });
 
+/* ── unfinished checkout ──────────────────────────────────────────────── */
+
+const abandoned = (over = {}) => order({ status: 'pending', paid_at: null, shipped_at: null, delivered_at: null, created_at: '2026-11-12T06:00:00Z', consent_marketing: true, ...over });
+await check('abandoned_checkout: due 2 hours after an unpaid order with consent, 3-day window, no discount, resume link', () => {
+  const d = decision({ orders: [abandoned()] }, 'abandoned_checkout');
+  assert.equal(d.status, 'send');
+  assert.match(d.mail.text, /hervatten/);
+  assert.doesNotMatch(d.mail.text, /korting|%|€/i, 'no discount, no price');
+  assert.match(decision({ orders: [abandoned({ created_at: '2026-11-12T08:00:00Z' })] }, 'abandoned_checkout').reason, /^due_/);
+  assert.equal(decision({ orders: [abandoned({ created_at: '2026-11-08T06:00:00Z' })] }, 'abandoned_checkout').reason, 'window_passed');
+  assert.equal(decision({ orders: [abandoned({ status: 'cancelled' })] }, 'abandoned_checkout').status, 'send', 'an expired or cancelled payment is still an unfinished checkout');
+  assert.equal(decision({ orders: [order()] }, 'abandoned_checkout'), undefined, 'a paid order is never a candidate');
+  assert.equal(decision({ orders: [abandoned({ consent_marketing: false })] }, 'abandoned_checkout'), undefined, 'no consent, no candidate (Telecommunicatiewet 11.7: no purchase, no customer exception)');
+  assert.equal(decision({ orders: [abandoned()] }, 'abandoned_checkout', { resumeUrl: () => null }).reason, 'no_resume_link');
+  const paidAfter = order({ id: id(2), status: 'paid', created_at: '2026-11-12T06:30:00Z', consent_marketing: false });
+  assert.equal(decision({ orders: [abandoned(), paidAfter] }, 'abandoned_checkout').reason, 'bought_again');
+  assert.equal(decision({ orders: [abandoned({ items: [] })] }, 'abandoned_checkout').reason, 'no_lines');
+  assert.equal(decision({ orders: [abandoned()], suppressions: [{ email: 'anna@example.com', reason: 'unsubscribed', created_at: '2026-01-01' }] }, 'abandoned_checkout').reason, 'unsubscribed');
+});
+await check('abandoned_checkout: comes first in the day, and only once per order', () => {
+  const ds = plan({ orders: [abandoned(), order({ id: id(3), email: 'bram@example.com' })] });
+  assert.equal(ds.filter((d) => d.status === 'send')[0].flow, 'abandoned_checkout');
+  const sends = [{ flow: 'abandoned_checkout', ref: `o-${id(1)}`, email: 'anna@example.com', sent_at: '2026-11-12T08:30:00Z' }];
+  assert.equal(decision({ orders: [abandoned()], sends }, 'abandoned_checkout').reason, 'already_sent');
+});
+
 await check('lead_followup: due 2 days after the request, 5-day window', () => {
   assert.equal(decision({ leads: [lead()] }, 'lead_followup').status, 'send');
   assert.match(decision({ leads: [lead({ created_at: '2026-11-11T08:00:00Z' })] }, 'lead_followup').reason, /^due_/);
@@ -450,8 +476,12 @@ await check('loadSnapshot: refuses to plan without the suppression list', async 
   globalThis.__marketingDb = { from: () => ({ select: () => ({ gte: () => Promise.resolve({ data: null, error: { code: '42P01' } }), then: (r) => Promise.resolve({ data: null, error: { code: '42P01' } }).then(r) }) }) };
   await assert.rejects(store.loadSnapshot(NOW), /marketing tables unavailable/);
 });
-await check('no cron calls the runner yet (switching on is the owner\'s step)', () => {
-  assert.doesNotMatch(src('vercel.json'), /marketing/);
+await check('cron: the runner is scheduled at most once a day, and the switch stays in the environment', () => {
+  const vercel = JSON.parse(src('vercel.json'));
+  const cron = (vercel.crons ?? []).find((c) => c.path === '/api/marketing/run');
+  assert.ok(cron, 'daily cron present');
+  assert.match(cron.schedule, /^\d+ \d+ \* \* \*$/, 'once a day (Hobby plans refuse anything more frequent)');
+  assert.deepEqual(flows.enabledFlows({}), [], 'a cron run with nothing set plans and sends nothing');
 });
 
 /* ── 6. Resend webhook: bounces and complaints ────────────────────────── */

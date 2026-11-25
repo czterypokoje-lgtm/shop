@@ -29,8 +29,8 @@ import { formatRef, normalEmail, unsubscribeToken, type Ref } from './unsubscrib
  * Turkish translations for the owner are in docs/email-marketing.md.
  */
 
-export type FlowId = 'review_request' | 'spare_key' | 'battery' | 'lead_followup';
-export const FLOW_IDS: FlowId[] = ['review_request', 'lead_followup', 'spare_key', 'battery'];
+export type FlowId = 'abandoned_checkout' | 'review_request' | 'spare_key' | 'battery' | 'lead_followup';
+export const FLOW_IDS: FlowId[] = ['abandoned_checkout', 'review_request', 'lead_followup', 'spare_key', 'battery'];
 
 export interface OrderLine { slug?: string; title: string; quantity?: number }
 
@@ -81,6 +81,8 @@ export interface Snapshot {
 }
 
 export interface PlanOptions {
+  /** The signed page that puts an unpaid order back in the basket (/bestelling/<id>/<token>/hervatten), null without a secret. */
+  resumeUrl?: (orderId: string) => string | null;
   /** Catalogue category of a product slug (src/lib/catalog.ts), null when unknown. */
   categoryOf: (slug: string) => string | null;
   /** MARKETING_LINK_SECRET; empty = no unsubscribe link = nothing is sent. */
@@ -116,8 +118,10 @@ export const TIMING = {
   batteryAfter: 330,
   /** Lead: 2 days after the request, if nothing came of it (playbook 1.2: one follow-up). */
   leadAfter: 2,
+  /** Unfinished checkout: 2 hours after the order was created and never paid. One mail, no discount. */
+  abandonedAfterHours: 2,
   /** How long after becoming due a mail may still go out. Older ones are let go. */
-  window: { review_request: 10, spare_key: 14, battery: 30, lead_followup: 5 } as Record<FlowId, number>,
+  window: { abandoned_checkout: 3, review_request: 10, spare_key: 14, battery: 30, lead_followup: 5 } as Record<FlowId, number>,
   /** One marketing mail per address per this many days. */
   minGapDays: 14,
 };
@@ -158,6 +162,28 @@ const orderReason = (o: OrderRow) =>
 const leadReason = 'U ontvangt deze e-mail omdat u bij uw aanvraag heeft aangegeven dat wij u mogen mailen.';
 
 export const MAILS = {
+  abandoned_checkout(o: OrderRow, resumeUrl: string, unsubscribeUrl: string) {
+    const lines = linesOf(o).map((l) => `  ${l.quantity ?? 1}× ${l.title}`).join('\n');
+    return {
+      subject: `Uw bestelling ${o.order_number} staat nog klaar`,
+      text: `${greeting(o.name)}
+
+U heeft een bestelling bij ons klaargezet, maar de betaling is niet afgerond. Dat gebeurt vaker: de bank-app die niet opent, een telefoon die ertussen komt. Uw artikelen staan nog voor u klaar:
+
+${lines}
+
+Bestelling afronden: ${resumeUrl}
+
+Twijfelt u of dit de juiste sleutel is? Antwoord op deze e-mail met uw kenteken en een foto van uw huidige sleutel, dan kijken wij het voor u na voordat u betaalt. Bellen kan ook: ${SITE_CONFIG.phone}.
+
+Heeft u de bestelling inmiddels elders geregeld, of wilt u hem niet meer? Dan hoeft u niets te doen; er is niets afgeschreven.
+
+Met vriendelijke groet,
+${SITE_CONFIG.name}
+
+${footer(orderReason(o), unsubscribeUrl)}`,
+    };
+  },
   review_request(o: OrderRow, reviewUrl: string, unsubscribeUrl: string) {
     return {
       subject: `Hoe bevalt uw bestelling ${o.order_number}?`,
@@ -256,6 +282,23 @@ function orderCandidates(s: Snapshot, o: OrderRow, opts: PlanOptions): Candidate
   const later = s.orders.some(
     (x) => x.id !== o.id && normalEmail(x.email ?? '') === email && PAID.includes(x.status) && time(x.created_at) > time(o.created_at)
   );
+
+  /*
+   * (0) unfinished checkout: the order row exists (so does the consent), the
+   * payment never came. Mollie's own statuses collapse to pending/cancelled
+   * here; both mean "not paid". Paid later under another order number, or
+   * paid after all (the status moved), and nothing is sent.
+   */
+  if (o.consent_marketing === true && !PAID.includes(o.status)) {
+    out.push({
+      flow: 'abandoned_checkout', ref, email, dueAt: time(o.created_at) + TIMING.abandonedAfterHours * 60 * 60 * 1000,
+      stop: o.status === 'refunded' ? 'return_or_refund' : later ? 'bought_again' : lines.length === 0 ? 'no_lines' : null,
+      build: (u) => {
+        const url = opts.resumeUrl?.(o.id);
+        return url ? MAILS.abandoned_checkout(o, url, u) : 'no_resume_link';
+      },
+    });
+  }
 
   // (a) review request: any paid order that has been shipped.
   const reviewDue =

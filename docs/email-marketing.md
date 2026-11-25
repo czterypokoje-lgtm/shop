@@ -136,6 +136,24 @@ Her e-postanın altı (alt bilgi):
 | Is het al geregeld? Dan hoeft u niets te doen. | Zaten hallettiniz mi? O zaman bir şey yapmanıza gerek yok. |
 | Met vriendelijke groet, Autosleutel24 | Saygılarımızla, Autosleutel24 |
 
+### 4.4 Yarım kalan ödeme (`abandoned_checkout`) — 25 Kasım 2026'da eklendi
+
+Ne zaman: sipariş satırı oluşmuş (müşteri ödeme sayfasında bilgilerini girip "Bestellen en betalen"e basmış, kutuyu işaretlemiş) ama ödeme gelmemiş; **2 saat** sonra, en geç 3 gün içinde, **bir kez**. Durum `pending` veya `cancelled` (Mollie'de iptal/süresi dolmuş) ise gider; sonradan aynı adresle ödenmiş bir sipariş varsa gitmez (`bought_again`).
+
+Hukuk: Thuiswinkel.org'a göre yarım kalan sepet e-postası **doğrudan pazarlamadır** ve önceden izin ister; satın alma olmadığı için "mevcut müşteri" istisnası geçerli değildir. Bu yüzden sadece kutuyu işaretleyenlere gider. İndirim yok, fiyat yok.
+
+Bağlantı: `/bestelling/<id>/<imza>/hervatten` sepeti geri yükler ve ödeme sayfasına götürür; ödeme yapılmışsa bunu söyler.
+
+| Hollandaca | Türkçe |
+|---|---|
+| Uw bestelling AS24-… staat nog klaar | AS24-… siparişiniz hâlâ hazır bekliyor |
+| U heeft een bestelling bij ons klaargezet, maar de betaling is niet afgerond. … Uw artikelen staan nog voor u klaar | Bizde bir sipariş hazırladınız ama ödeme tamamlanmadı. … Ürünleriniz sizin için hazır bekliyor |
+| Bestelling afronden: … | Siparişi tamamla: … |
+| Twijfelt u of dit de juiste sleutel is? Antwoord op deze e-mail met uw kenteken en een foto van uw huidige sleutel | Doğru anahtar olduğundan emin değil misiniz? Plakanız ve mevcut anahtarınızın fotoğrafıyla bu e-postayı yanıtlayın |
+| Heeft u de bestelling inmiddels elders geregeld, of wilt u hem niet meer? Dan hoeft u niets te doen; er is niets afgeschreven. | Başka yerden hallettiyseniz ya da artık istemiyorsanız bir şey yapmanız gerekmez; hiçbir ücret çekilmedi. |
+
+Zamanlama notu: kaynaklar ilk e-postanın **1 saat içinde** gitmesinin 24 saate göre 2-3 kat daha fazla sipariş kurtardığını söylüyor. Şu anki cron günde bir kez (Vercel Hobby planı daha sık izin vermiyor). Pro plana geçilirse `vercel.json`'daki cron saatlik yapılmalı (`15 * * * *`) — başka değişiklik gerekmez; akış zaten saatlik çalışmaya göre yazıldı.
+
 ## 5. Tek tıkla çıkış
 
 - Bağlantı: `/afmelden/<kayıt>/<imza>`. Bağlantıda e-posta adresi yok; imza, kaydın üzerindeki adrese bağlı. Başka bir adres için kullanılamaz, gizli anahtar olmadan üretilemez.
@@ -192,7 +210,7 @@ Sunucuda aynı plan: `GET /api/marketing/run?dry=1` (`Authorization: Bearer <CRO
 2. Vercel ortam değişkenleri: `MARKETING_LINK_SECRET` (uzun rastgele metin), `CRON_SECRET`. Henüz `MARKETING_MAIL_ENABLED` koymayın.
 3. Deneme: `/api/marketing/run?dry=1` veya yukarıdaki dışa aktarma + deneme betiği. Listeye bakın.
 4. Resend → Webhooks: `/api/marketing/resend-webhook`, olaylar `email.bounced` ve `email.complained`; imza anahtarı `RESEND_WEBHOOK_SECRET`.
-5. Açmak: `MARKETING_MAIL_ENABLED=true` ve `MARKETING_FLOWS=review_request` (önce tek akış), `vercel.json`'a günlük bir cron (`/api/marketing/run`). Bu ayrı bir değişiklik ve onay ister.
+5. Cron **artık `vercel.json`'da** (her gün 08:15 UTC, `/api/marketing/run`). Şalter kapalıyken sadece plan yapar, göndermez. Açmak: `MARKETING_MAIL_ENABLED=true` ve `MARKETING_FLOWS=abandoned_checkout,review_request` (ilk hafta bu ikisi; sonra `spare_key,battery,lead_followup` eklenir).
 
 ## 9. Kod nerede
 

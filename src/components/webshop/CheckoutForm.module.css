@@ -34,6 +34,9 @@
 .submit { width: 100%; margin-top: 1rem; background: var(--shop-accent); color: #fff; border: none; padding: 0.95rem 1rem; border-radius: var(--shop-radius); font-weight: 700; font-size: 1.05rem; cursor: pointer; box-shadow: var(--shop-lip); }
 .submit:hover:not(:disabled) { background: var(--shop-accent-dark); }
 .submit:disabled { background: #c3cedb; cursor: not-allowed; }
+.assurances { list-style: none; margin: 0.9rem 0 0; padding: 0.8rem 0 0; border-top: 1px solid var(--shop-line, #e5e7eb); display: grid; gap: 0.45rem; font-size: 0.82rem; color: var(--shop-ink-2); }
+.assurances li { display: flex; gap: 0.5rem; align-items: flex-start; }
+.assurances svg { flex: none; color: var(--shop-buy, #2a7d2e); margin-top: 0.05rem; }
 .help { font-size: 0.85rem; color: var(--shop-muted); margin: 0.6rem 0 0; text-align: center; }
 .help a { color: var(--shop-accent); font-weight: 700; }
 .payments { margin-top: 0.9rem; }

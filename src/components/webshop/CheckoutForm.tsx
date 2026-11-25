@@ -17,6 +17,8 @@ import { track, tagSession } from '@/lib/track';
 import { readFirstTouch } from '@/lib/firstTouch';
 import { SITE_CONFIG, WHATSAPP_URL } from '@/config/site.config';
 import { MARKETING_CONSENT_TEXT } from '@/lib/marketing/consent';
+import { ASSURANCES } from '@/lib/assurances';
+import DeliveryPromise from './DeliveryPromise';
 
 type Slim = { slug: string; titleNl: string; price: number | null; image: string | null; category: string | null; inStock?: boolean; stock?: number | null };
 
@@ -311,6 +313,16 @@ export default function CheckoutForm({
         <button type="submit" disabled={busy || soldOut.length > 0} className={styles.submit}>
           {busy ? 'Bezig…' : 'Bestellen en betalen'}
         </button>
+
+        {/* The same four promises as in the buy box, repeated where doubt peaks; the delivery one as a date. */}
+        <ul className={styles.assurances}>
+          {ASSURANCES.map(([label, path]) => (
+            <li key={label}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d={path} /></svg>
+              {label.startsWith('Levertijd') && !needsTechnician ? <DeliveryPromise inStock={soldOut.length === 0} /> : label}
+            </li>
+          ))}
+        </ul>
 
         <p className={styles.help}>
           Vragen? Bel <a href={`tel:${SITE_CONFIG.phoneTel}`}>{SITE_CONFIG.phone}</a> of{' '}

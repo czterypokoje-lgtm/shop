@@ -3,7 +3,7 @@ import { timingSafeEqual } from 'crypto';
 import { SITE_CONFIG } from '@/config/site.config';
 import { getProductBySlug } from '@/lib/catalog';
 import { sendMail } from '@/lib/email';
-import { reviewToken } from '@/lib/reviewToken';
+import { reviewToken, orderUrl } from '@/lib/reviewToken';
 import { runMarketing } from '@/lib/marketing/runner';
 import { claimSend, loadSnapshot, markSendFailed, maskEmail } from '@/lib/marketing/store';
 import { unsubscribeSecret } from '@/lib/marketing/unsubscribeToken';
@@ -36,6 +36,7 @@ export async function GET(request: Request) {
         planOptions: {
           categoryOf: (slug) => getProductBySlug(slug, true)?.category ?? null,
           linkSecret: unsubscribeSecret(),
+          resumeUrl: (id) => { const u = orderUrl(id, SITE_CONFIG.domain); return u ? `${u}/hervatten` : null; },
           reviewUrl: (id) => {
             const t = reviewToken(id);
             return t ? `${SITE_CONFIG.domain}/review/${id}/${t}` : null;

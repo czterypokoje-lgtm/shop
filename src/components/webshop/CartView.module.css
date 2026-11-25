@@ -43,3 +43,5 @@
   .line { flex-wrap: wrap; }
   .lineTotal { width: 100%; text-align: right; }
 }
+
+.delivery { margin: 0.6rem 0 0.2rem; font-size: 0.85rem; color: var(--shop-ink-2); }

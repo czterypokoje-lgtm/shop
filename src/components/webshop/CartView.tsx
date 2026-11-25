@@ -3,6 +3,7 @@
 import React, { useSyncExternalStore, useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import styles from './CartView.module.css';
+import DeliveryPromise from './DeliveryPromise';
 import {
   readCart, pruneCart, clampCart, setQuantity, removeLine, priceCart,
   CART_EVENT, SERVICE_LABEL, type ServiceOption,
@@ -164,6 +165,8 @@ export default function CartView({ products }: { products: Slim[] }) {
           <div className={styles.grand}><dt>Totaal</dt><dd>{formatPrice(totals.totalInc)}</dd></div>
           <div className={styles.vat}><dt>waarvan btw (21%)</dt><dd>{formatPrice(totals.totalVat)}</dd></div>
         </dl>
+        {/* The delivery date, where the customer decides whether to go on. The same calculation as on the product page. */}
+        <p className={styles.delivery}><DeliveryPromise inStock={!blocked} /></p>
 
         {blocked
           ? <p role="alert">Verwijder het artikel dat niet meer op voorraad is om af te rekenen.</p>
