@@ -438,6 +438,16 @@ await check('mails: every one names the sender, says why it came, has the one-cl
   assert.doesNotMatch(review, /5 sterren|vijf sterren/i);
 });
 
+await check('utm: buttons to our own site carry utm_campaign=<flow>; mailto and carriers are left alone', async () => {
+  const { withUtm } = await import('../src/lib/mailHtml.ts');
+  assert.match(withUtm('https://shop.test/bestelling/x/t', 'abandoned_checkout', 'https://shop.test'), /utm_source=email&utm_medium=flow&utm_campaign=abandoned_checkout/);
+  assert.equal(withUtm('mailto:info@shop.test', 'spare_key', 'https://shop.test'), 'mailto:info@shop.test');
+  assert.equal(withUtm('https://jouw.postnl.nl/track/1', 'order_shipped', 'https://shop.test'), 'https://jouw.postnl.nl/track/1');
+  assert.equal(withUtm('https://shop.test/a?utm_campaign=x', 'y', 'https://shop.test'), 'https://shop.test/a?utm_campaign=x', 'never double-tag');
+  const src_ = src('src/lib/marketing/flows.ts');
+  for (const f of flows.FLOW_IDS) assert.match(src_, new RegExp(`campaign: '${f}'`), `${f} names its campaign`);
+});
+
 /* ── 5. nothing sends when the switch is off ──────────────────────────── */
 
 await check('switch: off unless MARKETING_MAIL_ENABLED is exactly "true" and the flow is named', () => {

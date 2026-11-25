@@ -20,6 +20,8 @@ export interface EmailSpec {
   items?: EmailItem[];
   totals?: [string, string, boolean?][];
   cta?: { label: string; url: string };
+  /** utm_campaign for the button, so GA4 can attribute a sale to the mail that caused it. Only on links to our own site. */
+  campaign?: string;
   /** A boxed note under the button: what happens next, an address to post to. */
   note?: string;
   after?: string[];
@@ -78,6 +80,17 @@ function totalsTable(totals: [string, string, boolean?][]) {
   return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 20px;font-family:${FONT}">${rows}</table>`;
 }
 
+/** Tags a link to our own site; leaves mailto:, carriers and anything else alone. */
+export function withUtm(url: string, campaign: string, base = SITE_CONFIG.domain): string {
+  let origin = base; try { origin = new URL(base).origin; } catch {}
+  if (!url.startsWith(origin) || url.includes('utm_')) return url;
+  const u = new URL(url);
+  u.searchParams.set('utm_source', 'email');
+  u.searchParams.set('utm_medium', 'flow');
+  u.searchParams.set('utm_campaign', campaign);
+  return u.toString();
+}
+
 export function renderEmail(spec: EmailSpec, base = SITE_CONFIG.domain): string {
   const a = SITE_CONFIG.address;
   const logo = `${base}/logo.png`;
@@ -104,7 +117,7 @@ ${spec.preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacit
     ${(spec.paragraphs ?? []).map((s) => p(s)).join('')}
     ${spec.items?.length ? itemsTable(spec.items, base) : ''}
     ${spec.totals?.length ? totalsTable(spec.totals) : ''}
-    ${spec.cta ? button(spec.cta.label, spec.cta.url) : ''}
+    ${spec.cta ? button(spec.cta.label, spec.campaign ? withUtm(spec.cta.url, spec.campaign, base) : spec.cta.url) : ''}
     ${spec.note ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 18px"><tr><td style="background:#fffaf8;border:1px solid #f5d6c8;border-radius:4px;padding:14px 16px;font-size:14px;line-height:1.55;color:${INK}">${rich(spec.note)}</td></tr></table>` : ''}
     ${(spec.after ?? []).map((s) => p(s, `font-size:14px;color:#334155`)).join('')}
     <p style="margin:6px 0 16px;font-size:14px;line-height:1.6;color:${INK}">Vragen? Bel <a href="tel:${escapeHtml(SITE_CONFIG.phoneTel)}" style="color:${ACCENT}">${escapeHtml(SITE_CONFIG.phone)}</a> of antwoord op deze e-mail.</p>

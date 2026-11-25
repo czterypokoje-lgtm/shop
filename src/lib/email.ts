@@ -205,6 +205,7 @@ Datum:`;
   const html = renderEmail({
     preheader: `Bestelnummer ${order.order_number} · ${euro(order.total_inc)} betaald`,
     title: 'Bedankt voor uw bestelling',
+    campaign: 'order_confirmation',
     greeting: `Beste ${order.name},`,
     paragraphs: [`Wij hebben uw betaling ontvangen. Uw bestelnummer is ${order.order_number}.`],
     items: order.items.map((i) => ({ title: i.title, qty: i.quantity, price: euro(i.lineTotal), meta: i.service && i.service !== 'product_only' ? SERVICE_LABEL[i.service] : null, image: i.image ?? null })),
@@ -313,6 +314,7 @@ ${SITE_CONFIG.fullName} · ${SITE_CONFIG.domain}`;
   const html = renderEmail({
     preheader: `${order.carrier ?? 'Pakket'} · ${order.tracking_code}`,
     title: 'Uw bestelling is onderweg',
+    campaign: 'order_shipped',
     greeting: `Beste ${order.name},`,
     paragraphs: [`Bestelling ${order.order_number} is zojuist verzonden${order.carrier ? ` met ${order.carrier}` : ''}. Meestal wordt het pakket binnen 1 tot 2 werkdagen bezorgd.`],
     totals: [['Track & trace', order.tracking_code]],
@@ -366,6 +368,7 @@ KvK ${SITE_CONFIG.kvk}`;
   const html = renderEmail({
     preheader: `Ontvangen op ${stamp(w.receivedAt)}`,
     title: 'Uw herroeping is ontvangen',
+    campaign: 'withdrawal_receipt',
     greeting: `Beste ${w.name},`,
     paragraphs: [`Wij hebben uw herroeping ontvangen op ${stamp(w.receivedAt)}.`],
     totals: [['Bestelnummer', w.orderNumber], ['Artikelen', w.items], ...(w.reason ? [['Toelichting', w.reason] as [string, string]] : [])],
