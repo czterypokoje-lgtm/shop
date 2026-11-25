@@ -17,6 +17,7 @@ export interface OrderLine {
   lineTotal: number;
   service?: ServiceOption;
   unitPrice?: number;
+  image?: string | null;
 }
 
 /**
@@ -44,7 +45,7 @@ export interface OrderLine {
  */
 export async function finalizeOrder(
   supabase: SupabaseClient,
-  { orderId, paymentId, next, gaClientId }: { orderId: string; paymentId?: string | null; next: string; gaClientId?: unknown }
+  { orderId, paymentId, next, gaClientId, imageOf }: { orderId: string; paymentId?: string | null; next: string; gaClientId?: unknown; /** Product photo for the HTML mail, by slug; optional, never stored. */ imageOf?: (slug: string) => Promise<string | null> }
 ): Promise<{ moved: boolean }> {
   const { data: updated, error } = await supabase
     .from('orders')
@@ -69,6 +70,7 @@ export async function finalizeOrder(
   if (!order) return { moved: false };
 
   const items = Array.isArray(order.items) ? (order.items as OrderLine[]) : [];
+  if (imageOf) await Promise.all(items.map(async (l) => { if (l.slug) l.image = await imageOf(l.slug).catch(() => null); }));
 
   /*
    * The factuur, before the mail, so the confirmation can name its number and

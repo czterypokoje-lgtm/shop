@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { createClient } from '@supabase/supabase-js';
 import { finalizeOrder } from '@/lib/orderFinalize';
+import { getShopProductBySlug } from '@/lib/shopCatalog';
 import { SITE_CONFIG, WHATSAPP_URL } from '@/config/site.config';
 import { formatPrice } from '@/lib/catalog';
 import { SERVICE_NEEDS, type ServiceOption } from '@/lib/services';
@@ -97,7 +98,7 @@ async function lookup(orderNumber: string) {
        */
       if (status === 'paid') {
         try {
-          await finalizeOrder(supabase, { orderId: data.id, paymentId: data.mollie_payment_id, next: 'paid' });
+          await finalizeOrder(supabase, { orderId: data.id, paymentId: data.mollie_payment_id, next: 'paid', imageOf: async (slug) => (await getShopProductBySlug(slug, true))?.image ?? null });
         } catch (err) {
           console.error('Thank-you page could not finalise order', data.order_number, err);
         }

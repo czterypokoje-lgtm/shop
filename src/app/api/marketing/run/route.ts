@@ -32,7 +32,12 @@ export async function GET(request: Request) {
     const result = await runMarketing(
       {
         env: process.env,
-        loadSnapshot: () => loadSnapshot(),
+        // Product photos for the HTML part: looked up here, never stored on the order.
+        loadSnapshot: async () => {
+          const s = await loadSnapshot();
+          for (const o of s.orders) if (Array.isArray(o.items)) for (const l of o.items) if (l.slug && !l.image) l.image = getProductBySlug(l.slug, true)?.image ?? null;
+          return s;
+        },
         planOptions: {
           categoryOf: (slug) => getProductBySlug(slug, true)?.category ?? null,
           linkSecret: unsubscribeSecret(),
@@ -42,7 +47,7 @@ export async function GET(request: Request) {
             return t ? `${SITE_CONFIG.domain}/review/${id}/${t}` : null;
           },
         },
-        send: (mail, headers) => sendMail({ to: mail.to, subject: mail.subject, text: mail.text, headers }),
+        send: (mail, headers) => sendMail({ to: mail.to, subject: mail.subject, text: mail.text, html: mail.html, headers }),
         claim: claimSend,
         markFailed: markSendFailed,
       },

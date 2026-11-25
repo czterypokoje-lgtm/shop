@@ -1,5 +1,6 @@
 import { SITE_CONFIG } from '@/config/site.config';
 import { formatRef, normalEmail, unsubscribeToken, type Ref } from './unsubscribeToken';
+import { renderEmail } from '@/lib/mailHtml';
 
 /**
  * The three automatic marketing mails, as one pure planner.
@@ -32,7 +33,7 @@ import { formatRef, normalEmail, unsubscribeToken, type Ref } from './unsubscrib
 export type FlowId = 'abandoned_checkout' | 'review_request' | 'spare_key' | 'battery' | 'lead_followup';
 export const FLOW_IDS: FlowId[] = ['abandoned_checkout', 'review_request', 'lead_followup', 'spare_key', 'battery'];
 
-export interface OrderLine { slug?: string; title: string; quantity?: number }
+export interface OrderLine { slug?: string; title: string; quantity?: number; image?: string | null }
 
 export interface OrderRow {
   id: string;
@@ -93,7 +94,7 @@ export interface PlanOptions {
   dailyCap?: number;
 }
 
-export interface Mail { to: string; subject: string; text: string; unsubscribeUrl: string }
+export interface Mail { to: string; subject: string; text: string; html?: string; unsubscribeUrl: string }
 
 export interface Decision {
   flow: FlowId;
@@ -182,6 +183,17 @@ Met vriendelijke groet,
 ${SITE_CONFIG.name}
 
 ${footer(orderReason(o), unsubscribeUrl)}`,
+      html: renderEmail({
+        preheader: 'Uw artikelen staan nog klaar; er is niets afgeschreven.',
+        title: 'Uw bestelling staat nog klaar',
+        greeting: greeting(o.name),
+        paragraphs: ['U heeft een bestelling bij ons klaargezet, maar de betaling is niet afgerond. Dat gebeurt vaker: de bank-app die niet opent, een telefoon die ertussen komt. Uw artikelen staan nog voor u klaar:'],
+        items: linesOf(o).map((l) => ({ title: l.title, qty: l.quantity ?? 1, price: '', image: l.image ?? null })),
+        cta: { label: 'Bestelling afronden', url: resumeUrl },
+        note: `Twijfelt u of dit de juiste sleutel is? Antwoord op deze e-mail met uw kenteken en een foto van uw huidige sleutel, dan kijken wij het voor u na voordat u betaalt. Bellen kan ook: ${SITE_CONFIG.phone}.`,
+        after: ['Heeft u de bestelling inmiddels elders geregeld, of wilt u hem niet meer? Dan hoeft u niets te doen; er is niets afgeschreven.'],
+        reason: orderReason(o), unsubscribeUrl,
+      }),
     };
   },
   review_request(o: OrderRow, reviewUrl: string, unsubscribeUrl: string) {
@@ -199,6 +211,16 @@ Met vriendelijke groet,
 ${SITE_CONFIG.name}
 
 ${footer(orderReason(o), unsubscribeUrl)}`,
+      html: renderEmail({
+        preheader: 'Een korte, eerlijke review helpt andere automobilisten.',
+        title: `Hoe bevalt uw bestelling?`,
+        greeting: greeting(o.name),
+        paragraphs: [`Een paar dagen geleden heeft u uw bestelling ${o.order_number} ontvangen. Bent u tevreden, of juist niet? Wij horen het graag. Een korte, eerlijke review helpt andere automobilisten de juiste sleutel te kiezen.`],
+        items: linesOf(o).map((l) => ({ title: l.title, qty: l.quantity ?? 1, price: '', image: l.image ?? null })),
+        cta: { label: 'Review schrijven', url: reviewUrl },
+        after: ['Werkt er iets niet zoals verwacht? Antwoord dan op deze e-mail, dan kijken wij met u mee.'],
+        reason: orderReason(o), unsubscribeUrl,
+      }),
     };
   },
   spare_key(o: OrderRow, product: string, unsubscribeUrl: string) {
@@ -216,6 +238,15 @@ Met vriendelijke groet,
 ${SITE_CONFIG.name}
 
 ${footer(orderReason(o), unsubscribeUrl)}`,
+      html: renderEmail({
+        preheader: 'Veel automobilisten hebben maar één sleutel.',
+        title: 'Heeft u al een reservesleutel?',
+        greeting: greeting(o.name),
+        paragraphs: [`Vorige maand kocht u bij ons: ${product}. Wij hopen dat alles naar wens werkt.`, 'Veel automobilisten hebben maar één sleutel. Wilt u weten wat een reservesleutel voor uw auto kost? Antwoord op deze e-mail met uw kenteken, dan sturen wij u een prijs.'],
+        cta: { label: 'Prijs aanvragen', url: `mailto:${SITE_CONFIG.email}?subject=${encodeURIComponent(`Reservesleutel — bestelling ${o.order_number}`)}` },
+        after: ['Heeft u al een reservesleutel? Dan hoeft u niets te doen.'],
+        reason: orderReason(o), unsubscribeUrl,
+      }),
     };
   },
   battery(o: OrderRow, product: string, unsubscribeUrl: string) {
@@ -231,6 +262,13 @@ Met vriendelijke groet,
 ${SITE_CONFIG.name}
 
 ${footer(orderReason(o), unsubscribeUrl)}`,
+      html: renderEmail({
+        preheader: 'Werkt de afstandsbediening minder goed? Vaak is het de batterij.',
+        title: 'Tip: de batterij van uw autosleutel',
+        greeting: greeting(o.name),
+        paragraphs: [`Bijna een jaar geleden kocht u bij ons: ${product}. Een korte tip: werkt de afstandsbediening minder goed, of moet u dichter bij de auto staan, laat dan de batterij controleren.`, 'Weet u niet welke batterij in uw sleutel past? Antwoord op deze e-mail met het merk en model van uw auto, dan zoeken wij het voor u op.'],
+        reason: orderReason(o), unsubscribeUrl,
+      }),
     };
   },
   lead_followup(l: LeadRow, unsubscribeUrl: string) {
@@ -247,6 +285,14 @@ Met vriendelijke groet,
 ${SITE_CONFIG.name}
 
 ${footer(leadReason, unsubscribeUrl)}`,
+      html: renderEmail({
+        preheader: 'Nog een vraag over de prijs of wat erbij inbegrepen is?',
+        title: car ? `Uw vraag over de sleutel van uw ${car}` : 'Uw vraag over uw autosleutel',
+        greeting: greeting(l.name),
+        paragraphs: [`U vroeg ons onlangs om een prijs voor de sleutel van ${car ? `uw ${car}` : 'uw auto'}. Heeft u nog een vraag, bijvoorbeeld over wat er bij de prijs inbegrepen is? Antwoord gerust op deze e-mail of bel ons op ${SITE_CONFIG.phone}.`],
+        after: ['Is het al geregeld? Dan hoeft u niets te doen.'],
+        reason: leadReason, unsubscribeUrl,
+      }),
     };
   },
 };
@@ -260,7 +306,7 @@ interface Candidate {
   dueAt: number;
   /** A stop condition that applies regardless of timing, or null. */
   stop: string | null;
-  build: (unsubscribeUrl: string) => { subject: string; text: string } | string;
+  build: (unsubscribeUrl: string) => { subject: string; text: string; html?: string } | string;
 }
 
 function orderCandidates(s: Snapshot, o: OrderRow, opts: PlanOptions): Candidate[] {
@@ -409,7 +455,7 @@ export function planMarketing(s: Snapshot, opts: PlanOptions): Decision[] {
     const built = c.build(unsubscribeUrl);
     if (typeof built === 'string') { d('skip', built); continue; }
 
-    d('send', 'due', { to: c.email, subject: built.subject, text: built.text, unsubscribeUrl });
+    d('send', 'due', { to: c.email, subject: built.subject, text: built.text, html: built.html, unsubscribeUrl });
     lastSent.set(c.email, now);
     sentToday += 1;
   }

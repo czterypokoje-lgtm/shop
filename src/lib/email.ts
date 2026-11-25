@@ -1,5 +1,6 @@
 import { SITE_CONFIG } from '@/config/site.config';
 import { SERVICE_LABEL, SERVICE_NEEDS, type ServiceOption } from '@/lib/services';
+import { renderEmail } from '@/lib/mailHtml';
 
 /**
  * Transactional e-mail.
@@ -30,6 +31,8 @@ export interface Mail {
   subject: string;
   /** Plain text. Line breaks are turned into paragraphs for the HTML part. */
   text: string;
+  /** Branded HTML (src/lib/mailHtml.ts). Without it the text is wrapped in plain paragraphs. */
+  html?: string;
   replyTo?: string;
   /** Extra headers, e.g. List-Unsubscribe on marketing mail (src/lib/marketing/runner.ts). */
   headers?: Record<string, string>;
@@ -50,7 +53,7 @@ function asHtml(text: string): string {
   return `<div style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:1.6;color:#0f172a;max-width:600px">${body}</div>`;
 }
 
-export async function sendMail({ to, subject, text, replyTo, headers }: Mail): Promise<boolean> {
+export async function sendMail({ to, subject, text, html, replyTo, headers }: Mail): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
   if (!key) {
     console.error(
@@ -73,7 +76,7 @@ export async function sendMail({ to, subject, text, replyTo, headers }: Mail): P
         to: [to],
         subject,
         text,
-        html: asHtml(text),
+        html: html ?? asHtml(text),
         reply_to: replyTo ?? SITE_CONFIG.mail.support,
         ...(headers ? { headers } : {}),
       }),
@@ -98,6 +101,8 @@ interface OrderLine {
   /** Supplier's article number; office mail only. */
   supplierCode?: string | null;
   service?: ServiceOption;
+  /** Product photo (path under the shop or absolute), for the HTML part only. */
+  image?: string | null;
 }
 
 const euro = (value: number) => `€${value.toFixed(2).replace('.', ',')}`;
@@ -197,10 +202,36 @@ Naam:
 Adres:
 Datum:`;
 
+  const html = renderEmail({
+    preheader: `Bestelnummer ${order.order_number} · ${euro(order.total_inc)} betaald`,
+    title: 'Bedankt voor uw bestelling',
+    greeting: `Beste ${order.name},`,
+    paragraphs: [`Wij hebben uw betaling ontvangen. Uw bestelnummer is ${order.order_number}.`],
+    items: order.items.map((i) => ({ title: i.title, qty: i.quantity, price: euro(i.lineTotal), meta: i.service && i.service !== 'product_only' ? SERVICE_LABEL[i.service] : null, image: i.image ?? null })),
+    totals: [
+      ['Verzendkosten', order.shipping_cost === 0 ? 'Gratis' : euro(order.shipping_cost)],
+      ['Totaal betaald (incl. btw)', euro(order.total_inc), true],
+      ['Waarvan btw (21%)', euro(order.total_inc - order.total_inc / 1.21)],
+      ...(order.invoiceNumber ? [['Factuurnummer', order.invoiceNumber] as [string, string]] : []),
+    ],
+    cta: order.statusUrl ? { label: 'Bestelling volgen', url: order.statusUrl } : undefined,
+    note: [
+      order.needs_technician ? 'Monteurbezoek: wij bellen u binnen één werkdag om een tijd af te spreken. Houd uw kenteken en een legitimatiebewijs bij de hand.' : null,
+      oldKeyExpected(order.items) ? oldKeyInstructions(order.order_number) : null,
+      !order.needs_technician && !oldKeyExpected(order.items) ? 'Uw bestelling is binnen 3 tot 5 werkdagen bij u. U ontvangt een bericht met track & trace zodra het pakket onderweg is.' : null,
+      `Bezorgadres: ${order.name}, ${order.street}, ${order.postcode} ${order.city}`,
+    ].filter(Boolean).join('\n\n'),
+    after: [
+      ...(order.invoiceUrl ? [`Uw factuur bekijken of als pdf opslaan: ${order.invoiceUrl}`] : []),
+      `Bedenktijd: u mag de bestelling binnen 14 dagen na ontvangst retourneren, zolang het artikel ongebruikt is. Sleutels die wij op uw verzoek hebben gefreesd of ingeleerd zijn op maat gemaakt en vallen daarbuiten. Herroepen kan via ${SITE_CONFIG.domain}/herroepen; de volledige regeling staat op ${SITE_CONFIG.domain}/verzending-en-retour#retour.`,
+    ],
+  });
+
   return {
     to: order.email,
     subject: `Bestelling ${order.order_number} — bevestiging`,
     text,
+    html,
   };
 }
 
@@ -279,7 +310,19 @@ Vragen? Bel ${SITE_CONFIG.phone} of antwoord op deze e-mail.
 
 ${SITE_CONFIG.fullName} · ${SITE_CONFIG.domain}`;
 
-  return { to: order.email, subject: `Uw bestelling ${order.order_number} is verzonden`, text };
+  const html = renderEmail({
+    preheader: `${order.carrier ?? 'Pakket'} · ${order.tracking_code}`,
+    title: 'Uw bestelling is onderweg',
+    greeting: `Beste ${order.name},`,
+    paragraphs: [`Bestelling ${order.order_number} is zojuist verzonden${order.carrier ? ` met ${order.carrier}` : ''}. Meestal wordt het pakket binnen 1 tot 2 werkdagen bezorgd.`],
+    totals: [['Track & trace', order.tracking_code]],
+    cta: url ? { label: 'Pakket volgen', url } : order.statusUrl ? { label: 'Bestelling bekijken', url: order.statusUrl } : undefined,
+    after: [
+      ...(order.statusUrl && url ? [`Status en factuur van uw bestelling: ${order.statusUrl}`] : []),
+      ...(order.reviewUrl ? [`Tevreden? Na ontvangst kunt u hier een review schrijven, met foto's als u wilt: ${order.reviewUrl}`] : []),
+    ],
+  });
+  return { to: order.email, subject: `Uw bestelling ${order.order_number} is verzonden`, text, html };
 }
 
 /** Timestamp in the customer's own time zone, on every withdrawal mail. */
@@ -320,7 +363,19 @@ Vragen? Bel ${SITE_CONFIG.phone} of antwoord op deze e-mail.
 
 ${SITE_CONFIG.fullName}, ${SITE_CONFIG.address.street}, ${SITE_CONFIG.address.postal} ${SITE_CONFIG.address.city}
 KvK ${SITE_CONFIG.kvk}`;
-  return { to: w.email, subject: `Ontvangstbevestiging herroeping — bestelling ${w.orderNumber}`, text };
+  const html = renderEmail({
+    preheader: `Ontvangen op ${stamp(w.receivedAt)}`,
+    title: 'Uw herroeping is ontvangen',
+    greeting: `Beste ${w.name},`,
+    paragraphs: [`Wij hebben uw herroeping ontvangen op ${stamp(w.receivedAt)}.`],
+    totals: [['Bestelnummer', w.orderNumber], ['Artikelen', w.items], ...(w.reason ? [['Toelichting', w.reason] as [string, string]] : [])],
+    note: `Zo gaat het verder:\n1. Stuur het artikel binnen 14 dagen ongebruikt, compleet en in de originele verpakking naar ${SITE_CONFIG.fullName}, ${SITE_CONFIG.address.street}, ${SITE_CONFIG.address.postal} ${SITE_CONFIG.address.city}. Vermeld uw bestelnummer. De retourkosten zijn voor uw rekening; verstuur bij voorkeur met track & trace.\n2. Wij betalen binnen 14 dagen terug, inclusief de standaard verzendkosten, zodra het artikel binnen is of u heeft aangetoond dat u het heeft verstuurd.`,
+    after: [
+      'Let op: een sleutel die is ingeleerd (of waarmee dat is geprobeerd), gefreesd of geopend is niet meer te verkopen; daarvoor krijgt u bij retour niets terug. Een sleutel die wij op uw verzoek hebben gefreesd of ingeleerd is op maat gemaakt en valt buiten de bedenktijd.',
+      ...(w.matched ? [] : ['Wij konden geen bestelling vinden bij dit bestelnummer en e-mailadres. Wij nemen contact met u op; antwoord gerust op deze e-mail met het juiste bestelnummer.']),
+    ],
+  });
+  return { to: w.email, subject: `Ontvangstbevestiging herroeping — bestelling ${w.orderNumber}`, text, html };
 }
 
 /** The office copy, so a refund deadline is never missed. */
