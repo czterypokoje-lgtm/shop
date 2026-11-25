@@ -78,7 +78,7 @@ export default function CheckoutForm({
    */
   const needsKenteken = totals.lines.some((l) => SERVICE_NEEDS[l.service].kenteken);
   const needsOldKey = totals.lines.some((l) => SERVICE_NEEDS[l.service].oldKey);
-  const needsCut = totals.lines.some((l) => l.service === 'cut_only' || l.service === 'cut_and_send');
+  const needsCut = totals.lines.some((l) => SERVICE_NEEDS[l.service].cut);
   // What the order API will refuse. Said before the form is filled in, not after "Bestellen en betalen".
   const soldOut = totals.lines.filter((l) => { const p = products.find((x) => x.slug === l.slug); return !!p && (p.inStock === false || p.stock === 0); });
 
@@ -224,11 +224,13 @@ export default function CheckoutForm({
             <p>
               {needsTechnician
                 ? 'U heeft gekozen voor een monteurbezoek. Wij hebben uw kenteken nodig om de juiste sleutel voor te bereiden.'
-                : 'Voor frezen en overzetten hebben wij uw kenteken nodig — daarmee bepalen wij het juiste sleutelprofiel.'}
+                : needsCut
+                  ? 'Voor frezen hebben wij uw sleutelcode nodig: die staat op de security card bij de autopapieren, of de dealer zoekt hem voor u op met uw kenteken. Uit het kenteken alleen kunnen wij de code niet halen; daarmee controleren wij het sleutelprofiel.'
+                  : 'Voor overzetten hebben wij uw kenteken nodig — daarmee bepalen wij het juiste sleutelprofiel.'}
             </p>
             <label><span className={styles.label}>Kenteken *</span><input name="kenteken" required placeholder="XX-XXX-X" className={`${styles.field} ${styles.plate}`} /></label>
             {needsCut && (
-              <label><span className={styles.label}>Sleutelcode (optioneel)</span><input name="keyCode" autoComplete="off" maxLength={40} className={styles.field} /></label>
+              <label><span className={styles.label}>Sleutelcode *</span><input name="keyCode" required autoComplete="off" maxLength={40} placeholder="bijv. HU66-1234 of N123456" className={styles.field} /></label>
             )}
             <p className={styles.small}>
               Wij werken alleen aan een voertuig als u kunt aantonen dat het van u is. Onze

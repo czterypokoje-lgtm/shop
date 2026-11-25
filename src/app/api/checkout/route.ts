@@ -255,6 +255,10 @@ export async function POST(request: Request) {
     return refuse(400, 'phone_required', 'Voor een monteurbezoek hebben wij uw telefoonnummer nodig');
   }
   const keyCode = clean(body.keyCode, 40);
+  // A blade is cut on a code, never on a plate: without one the order cannot be made (owner's rule, src/lib/services.ts).
+  if (items.some((i) => SERVICE_NEEDS[i.service].cut) && !keyCode) {
+    return refuse(400, 'keycode_required', 'Voor frezen hebben wij uw sleutelcode nodig (security card of dealer). Uit het kenteken kunnen wij de code niet halen.');
+  }
   const gaClientId = clean(body.gaClientId, 40);
 
   /* ── fail closed without a payment provider ── */

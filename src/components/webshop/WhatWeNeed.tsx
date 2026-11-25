@@ -46,7 +46,7 @@ export default function WhatWeNeed({ service }: { service: ServiceOption }) {
       <ol className={styles.steps}>
         {cuts && (
           <li>
-            <b>Uw sleutelcode</b> — of uw kenteken, als u de code niet heeft.
+            <b>Uw sleutelcode</b>. Zonder code kunnen wij niet frezen; uit uw kenteken is hij niet af te leiden.
             <div className={styles.where}>
               <span className={styles.whereLabel}>Waar vindt u die code?</span>
               <div className={styles.tabs} role="group" aria-label="Waar vindt u uw sleutelcode">

@@ -276,7 +276,7 @@ export const ADVIES: AdviceArticle[] = [
         { type: 'steps', items: [
           { title: 'Zoek gericht', text: 'Jaszakken, tassen, de auto zelf (als die open is), werk en de plek waar u het laatst reed. Een smart key ligt vaak nog in de auto.' },
           { title: 'Gestolen? Doe aangifte', text: 'Bij diefstal samen met papieren of adres: doe aangifte en laat de verloren sleutel uit de auto wissen, zodat hij de auto niet meer opent of start.' },
-          { title: 'Laat een nieuwe sleutel maken', text: 'De monteur leest de sleutelcode uit het slot of via het kenteken, freest een nieuwe sleutel en leert hem aan de auto. Dit kan meestal ter plekke, de auto hoeft niet weg.' },
+          { title: 'Laat een nieuwe sleutel maken', text: 'De monteur bepaalt de sleutelcode door het slot te decoderen, of u vraagt de code met uw kenteken op bij de dealer. Daarna freest hij een nieuwe sleutel en leert hem aan de auto. Dit kan meestal ter plekke, de auto hoeft niet weg.' },
           { title: 'Laat meteen een reservesleutel maken', text: 'Een tweede sleutel tegelijk maken kost veel minder dan later opnieuw beginnen.' },
         ] },
       ] },
@@ -286,7 +286,7 @@ export const ADVIES: AdviceArticle[] = [
       ] },
     ],
     faq: [
-      { q: 'Kan een nieuwe sleutel worden gemaakt zonder de oude?', a: 'Ja. De sleutelcode wordt uit het slot of via het kenteken bepaald en de nieuwe sleutel wordt aan de auto geleerd.' },
+      { q: 'Kan een nieuwe sleutel worden gemaakt zonder de oude?', a: 'Ja. De sleutelcode komt van de security card, van de dealer (die mag hem voor de eigenaar opzoeken) of door het slot te decoderen; daarna wordt de nieuwe sleutel aan de auto geleerd. Uit het kenteken alleen is de code niet af te leiden.' },
       { q: 'Werkt de verloren sleutel daarna nog?', a: 'Bij het inleren kunnen alle oude sleutels uit de auto worden gewist. Dan opent en start de verloren sleutel de auto niet meer.' },
       { q: 'Moet de auto naar de dealer?', a: 'Meestal niet. Een mobiele monteur met diagnoseapparatuur kan de sleutel ter plekke maken en inleren.' },
     ],
@@ -470,7 +470,7 @@ export const ADVIES: AdviceArticle[] = [
         { type: 'p', text: 'Een sleutel uit de doos is nog geen werkende sleutel. Frezen, overzetten en programmeren zijn aparte handelingen; u kiest ze aan bij het artikel en betaalt ze eenmalig per bestelregel, niet per sleutel.' },
         { type: 'table', head: ['Dienst', 'Wat wij doen', 'Prijs'], rows: [
           ['Alleen product', 'U ontvangt het artikel zoals het is', 'Geen meerprijs'],
-          ['Frezen op sleutelcode', 'Wij frezen de baard op uw sleutelcode of kenteken en sturen hem op', formatPrice(SERVICE_SURCHARGE.cut_only)],
+          ['Frezen op sleutelcode', 'Wij frezen de baard op uw sleutelcode en sturen hem op', formatPrice(SERVICE_SURCHARGE.cut_only)],
           ['Elektronica overzetten', 'U stuurt uw oude sleutel op, wij zetten de elektronica over', formatPrice(SERVICE_SURCHARGE.send_in)],
           ['Frezen + overzetten', 'Allebei: twee aparte handelingen, dus twee prijzen', formatPrice(SERVICE_SURCHARGE.cut_and_send)],
           ['Monteur aan huis', 'De monteur komt naar uw auto, freest en programmeert ter plaatse', formatPrice(SERVICE_SURCHARGE.mobile_tech)],
@@ -480,7 +480,7 @@ export const ADVIES: AdviceArticle[] = [
       { h2: 'Wat hebben wij van u nodig?', blocks: [
         { type: 'p', text: 'Laat u de baard frezen, dan hebben wij een code nodig die bij uw auto hoort. Houd daarom het volgende bij de hand:' },
         { type: 'list', items: [
-          'Uw sleutelcode — of uw kenteken, als u de code niet heeft.',
+          'Uw sleutelcode. Zonder code kunnen wij niet frezen; uit uw kenteken is hij niet af te leiden.',
           'De security card die bij de autopapieren hoort: daar staat de sleutelcode op. Meestal ligt die in het handschoenenkastje.',
           'Heeft u die kaart niet meer? Bel de dealer van uw merk met uw kenteken erbij; zij mogen de code voor de eigenaar opzoeken.',
           'Kiest u voor elektronica overzetten, dan stuurt u uw oude sleutel naar ons op. Het adres krijgt u na uw bestelling.',

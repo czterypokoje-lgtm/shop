@@ -108,7 +108,7 @@ export function productAnswer(p: ShopProduct, batteryTitle?: string | null): Pro
   if (services.includes('cut_only')) {
     faq.push({
       q: 'Kunnen jullie de sleutel frezen?',
-      a: `Ja. Kies bij het bestellen "Frezen op sleutelcode" (${formatPrice(SERVICE_SURCHARGE.cut_only)}). U geeft uw kenteken op, wij frezen de baard op de code van uw auto.`,
+      a: `Ja. Kies bij het bestellen "Frezen op sleutelcode" (${formatPrice(SERVICE_SURCHARGE.cut_only)}). U geeft uw sleutelcode op (security card of dealer) en uw kenteken; wij frezen de baard op die code. Uit een kenteken alleen is de code niet te halen.`,
     });
   }
   if (services.includes('send_in')) {

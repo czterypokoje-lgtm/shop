@@ -38,7 +38,7 @@ function nextSteps(items: Line[]): string[] {
       `Wij zetten de elektronica over${service === 'cut_and_send' ? ', frezen de baard' : ''} en sturen alles binnen twee werkdagen na ontvangst terug.`,
     ];
   }
-  if (service === 'cut_only') return [CONFIRM, 'Wij frezen de baard op de sleutelcode of het kenteken die u heeft doorgegeven.', SHIP];
+  if (service === 'cut_only') return [CONFIRM, 'Wij frezen de baard op de sleutelcode die u heeft doorgegeven. Uw kenteken gebruiken wij alleen om het sleutelprofiel te controleren.', SHIP];
   if (service && SERVICE_NEEDS[service]) return [CONFIRM, SHIP, 'U heeft 14 dagen bedenktijd zolang de sleutel ongebruikt is.'];
   return [CONFIRM, SHIP, 'Vragen over uw bestelling? Vermeld uw bestelnummer.'];
 }

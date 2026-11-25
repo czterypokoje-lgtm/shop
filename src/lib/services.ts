@@ -17,7 +17,7 @@
  * A bare key is rarely what someone needs. Three things stand between the
  * article on the shelf and a key that opens a car, and each is work we do:
  *
- *   frezen      the blade is cut to the customer's key code or kenteken
+ *   frezen      the blade is cut to the customer's sleutelcode (never from a kenteken)
  *   overzetten  the electronics move out of their old key into the new one
  *   programmeren the transponder is taught to the car — on the car itself
  *
@@ -38,7 +38,7 @@ export type ServiceOption = 'product_only' | 'cut_only' | 'send_in' | 'cut_and_s
  */
 export const SERVICE_SURCHARGE: Record<ServiceOption, number> = {
   product_only: 0,
-  cut_only: 19.95,  // we cut the blade to a key code or kenteken and post it
+  cut_only: 19.95,  // we cut the blade to the sleutelcode and post it
   send_in: 29.95,   // the customer posts the old key, we move its electronics into the new one
   cut_and_send: 49.9, // both: two separate jobs, so both prices
   mobile_tech: 149, // technician comes out, cuts and programmes on location
@@ -55,19 +55,25 @@ export const SERVICE_LABEL: Record<ServiceOption, string> = {
 /** One line on the buy box, under the label. */
 export const SERVICE_DESCRIPTION: Record<ServiceOption, string> = {
   product_only: 'U ontvangt het artikel zoals het is.',
-  cut_only: 'U geeft uw sleutelcode of kenteken door, wij frezen de baard en sturen hem op.',
+  cut_only: 'U geeft uw sleutelcode door (security card of dealer), wij frezen de baard en sturen hem op.',
   send_in: 'U stuurt uw oude sleutel op, wij zetten de elektronica over in de nieuwe.',
   cut_and_send: 'Wij zetten de elektronica over én frezen de baard op uw sleutelcode.',
   mobile_tech: 'Wij komen naar uw auto, frezen de sleutel en leren hem in.',
 };
 
 /** What we have to ask for before this service can be carried out. */
-export const SERVICE_NEEDS: Record<ServiceOption, { kenteken: boolean; oldKey: boolean }> = {
-  product_only: { kenteken: false, oldKey: false },
-  cut_only: { kenteken: true, oldKey: false },
-  send_in: { kenteken: true, oldKey: true },
-  cut_and_send: { kenteken: true, oldKey: true },
-  mobile_tech: { kenteken: true, oldKey: false },
+/*
+ * cut: we cut a blade for this service, so the customer must give the
+ * sleutelcode. A kenteken is not a code and cannot become one (owner's rule,
+ * confirmed 2026-11-10 and 2026-11-25); it only tells us the key profile.
+ * The technician decodes the lock at the car, so mobile_tech needs no code.
+ */
+export const SERVICE_NEEDS: Record<ServiceOption, { kenteken: boolean; oldKey: boolean; cut: boolean }> = {
+  product_only: { kenteken: false, oldKey: false, cut: false },
+  cut_only: { kenteken: true, oldKey: false, cut: true },
+  send_in: { kenteken: true, oldKey: true, cut: false },
+  cut_and_send: { kenteken: true, oldKey: true, cut: true },
+  mobile_tech: { kenteken: true, oldKey: false, cut: false },
 };
 
 export const SERVICE_OPTIONS: ServiceOption[] = [
