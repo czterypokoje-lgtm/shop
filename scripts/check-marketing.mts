@@ -367,7 +367,7 @@ await check('program_help: 3 days after a key or housing arrived without a servi
   assert.equal(decision({ orders: [plainKey({ items: [{ ...KEY, service: 'cut_only' }] })] }, 'program_help'), undefined, 'we did the work: no how-to');
   assert.equal(decision({ orders: [plainKey({ items: [KEY] })] }, 'program_help'), undefined, 'a legacy line without a service field gets nothing');
   assert.equal(decision({ orders: [plainKey({ items: [{ slug: 'unknown', title: 'x' }] })] }, 'program_help'), undefined, 'not a key or housing: no candidate');
-  assert.equal(decision({ orders: [plainKey({ consent_marketing: false })] }, 'program_help'), undefined);
+  assert.equal(decision({ orders: [plainKey({ consent_marketing: false })] }, 'program_help').reason, 'no_consent');
   assert.equal(decision({ orders: [plainKey()], suppressions: [{ email: 'anna@example.com', reason: 'complained', created_at: '2026-01-01' }] }, 'program_help').reason, 'complained');
 });
 await check('program_help: neither waits for the 14-day gap nor blocks the review request after it', () => {
