@@ -9,6 +9,7 @@ import { formatPrice } from '@/lib/catalog';
 import { SERVICE_NEEDS, type ServiceOption } from '@/lib/services';
 import PaidEffects from './PaidEffects';
 import TrackView from '@/components/webshop/TrackView';
+import { orderToken } from '@/lib/reviewToken';
 import styles from './page.module.css';
 
 export const metadata: Metadata = {
@@ -138,6 +139,7 @@ export default async function ThankYouPage({
             {nextSteps(order.items).map((t) => <li key={t}>{t}</li>)}
           </ol>
           <p className={styles.text}>
+            {orderToken(order.id) && <><Link href={`/bestelling/${order.id}/${orderToken(order.id)}`}>Volg uw bestelling en bekijk uw factuur</Link> · </>}
             Vragen? <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">Stuur een WhatsApp</a>.
           </p>
           <PaidEffects

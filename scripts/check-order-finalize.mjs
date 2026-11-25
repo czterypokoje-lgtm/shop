@@ -31,6 +31,8 @@ assert.ok(
  */
 registerHooks({
   resolve(specifier, context, nextResolve) {
+    // reviewToken.ts guards itself with 'server-only', which throws outside Next; here it is a no-op.
+    if (specifier === 'server-only') return { url: 'data:text/javascript,', shortCircuit: true };
     if (specifier.startsWith('@/')) {
       const rest = specifier.slice(2);
       // An explicit list, not /\.[a-z]+$/ — that matched the ".config" in
@@ -80,6 +82,16 @@ function fakeSupabase(rowsMatched) {
           return chain;
         },
         select: () => Promise.resolve({ data: rowsMatched ? [ORDER_ROW] : [], error: null }),
+        // The invoice: insert(...).select(...).single() for the header, a bare insert([...]) for the lines.
+        insert(values) {
+          call.args = values;
+          calls.push(call);
+          return {
+            select: () => ({ single: () => Promise.resolve({ data: { id: 'inv-1', invoice_number: 'I-00042' }, error: null }) }),
+            then: (resolve) => resolve({ error: null }),
+          };
+        },
+        then: (resolve) => resolve({ error: null }),
       };
       return chain;
     },
@@ -111,6 +123,18 @@ function fakeSupabase(rowsMatched) {
   const rpcs = db.calls.filter((c) => c.fn === 'decrement_product_stock');
   assert.equal(rpcs.length, 1, 'only the line carrying a slug may be decremented');
   assert.deepEqual(rpcs[0].args, { p_slug: 'sleutelbehuizing-vw-3-knops', p_qty: 2 });
+
+  // The factuur: one header in the CRM's table, ending on exactly what was paid, linked to the order.
+  const header = db.calls.find((c) => c.table === 'sales_invoices');
+  assert.ok(header, 'a paid order must get an invoice');
+  assert.equal(header.args.total, ORDER_ROW.total_inc, 'the invoice total is the amount Mollie collected');
+  assert.equal(Math.round((header.args.subtotal + header.args.vat_total) * 100) / 100, ORDER_ROW.total_inc, 'subtotal + btw must equal the total');
+  assert.equal(header.args.status, 'betaald');
+  const lines = db.calls.find((c) => c.table === 'sales_invoice_lines');
+  assert.equal(lines.args.length, 2, 'one line per item, no shipping line on a free-shipping order');
+  assert.equal(lines.args[0].unit_price, 16.49, 'unit price stored excl. btw (19,95 / 1,21)');
+  const link = db.calls.find((c) => c.table === 'orders' && c.args.invoice_id);
+  assert.equal(link?.args.invoice_id, 'inv-1', 'the order must point at its invoice');
 }
 
 // 2. The loser does nothing. This is what makes the thank-you page and the
@@ -145,4 +169,4 @@ function fakeSupabase(rowsMatched) {
   assert.ok(!('mollie_payment_id' in update.args), 'a null paymentId must not overwrite a stored one');
 }
 
-console.log('order-finalize ok — transition guarded, idempotent, stock once, cancellations inert');
+console.log('order-finalize ok — transition guarded, idempotent, stock once, invoice once, cancellations inert');

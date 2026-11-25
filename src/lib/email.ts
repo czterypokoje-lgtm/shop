@@ -139,6 +139,10 @@ export function orderConfirmation(order: {
   total_inc: number;
   shipping_cost: number;
   needs_technician: boolean;
+  /** Personal status page (src/lib/reviewToken.ts orderUrl); absent without a secret. */
+  statusUrl?: string | null;
+  invoiceNumber?: string | null;
+  invoiceUrl?: string | null;
 }): Mail {
   const lines = order.items
     .map((i) => `  ${i.quantity}× ${i.title}${serviceNote(i)} — ${euro(i.lineTotal)}`)
@@ -155,7 +159,7 @@ ${lines}
 Verzendkosten: ${order.shipping_cost === 0 ? 'gratis' : euro(order.shipping_cost)}
 Totaal betaald: ${euro(order.total_inc)} (incl. btw)
 Waarvan btw (21%): ${euro(order.total_inc - order.total_inc / 1.21)}
-
+${order.invoiceNumber ? `\nFactuurnummer: ${order.invoiceNumber}${order.invoiceUrl ? `\nUw factuur (printen of als pdf opslaan): ${order.invoiceUrl}` : ''}\n` : ''}${order.statusUrl ? `\nUw bestelling volgen: ${order.statusUrl}\n` : ''}
 Bezorgadres:
 ${order.name}
 ${order.street}
@@ -173,7 +177,7 @@ ${
   ].filter(Boolean).join('\n\n')
 }
 
-Bedenktijd: u mag de bestelling binnen 14 dagen na ontvangst retourneren, zolang het artikel ongebruikt is. Uit de verpakking halen en bekijken mag. Sleutels die wij op uw verzoek hebben gefreesd of ingeleerd zijn op maat gemaakt en vallen daarbuiten. Is een sleutel ingeleerd (of is dat geprobeerd), gefreesd, geopend of is er elektronica in overgezet, dan is hij niet meer te verkopen en krijgt u bij retour niets terug. De volledige regeling staat op ${SITE_CONFIG.domain}/verzending-en-retour#retour.
+Bedenktijd: u mag de bestelling binnen 14 dagen na ontvangst retourneren, zolang het artikel ongebruikt is. Uit de verpakking halen en bekijken mag. Sleutels die wij op uw verzoek hebben gefreesd of ingeleerd zijn op maat gemaakt en vallen daarbuiten. Is een sleutel ingeleerd (of is dat geprobeerd), gefreesd, geopend of is er elektronica in overgezet, dan is hij niet meer te verkopen en krijgt u bij retour niets terug. De volledige regeling staat op ${SITE_CONFIG.domain}/verzending-en-retour#retour. Herroepen kan online via ${SITE_CONFIG.domain}/herroepen, met het formulier hieronder, of met een gewone e-mail.
 
 Vragen? Bel ${SITE_CONFIG.phone} of antwoord op deze e-mail.
 
@@ -259,6 +263,7 @@ export function orderShipped(order: {
   carrier: string | null;
   tracking_code: string;
   reviewUrl?: string | null;
+  statusUrl?: string | null;
 }): Mail {
   const url = trackingUrl(order.carrier, order.tracking_code, order.postcode);
   const text = `Beste ${order.name},
@@ -266,7 +271,7 @@ export function orderShipped(order: {
 Uw bestelling ${order.order_number} is onderweg.
 
 Vervoerder: ${order.carrier ?? '—'}
-Track & trace: ${order.tracking_code}${url ? `\nVolg uw pakket: ${url}` : ''}
+Track & trace: ${order.tracking_code}${url ? `\nVolg uw pakket: ${url}` : ''}${order.statusUrl ? `\nUw bestelling en factuur: ${order.statusUrl}` : ''}
 
 Meestal wordt het pakket binnen 1 tot 2 werkdagen bezorgd.
 ${order.reviewUrl ? `\nTevreden? Na ontvangst kunt u hier een review schrijven, met foto's als u wilt:\n${order.reviewUrl}\n` : ''}
@@ -275,4 +280,57 @@ Vragen? Bel ${SITE_CONFIG.phone} of antwoord op deze e-mail.
 ${SITE_CONFIG.fullName} · ${SITE_CONFIG.domain}`;
 
   return { to: order.email, subject: `Uw bestelling ${order.order_number} is verzonden`, text };
+}
+
+/** Timestamp in the customer's own time zone, on every withdrawal mail. */
+const stamp = (d: Date) => new Intl.DateTimeFormat('nl-NL', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Amsterdam' }).format(d);
+
+export interface Withdrawal {
+  orderNumber: string;
+  name: string;
+  email: string;
+  items: string;
+  reason: string | null;
+  receivedAt: Date;
+  /** Whether the order number and e-mail matched an order of ours. */
+  matched: boolean;
+}
+
+/**
+ * The acknowledgement the law requires (BW 6:230o lid 3: the trader confirms
+ * receipt of a withdrawal made through the online function on a durable
+ * medium, with its content and the moment it was received). Sent whether or
+ * not the order was found; what the customer declared is repeated back.
+ */
+export function withdrawalReceived(w: Withdrawal): Mail {
+  const text = `Beste ${w.name},
+
+Wij hebben uw herroeping ontvangen op ${stamp(w.receivedAt)}.
+
+Bestelnummer: ${w.orderNumber}
+Artikelen: ${w.items}${w.reason ? `\nToelichting: ${w.reason}` : ''}
+
+Zo gaat het verder:
+1. Stuur het artikel binnen 14 dagen ongebruikt, compleet en in de originele verpakking naar ${SITE_CONFIG.fullName}, ${SITE_CONFIG.address.street}, ${SITE_CONFIG.address.postal} ${SITE_CONFIG.address.city}. Vermeld uw bestelnummer. De retourkosten zijn voor uw rekening; verstuur bij voorkeur met track & trace.
+2. Wij betalen binnen 14 dagen terug, inclusief de standaard verzendkosten, zodra het artikel binnen is of u heeft aangetoond dat u het heeft verstuurd.
+
+Let op: een sleutel die is ingeleerd (of waarmee dat is geprobeerd), gefreesd of geopend is niet meer te verkopen; daarvoor krijgt u bij retour niets terug. Een sleutel die wij op uw verzoek hebben gefreesd of ingeleerd is op maat gemaakt en valt buiten de bedenktijd.${w.matched ? '' : `\n\nWij konden geen bestelling vinden bij dit bestelnummer en e-mailadres. Wij nemen contact met u op; antwoord gerust op deze e-mail met het juiste bestelnummer.`}
+
+Vragen? Bel ${SITE_CONFIG.phone} of antwoord op deze e-mail.
+
+${SITE_CONFIG.fullName}, ${SITE_CONFIG.address.street}, ${SITE_CONFIG.address.postal} ${SITE_CONFIG.address.city}
+KvK ${SITE_CONFIG.kvk}`;
+  return { to: w.email, subject: `Ontvangstbevestiging herroeping — bestelling ${w.orderNumber}`, text };
+}
+
+/** The office copy, so a refund deadline is never missed. */
+export function withdrawalNotice(w: Withdrawal): Mail {
+  const text = `HERROEPING ${w.matched ? '' : '(BESTELLING NIET GEVONDEN) '}— ${w.orderNumber}
+Ontvangen: ${stamp(w.receivedAt)}
+Klant: ${w.name} — ${w.email}
+Artikelen: ${w.items}${w.reason ? `\nToelichting: ${w.reason}` : ''}
+
+Terugbetalen binnen 14 dagen na ontvangst van het artikel (of bewijs van verzending).
+Open in het CRM: ${SITE_CONFIG.origin}/admin/orders`;
+  return { to: SITE_CONFIG.mail.orders, subject: `[HERROEPING] ${w.orderNumber}`, text, replyTo: w.email };
 }

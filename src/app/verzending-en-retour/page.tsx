@@ -131,7 +131,8 @@ export default function ShippingReturnsPage() {
         <h3 style={{ ...h2, fontSize: '1.1rem', margin: '1.5rem 0 .5rem' }}>Zo retourneert u</h3>
         <ol style={{ ...p, paddingLeft: '1.2rem' }}>
           <li>
-            Meld de retour binnen 14 dagen na ontvangst via{' '}
+            Meld de retour binnen 14 dagen na ontvangst met de knop{' '}
+            <Link href="/herroepen" style={{ color: 'var(--shop-accent)', fontWeight: 700 }}>Overeenkomst herroepen</Link>, of via{' '}
             <a href={`mailto:${SITE_CONFIG.email}`} style={{ color: 'var(--shop-accent)' }}>{SITE_CONFIG.email}</a>{' '}
             of {SITE_CONFIG.phone}, met uw bestelnummer.
           </li>

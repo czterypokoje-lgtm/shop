@@ -5,6 +5,9 @@ import { readOrderSource } from '@/lib/orderSource';
 import { reportPurchase } from '@/lib/ga4';
 import { inCoreArea } from '@/lib/serviceArea';
 import { SERVICE_LABEL, SERVICE_NEEDS, type ServiceOption } from '@/lib/services';
+import { createInvoice } from '@/lib/invoice';
+import { orderUrl } from '@/lib/reviewToken';
+import { SITE_CONFIG } from '@/config/site.config';
 
 export interface OrderLine {
   slug?: string;
@@ -53,7 +56,7 @@ export async function finalizeOrder(
     .eq('id', orderId)
     .eq('status', 'pending')
     .select(
-      'order_number, name, email, phone, street, postcode, city, kenteken, internal_note, items, total_inc, shipping_cost, needs_technician'
+      'id, order_number, name, email, phone, street, postcode, city, kenteken, internal_note, items, total_inc, shipping_cost, needs_technician, mollie_payment_id, paid_at'
     );
 
   // Thrown, not swallowed: the caller decides whether to ask Mollie to retry.
@@ -66,7 +69,19 @@ export async function finalizeOrder(
   if (!order) return { moved: false };
 
   const items = Array.isArray(order.items) ? (order.items as OrderLine[]) : [];
-  const payload = { ...order, items } as Parameters<typeof orderConfirmation>[0];
+
+  /*
+   * The factuur, before the mail, so the confirmation can name its number and
+   * link to it. Best effort like everything below: a failed insert is logged
+   * and the office makes one by hand; the customer still gets confirmed.
+   */
+  const invoice = await createInvoice(supabase, { ...order, items }).catch((err) => { console.error('Invoice failed', order.order_number, err); return null; });
+  const statusUrl = orderUrl(orderId, SITE_CONFIG.domain);
+  const payload = {
+    ...order, items, statusUrl,
+    invoiceNumber: invoice?.invoice_number ?? null,
+    invoiceUrl: statusUrl ? `${statusUrl}/factuur` : null,
+  } as Parameters<typeof orderConfirmation>[0];
 
   /*
    * Stock first, then the notifications.

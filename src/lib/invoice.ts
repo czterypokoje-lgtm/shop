@@ -1,0 +1,121 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { SITE_CONFIG } from '@/config/site.config';
+import { VAT_RATE } from '@/lib/money';
+import { SERVICE_LABEL, type ServiceOption } from '@/lib/services';
+
+/**
+ * The factuur for a paid webshop order.
+ *
+ * Written into the CRM's sales_invoices (migration 0032 there), so the shop
+ * and the office share one invoice numbering and one Facturen list. Prices in
+ * the shop are incl. btw; the invoice table stores unit prices excl. btw, as
+ * the office's own invoices do. The header totals are the truth: subtotal is
+ * the sum of the lines, vat is whatever remains up to the amount actually
+ * paid, so the invoice always ends on the exact amount Mollie collected.
+ */
+
+export interface InvoiceItem {
+  title: string;
+  quantity: number;
+  lineTotal: number;
+  unitPrice?: number;
+  surcharge?: number;
+  service?: ServiceOption;
+}
+
+export interface InvoiceLine { description: string; quantity: number; unit_price: number; vat_rate: number }
+
+const round = (n: number) => Math.round(n * 100) / 100;
+/** incl. → excl. btw, two decimals. */
+export const exVat = (inc: number) => round(inc / (1 + VAT_RATE));
+
+export function invoiceLines(items: InvoiceItem[], shipping: number): InvoiceLine[] {
+  const lines: InvoiceLine[] = [];
+  for (const i of items) {
+    const qty = Math.max(1, i.quantity);
+    const surcharge = i.surcharge ?? 0;
+    // Legacy rows carry only lineTotal: the product price is what is left after the service.
+    const unitInc = i.unitPrice ?? (i.lineTotal - surcharge) / qty;
+    lines.push({ description: i.title, quantity: qty, unit_price: exVat(unitInc), vat_rate: VAT_RATE * 100 });
+    if (surcharge > 0 && i.service && i.service !== 'product_only') {
+      lines.push({ description: `${SERVICE_LABEL[i.service]} — ${i.title}`, quantity: 1, unit_price: exVat(surcharge), vat_rate: VAT_RATE * 100 });
+    }
+  }
+  if (shipping > 0) lines.push({ description: 'Verzendkosten', quantity: 1, unit_price: exVat(shipping), vat_rate: VAT_RATE * 100 });
+  return lines;
+}
+
+export function invoiceTotals(lines: InvoiceLine[], totalInc: number) {
+  const subtotal = round(lines.reduce((s, l) => s + l.quantity * l.unit_price, 0));
+  return { subtotal, vat_total: round(totalInc - subtotal), total: round(totalInc) };
+}
+
+export interface InvoiceOrder {
+  id: string;
+  order_number: string;
+  name: string;
+  email: string;
+  phone?: string | null;
+  street: string;
+  postcode: string;
+  city: string;
+  items: InvoiceItem[];
+  total_inc: number;
+  shipping_cost: number;
+  mollie_payment_id?: string | null;
+  paid_at?: string | null;
+}
+
+/**
+ * Create the invoice for one paid order and link it. Best effort: an order
+ * that is paid is paid, and a missing invoice is something the office can make
+ * by hand in the CRM; it must never make Mollie retry or block the mail.
+ * Returns null when nothing was created.
+ */
+export async function createInvoice(
+  supabase: SupabaseClient,
+  order: InvoiceOrder
+): Promise<{ id: string; invoice_number: string } | null> {
+  const lines = invoiceLines(order.items, Number(order.shipping_cost));
+  const totals = invoiceTotals(lines, Number(order.total_inc));
+  const paidAt = order.paid_at ?? new Date().toISOString();
+
+  const { data: invoice, error } = await supabase
+    .from('sales_invoices')
+    .insert({
+      biller_name: SITE_CONFIG.fullName,
+      biller_street: SITE_CONFIG.address.street,
+      biller_postcode: SITE_CONFIG.address.postal,
+      biller_city: SITE_CONFIG.address.city,
+      biller_email: SITE_CONFIG.mail.orders,
+      biller_phone: SITE_CONFIG.phone,
+      biller_kvk: SITE_CONFIG.kvk,
+      biller_btw: SITE_CONFIG.btw || null,
+      client_name: order.name,
+      client_street: order.street,
+      client_postcode: order.postcode,
+      client_city: order.city,
+      client_email: order.email,
+      client_phone: order.phone ?? null,
+      notes: `Webshopbestelling ${order.order_number}. Voldaan via Mollie${order.mollie_payment_id ? ` (${order.mollie_payment_id})` : ''}.`,
+      ...totals,
+      status: 'betaald',
+      paid_at: paidAt,
+    })
+    .select('id, invoice_number')
+    .single();
+  if (error || !invoice) {
+    console.error('Invoice insert failed', order.order_number, error);
+    return null;
+  }
+
+  const { error: lineError } = await supabase
+    .from('sales_invoice_lines')
+    .insert(lines.map((l, line_no) => ({ invoice_id: invoice.id, line_no, ...l })));
+  if (lineError) console.error('Invoice lines insert failed', invoice.invoice_number, lineError);
+
+  const { error: linkError } = await supabase.from('orders').update({ invoice_id: invoice.id }).eq('id', order.id);
+  if (linkError) console.error('Could not link invoice to order', order.order_number, linkError);
+
+  return invoice;
+}

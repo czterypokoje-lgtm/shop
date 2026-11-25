@@ -94,6 +94,29 @@ export default function CheckoutForm({
   const [basketError, setBasketError] = useState(false);
   const [honeypot, setHoneypot] = useState('');
   const [postcode, setPostcode] = useState('');
+  const [housenumber, setHousenumber] = useState('');
+  const [street, setStreet] = useState('');
+  const [city, setCity] = useState('');
+  // 'auto' once the register answered, so the customer is told where the street came from and can still overrule it.
+  const [addressFrom, setAddressFrom] = useState<'typed' | 'auto'>('typed');
+
+  /*
+   * Postcode + huisnummer fills in the street and the town, like every Dutch
+   * shop. /api/adres proxies the Kadaster's open register. Debounced, and it
+   * only ever fills: both fields stay editable, and a failed or slow lookup
+   * leaves the form as it was. withBase, or under /webshop the call 404s.
+   */
+  useEffect(() => {
+    const pc = postcode.replace(/\s+/g, '');
+    if (!/^[1-9][0-9]{3}[a-zA-Z]{2}$/.test(pc) || !/^[0-9]/.test(housenumber.trim())) return;
+    const t = setTimeout(() => {
+      fetch(withBase('/api/adres'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ postcode: pc, housenumber: housenumber.trim() }) })
+        .then((r) => r.json())
+        .then((d) => { if (d?.found) { setStreet(d.street); setCity(d.city); setAddressFrom('auto'); } })
+        .catch(() => {});
+    }, 400);
+    return () => clearTimeout(t);
+  }, [postcode, housenumber]);
   const byAppointment = needsTechnician && /^\s*[1-9][0-9]{3}/.test(postcode) && !inCoreArea(postcode);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -187,10 +210,12 @@ export default function CheckoutForm({
 
         <div className={styles.pair}>
           <label><span className={styles.label}>Postcode *</span><input name="postcode" required autoComplete="postal-code" placeholder="1011 AB" value={postcode} onChange={(e) => setPostcode(e.target.value)} pattern="\s*[1-9][0-9]{3}\s?[a-zA-Z]{2}\s*" title="Nederlandse postcode, bijv. 1011 AB" className={styles.field} /></label>
-          <label><span className={styles.label}>Huisnummer *</span><input name="housenumber" required autoComplete="address-line2" inputMode="text" className={styles.field} /></label>
+          {/* Browser autofill puts "Kapelstraat 9c" in the street and leaves this empty; then it must not block the order. */}
+          <label><span className={styles.label}>Huisnummer *</span><input name="housenumber" required={!/\d/.test(street)} autoComplete="off" inputMode="text" placeholder="12 A" value={housenumber} onChange={(e) => setHousenumber(e.target.value)} className={styles.field} /></label>
         </div>
-        <label><span className={styles.label}>Straat *</span><input name="street" required autoComplete="address-line1" className={styles.field} /></label>
-        <label><span className={styles.label}>Plaats *</span><input name="city" required autoComplete="address-level2" className={styles.field} /></label>
+        <label><span className={styles.label}>Straat *</span><input name="street" required autoComplete="address-line1" value={street} onChange={(e) => { setStreet(e.target.value); setAddressFrom('typed'); }} className={styles.field} /></label>
+        <label><span className={styles.label}>Plaats *</span><input name="city" required autoComplete="address-level2" value={city} onChange={(e) => { setCity(e.target.value); setAddressFrom('typed'); }} className={styles.field} /></label>
+        {addressFrom === 'auto' && <p className={styles.small}>Straat en plaats zijn opgezocht bij uw postcode. Klopt er iets niet? Pas het gewoon aan.</p>}
 
         {needsKenteken && (
           <div className={styles.warn}>

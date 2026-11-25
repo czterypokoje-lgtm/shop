@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { timingSafeEqual } from 'crypto';
 import { sendMail, orderShipped } from '@/lib/email';
-import { reviewToken } from '@/lib/reviewToken';
+import { reviewToken, orderUrl } from '@/lib/reviewToken';
 import { SITE_CONFIG } from '@/config/site.config';
 
 /**
@@ -40,6 +40,6 @@ export async function POST(request: Request) {
   }
 
   const token = reviewToken(id);
-  const sent = await sendMail(orderShipped({ ...order, reviewUrl: token ? `${SITE_CONFIG.domain}/review/${id}/${token}` : null }));
+  const sent = await sendMail(orderShipped({ ...order, reviewUrl: token ? `${SITE_CONFIG.domain}/review/${id}/${token}` : null, statusUrl: orderUrl(id, SITE_CONFIG.domain) }));
   return NextResponse.json({ sent }, { status: sent ? 200 : 502 });
 }
