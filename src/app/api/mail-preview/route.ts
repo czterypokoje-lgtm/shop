@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 /**
  * Development only: renders each mail with sample data so the HTML can be
  * looked at in a browser. /api/mail-preview?mail=confirmation|shipped|
- * withdrawal|abandoned|review|spare_key|battery|lead. 404 in production.
+ * withdrawal|abandoned|program_help|review|spare_key|battery|lead. 404 in production.
  */
 export async function GET(request: Request) {
   if (process.env.NODE_ENV === 'production') return new NextResponse(null, { status: 404 });
@@ -23,6 +23,7 @@ export async function GET(request: Request) {
     which === 'shipped' ? orderShipped({ ...order, carrier: 'PostNL', tracking_code: '3SABCD1234567', reviewUrl: `${base}/review/x/t`, statusUrl: `${base}/bestelling/x/t` })
     : which === 'withdrawal' ? withdrawalReceived({ orderNumber: order.order_number, name: order.name, email: order.email, items: '1× Klapsleutel Fiat Ducato', reason: null, receivedAt: new Date(), matched: true })
     : which === 'abandoned' ? MAILS.abandoned_checkout(order, `${base}/bestelling/x/t/hervatten`, unsub)
+    : which === 'program_help' ? MAILS.program_help({ ...order, status: 'delivered' }, 'key', items[0].title, `${base}/advies/autosleutel-inleren-programmeren`, unsub)
     : which === 'review' ? MAILS.review_request({ ...order, status: 'delivered' }, `${base}/review/x/t`, unsub)
     : which === 'spare_key' ? MAILS.spare_key({ ...order, status: 'delivered' }, items[0].title, unsub)
     : which === 'battery' ? MAILS.battery({ ...order, status: 'delivered' }, 'Sleutelbehuizing Peugeot', unsub)

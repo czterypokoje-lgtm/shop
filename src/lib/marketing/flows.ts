@@ -30,10 +30,10 @@ import { renderEmail } from '@/lib/mailHtml';
  * Turkish translations for the owner are in docs/email-marketing.md.
  */
 
-export type FlowId = 'abandoned_checkout' | 'review_request' | 'spare_key' | 'battery' | 'lead_followup';
-export const FLOW_IDS: FlowId[] = ['abandoned_checkout', 'review_request', 'lead_followup', 'spare_key', 'battery'];
+export type FlowId = 'abandoned_checkout' | 'program_help' | 'review_request' | 'spare_key' | 'battery' | 'lead_followup';
+export const FLOW_IDS: FlowId[] = ['abandoned_checkout', 'program_help', 'review_request', 'lead_followup', 'spare_key', 'battery'];
 
-export interface OrderLine { slug?: string; title: string; quantity?: number; image?: string | null }
+export interface OrderLine { slug?: string; title: string; quantity?: number; image?: string | null; service?: string }
 
 export interface OrderRow {
   id: string;
@@ -121,8 +121,10 @@ export const TIMING = {
   leadAfter: 2,
   /** Unfinished checkout: 2 hours after the order was created and never paid. One mail, no discount. */
   abandonedAfterHours: 2,
+  /** Help with the key: 3 days after it arrived, for a key or housing bought without one of our services. */
+  programHelpAfter: 3,
   /** How long after becoming due a mail may still go out. Older ones are let go. */
-  window: { abandoned_checkout: 3, review_request: 10, spare_key: 14, battery: 30, lead_followup: 5 } as Record<FlowId, number>,
+  window: { abandoned_checkout: 3, program_help: 7, review_request: 10, spare_key: 14, battery: 30, lead_followup: 5 } as Record<FlowId, number>,
   /** One marketing mail per address per this many days. */
   minGapDays: 14,
 };
@@ -192,6 +194,50 @@ ${footer(orderReason(o), unsubscribeUrl)}`,
         cta: { label: 'Bestelling afronden', url: resumeUrl },
         note: `Twijfelt u of dit de juiste sleutel is? Antwoord op deze e-mail met uw kenteken en een foto van uw huidige sleutel, dan kijken wij het voor u na voordat u betaalt. Bellen kan ook: ${SITE_CONFIG.phone}.`,
         after: ['Heeft u de bestelling inmiddels elders geregeld, of wilt u hem niet meer? Dan hoeft u niets te doen; er is niets afgeschreven.'],
+        reason: orderReason(o), unsubscribeUrl,
+      }),
+    };
+  },
+  /**
+   * The mail a customer needs on the day the box is opened: a key out of the
+   * box does not start the car until it is programmed, and a housing needs
+   * the old electronics moved over. Says where the guide is and that help is
+   * one WhatsApp away — before it becomes a "doesn't work" return.
+   */
+  program_help(o: OrderRow, kind: 'key' | 'housing', product: string, guideUrl: string, unsubscribeUrl: string) {
+    const key = kind === 'key';
+    const subject = key ? 'Is uw sleutel al ingeleerd?' : 'Lukt het overzetten van uw sleutelbehuizing?';
+    const intro = key
+      ? `Een paar dagen geleden is uw ${product} bezorgd. Een sleutel uit de doos opent vaak al de deur, maar de auto start pas als de transponder op uw auto is ingeleerd. Dat gebeurt altijd aan de auto zelf.`
+      : `Een paar dagen geleden is uw ${product} bezorgd. De elektronica en de transponder van uw oude sleutel gaan over in de nieuwe behuizing; voor de meeste modellen is dat een kwartiertje werk.`;
+    const guide = key ? 'Hoe inleren werkt, en bij welke merken u het zelf kunt doen, staat in onze uitleg:' : 'Stap voor stap, met foto’s, staat in onze uitleg:';
+    const help = `Komt u er niet uit? Stuur een WhatsApp met een foto, dan kijken wij mee (${SITE_CONFIG.phone}). Lukt het niet zelf, dan ${key ? 'komt onze monteur naar uw auto om de sleutel in te leren' : 'zetten wij de elektronica voor u over'}.`;
+    return {
+      subject,
+      text: `${greeting(o.name)}
+
+${intro}
+
+${guide}
+${guideUrl}
+
+${help}
+
+Werkt alles al? Dan hoeft u niets te doen. Fijn dat u voor ons koos.
+
+Met vriendelijke groet,
+${SITE_CONFIG.name}
+
+${footer(orderReason(o), unsubscribeUrl)}`,
+      html: renderEmail({
+        preheader: key ? 'De auto start pas als de transponder is ingeleerd. Zo doet u dat.' : 'Zo zet u de elektronica over, stap voor stap.',
+        title: subject,
+        greeting: greeting(o.name),
+        paragraphs: [intro, guide],
+        items: linesOf(o).map((l) => ({ title: l.title, qty: l.quantity ?? 1, price: '', image: l.image ?? null })),
+        cta: { label: key ? 'Uitleg: sleutel inleren' : 'Uitleg: behuizing vervangen', url: guideUrl },
+        note: help,
+        after: ['Werkt alles al? Dan hoeft u niets te doen. Fijn dat u voor ons koos.'],
         reason: orderReason(o), unsubscribeUrl,
       }),
     };
@@ -306,6 +352,8 @@ interface Candidate {
   dueAt: number;
   /** A stop condition that applies regardless of timing, or null. */
   stop: string | null;
+  /** Help the customer needs now; it neither waits for the 14-day gap nor starts one. */
+  ignoresGap?: boolean;
   build: (unsubscribeUrl: string) => { subject: string; text: string; html?: string } | string;
 }
 
@@ -363,6 +411,18 @@ function orderCandidates(s: Snapshot, o: OrderRow, opts: PlanOptions): Candidate
   }
 
   const arrived = arrivedAt(o);
+  // (a0) help with the key, 3 days after arrival, when we did no service on it.
+  // Only a line that says product_only: every checkout order does; a legacy row without the field gets nothing.
+  const helpLine = [keyLine, housingLine].find((l) => l?.service === 'product_only');
+  if (helpLine && Number.isFinite(arrived)) {
+    const siteUrl = (opts.siteUrl ?? SITE_CONFIG.domain).replace(/\/+$/, '');
+    const kind = helpLine === keyLine ? 'key' : 'housing';
+    out.push({
+      flow: 'program_help', ref, email, dueAt: arrived + TIMING.programHelpAfter * DAY, ignoresGap: true,
+      stop: base ?? (lines.some((l) => l.service && l.service !== 'product_only') ? 'has_service' : null),
+      build: (u) => MAILS.program_help(o, kind, helpLine.title.slice(0, 90), `${siteUrl}/advies/${kind === 'key' ? 'autosleutel-inleren-programmeren' : 'sleutelbehuizing-vervangen'}`, u),
+    });
+  }
   // (b1) spare-key reminder: bought a car key.
   if (keyLine && Number.isFinite(arrived)) {
     out.push({
@@ -446,7 +506,7 @@ export function planMarketing(s: Snapshot, opts: PlanOptions): Decision[] {
     const sup = suppressed.get(c.email);
     if (sup) { d('skip', sup); continue; }
     if (c.stop) { d('skip', c.stop); continue; }
-    if (now - (lastSent.get(c.email) ?? 0) < TIMING.minGapDays * DAY) { d('skip', 'mailed_recently'); continue; }
+    if (!c.ignoresGap && now - (lastSent.get(c.email) ?? 0) < TIMING.minGapDays * DAY) { d('skip', 'mailed_recently'); continue; }
     if (sentToday >= cap) { d('skip', 'daily_cap'); continue; }
 
     const token = unsubscribeToken(opts.linkSecret, c.ref, c.email);
@@ -456,7 +516,7 @@ export function planMarketing(s: Snapshot, opts: PlanOptions): Decision[] {
     if (typeof built === 'string') { d('skip', built); continue; }
 
     d('send', 'due', { to: c.email, subject: built.subject, text: built.text, html: built.html, unsubscribeUrl });
-    lastSent.set(c.email, now);
+    if (!c.ignoresGap) lastSent.set(c.email, now);
     sentToday += 1;
   }
   return out;

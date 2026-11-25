@@ -154,6 +154,21 @@ Bağlantı: `/bestelling/<id>/<imza>/hervatten` sepeti geri yükler ve ödeme sa
 
 Zamanlama notu: kaynaklar ilk e-postanın **1 saat içinde** gitmesinin 24 saate göre 2-3 kat daha fazla sipariş kurtardığını söylüyor. Şu anki cron günde bir kez (Vercel Hobby planı daha sık izin vermiyor). Pro plana geçilirse `vercel.json`'daki cron saatlik yapılmalı (`15 * * * *`) — başka değişiklik gerekmez; akış zaten saatlik çalışmaya göre yazıldı.
 
+### 4.5 Anahtar yardımı (`program_help`) — 25 Kasım 2026'da eklendi
+
+Ne zaman: anahtar veya kasa **hizmetsiz** (alleen product) alınmışsa, teslimattan **3 gün** sonra, 7 gün içinde, bir kez. Biz frezeledik/programladıysak gitmez (`has_service`). 14 günlük aralık kuralını **beklemez ve başlatmaz**: 3. günde yardım, 6. günde yorum isteği ikisi de gider.
+
+Neden: kutudan çıkan anahtar arabayı çalıştırmaz, programlanması gerekir; kasa için eski elektroniğin aktarılması gerekir. "Çalışmıyor" iadeleri ve WhatsApp şikâyetleri bu e-postayla azalır; kaynaklar satış sonrası eğitim e-postasının %40-45 açılma oranıyla iadeleri düşürdüğünü ve tekrar alımı artırdığını söylüyor. İndirim yok, fiyat yok; bağlantı `/advies/autosleutel-inleren-programmeren` (anahtar) veya `/advies/sleutelbehuizing-vervangen` (kasa).
+
+| Hollandaca | Türkçe |
+|---|---|
+| Is uw sleutel al ingeleerd? | Anahtarınız programlandı mı? |
+| Een sleutel uit de doos opent vaak al de deur, maar de auto start pas als de transponder op uw auto is ingeleerd. | Kutudan çıkan anahtar çoğu zaman kapıyı açar ama araba, transponder aracınıza tanıtılınca çalışır. |
+| Komt u er niet uit? Stuur een WhatsApp met een foto, dan kijken wij mee. | Çözemediniz mi? Fotoğrafla WhatsApp gönderin, birlikte bakalım. |
+| Werkt alles al? Dan hoeft u niets te doen. | Her şey çalışıyor mu? O zaman bir şey yapmanız gerekmez. |
+
+**Eklenmeyenler ve nedeni:** geri kazanım (win-back) e-postası — kaynaklarda alıcı başına gelir en düşük akış ve indirimsiz zayıf; 30. gün yedek anahtar ve 11. ay pil e-postaları zaten bu işi görüyor. Gezinme terki (browse abandonment) — e-posta adresini ancak ödeme sayfasında öğreniyoruz, mümkün değil. Hoş geldin serisi — hesap/bülten kaydı yok, ilk temas zaten sipariş onayı.
+
 ## 5. Tek tıkla çıkış
 
 - Bağlantı: `/afmelden/<kayıt>/<imza>`. Bağlantıda e-posta adresi yok; imza, kaydın üzerindeki adrese bağlı. Başka bir adres için kullanılamaz, gizli anahtar olmadan üretilemez.
@@ -210,7 +225,7 @@ Sunucuda aynı plan: `GET /api/marketing/run?dry=1` (`Authorization: Bearer <CRO
 2. Vercel ortam değişkenleri: `MARKETING_LINK_SECRET` (uzun rastgele metin), `CRON_SECRET`. Henüz `MARKETING_MAIL_ENABLED` koymayın.
 3. Deneme: `/api/marketing/run?dry=1` veya yukarıdaki dışa aktarma + deneme betiği. Listeye bakın.
 4. Resend → Webhooks: `/api/marketing/resend-webhook`, olaylar `email.bounced` ve `email.complained`; imza anahtarı `RESEND_WEBHOOK_SECRET`.
-5. Cron **artık `vercel.json`'da** (her gün 08:15 UTC, `/api/marketing/run`). Şalter kapalıyken sadece plan yapar, göndermez. Açmak: `MARKETING_MAIL_ENABLED=true` ve `MARKETING_FLOWS=abandoned_checkout,review_request` (ilk hafta bu ikisi; sonra `spare_key,battery,lead_followup` eklenir).
+5. Cron **artık `vercel.json`'da** (her gün 08:15 UTC, `/api/marketing/run`). Şalter kapalıyken sadece plan yapar, göndermez. Açmak: `MARKETING_MAIL_ENABLED=true` ve `MARKETING_FLOWS=abandoned_checkout,program_help,review_request` (ilk hafta bu üçü; sonra `spare_key,battery,lead_followup` eklenir).
 
 ## 9. Kod nerede
 

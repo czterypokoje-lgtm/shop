@@ -352,6 +352,31 @@ await check('abandoned_checkout: comes first in the day, and only once per order
   assert.equal(decision({ orders: [abandoned()], sends }, 'abandoned_checkout').reason, 'already_sent');
 });
 
+/* ── help with the key, day 3 ─────────────────────────────────────────── */
+
+const plainKey = (over = {}) => order({ items: [{ ...KEY, service: 'product_only' }], delivered_at: '2026-11-08T10:00:00Z', ...over });
+await check('program_help: 3 days after a key or housing arrived without a service; 7-day window; right guide per kind', () => {
+  const d = decision({ orders: [plainKey()] }, 'program_help');
+  assert.equal(d.status, 'send');
+  assert.match(d.mail.text, /autosleutel-inleren-programmeren/);
+  assert.match(d.mail.subject, /ingeleerd/);
+  const h = decision({ orders: [plainKey({ items: [{ ...HOUSING, service: 'product_only' }] })] }, 'program_help');
+  assert.match(h.mail.text, /sleutelbehuizing-vervangen/);
+  assert.match(decision({ orders: [plainKey({ delivered_at: '2026-11-11T10:00:00Z' })] }, 'program_help').reason, /^due_/);
+  assert.equal(decision({ orders: [plainKey({ delivered_at: '2026-10-25T10:00:00Z' })] }, 'program_help').reason, 'window_passed');
+  assert.equal(decision({ orders: [plainKey({ items: [{ ...KEY, service: 'cut_only' }] })] }, 'program_help'), undefined, 'we did the work: no how-to');
+  assert.equal(decision({ orders: [plainKey({ items: [KEY] })] }, 'program_help'), undefined, 'a legacy line without a service field gets nothing');
+  assert.equal(decision({ orders: [plainKey({ items: [{ slug: 'unknown', title: 'x' }] })] }, 'program_help'), undefined, 'not a key or housing: no candidate');
+  assert.equal(decision({ orders: [plainKey({ consent_marketing: false })] }, 'program_help'), undefined);
+  assert.equal(decision({ orders: [plainKey()], suppressions: [{ email: 'anna@example.com', reason: 'complained', created_at: '2026-01-01' }] }, 'program_help').reason, 'complained');
+});
+await check('program_help: neither waits for the 14-day gap nor blocks the review request after it', () => {
+  const sends = [{ flow: 'abandoned_checkout', ref: `o-${id(9)}`, email: 'anna@example.com', sent_at: '2026-11-10T08:00:00Z' }];
+  assert.equal(decision({ orders: [plainKey()], sends }, 'program_help').status, 'send', 'help is not held back by a recent mail');
+  const both = plan({ orders: [plainKey({ delivered_at: '2026-11-05T10:00:00Z' })] });
+  assert.deepEqual(both.filter((d) => d.status === 'send').map((d) => d.flow), ['program_help', 'review_request'], 'day-3 help and day-6 review both go out');
+});
+
 await check('lead_followup: due 2 days after the request, 5-day window', () => {
   assert.equal(decision({ leads: [lead()] }, 'lead_followup').status, 'send');
   assert.match(decision({ leads: [lead({ created_at: '2026-11-11T08:00:00Z' })] }, 'lead_followup').reason, /^due_/);
@@ -515,11 +540,12 @@ await check('webhook: complaint and permanent bounce suppress; a temporary bounc
 
 /* ── 7. the fixture the dry run uses ──────────────────────────────────── */
 
-await check('fixture: the dry run selects exactly the five intended people', () => {
+await check('fixture: the dry run selects exactly the intended people, plus day-3 help for the five whose key arrived this week', () => {
   const raw = JSON.parse(src('scripts/fixtures/marketing-snapshot.json'));
   const catalog = (s) => ({ 'afstandsbediening-voor-volkswagen-3-knoppen-18r1vv': 'afstandsbedieningen', 'sleutelbehuizing-voor-peugeot-en-opel-3620': 'behuizingen', 'varta-v397-knoopcelbatterij-269706v3': 'batterijen' })[s] ?? null;
   const ds = flows.planMarketing({ ...raw, now: new Date(raw.now) }, opts({ categoryOf: catalog }));
-  assert.deepEqual(sentTo(ds).sort(), ['anna@example.com', 'bram@example.com', 'eva@example.com', 'karin@example.com', 'pieter@example.com']);
+  assert.deepEqual(sentTo(ds).sort(), ['anna@example.com', 'anna@example.com', 'bram@example.com', 'bram@example.com', 'dirk@example.com', 'eva@example.com', 'karin@example.com', 'lars@example.com', 'mila@example.com', 'pieter@example.com']);
+  assert.deepEqual(ds.filter((d) => d.status === 'send' && d.flow === 'program_help').map((d) => d.email).sort(), ['anna@example.com', 'bram@example.com', 'dirk@example.com', 'lars@example.com', 'mila@example.com']);
   for (const o of raw.orders) if (/SEND/.test(o._note)) assert.ok(sentTo(ds).includes(o.email), o._note);
 });
 
