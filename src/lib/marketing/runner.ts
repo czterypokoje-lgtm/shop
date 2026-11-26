@@ -16,10 +16,13 @@ export interface RunnerDeps {
   loadSnapshot: () => Promise<Snapshot>;
   planOptions: PlanOptions;
   /** Sends one mail with the given extra headers; true when the provider accepted it. */
-  send: (mail: Mail, headers: Record<string, string>) => Promise<boolean>;
+  /** Sends one mail; resolves to the provider's message id (truthy) or false. */
+  send: (mail: Mail, headers: Record<string, string>) => Promise<string | boolean>;
   /** Inserts the send-log row; false when it could not (conflict or error). */
   claim: (row: { flow: FlowId; ref: string; email: string; sent_at: string }) => Promise<boolean>;
   markFailed: (flow: FlowId, ref: string) => Promise<void>;
+  /** Stores the provider's message id on the send row, so delivery events can be joined back. */
+  markSent?: (flow: FlowId, ref: string, providerId: string) => Promise<void>;
 }
 
 export interface RunResult {
@@ -51,8 +54,10 @@ export async function runMarketing(deps: RunnerDeps, { dryRun = false } = {}): P
     const claimed = await deps.claim({ flow: d.flow, ref: d.ref, email: d.email, sent_at: new Date().toISOString() });
     if (!claimed) continue;
     const ok = await deps.send(d.mail, unsubscribeHeaders(d.mail.unsubscribeUrl));
-    if (ok) result.sent += 1;
-    else {
+    if (ok) {
+      result.sent += 1;
+      if (typeof ok === 'string' && deps.markSent) await deps.markSent(d.flow, d.ref, ok);
+    } else {
       result.failed += 1;
       await deps.markFailed(d.flow, d.ref);
     }

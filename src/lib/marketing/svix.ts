@@ -52,3 +52,21 @@ export function suppressionFromEvent(event: unknown): { email: string; reason: S
   }
   return null;
 }
+
+export const EVENT_TYPES = ['delivered', 'opened', 'clicked', 'bounced', 'complained', 'delivery_delayed'] as const;
+
+/** The parts of a Resend event the funnel needs; null for event types we do not track. */
+export function marketingEventFromPayload(event: unknown): { type: string; email: string | null; providerId: string | null; url: string | null; occurredAt: string } | null {
+  const e = event as { type?: string; created_at?: string; data?: { email_id?: string; to?: string[] | string; created_at?: string; click?: { link?: string; timestamp?: string }; open?: { timestamp?: string } } };
+  const type = (e?.type ?? '').replace(/^email\./, '');
+  if (!(EVENT_TYPES as readonly string[]).includes(type)) return null;
+  const to = Array.isArray(e.data?.to) ? e.data?.to[0] : e.data?.to;
+  const when = e.data?.click?.timestamp ?? e.data?.open?.timestamp ?? e.created_at ?? new Date().toISOString();
+  return {
+    type,
+    email: typeof to === 'string' && to.includes('@') ? to : null,
+    providerId: typeof e.data?.email_id === 'string' ? e.data.email_id : null,
+    url: typeof e.data?.click?.link === 'string' ? e.data.click.link.slice(0, 500) : null,
+    occurredAt: Number.isNaN(Date.parse(when)) ? new Date().toISOString() : new Date(when).toISOString(),
+  };
+}

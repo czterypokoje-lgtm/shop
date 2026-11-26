@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import { suppress } from '@/lib/marketing/store';
-import { suppressionFromEvent, svixVerify } from '@/lib/marketing/svix';
+import { recordEvent, suppress } from '@/lib/marketing/store';
+import { marketingEventFromPayload, suppressionFromEvent, svixVerify } from '@/lib/marketing/svix';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,9 +33,12 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json({ error: 'Bad request' }, { status: 400 });
   }
+  // Every tracked event (delivered, opened, clicked, bounced, complained) goes into the funnel table.
+  const tracked = marketingEventFromPayload(event);
+  const recorded = tracked ? await recordEvent({ ...tracked, svixId: request.headers.get('svix-id') }) : true;
   const s = suppressionFromEvent(event);
-  if (!s) return NextResponse.json({ ignored: true });
+  if (!s) return NextResponse.json({ recorded, ignored: !tracked }, { status: recorded ? 200 : 500 });
   const stored = await suppress(s.email, s.reason, 'resend');
-  // 500 makes Resend retry later, e.g. while the table does not exist yet.
-  return NextResponse.json({ stored }, { status: stored ? 200 : 500 });
+  // 500 makes Resend retry later, e.g. while a table does not exist yet.
+  return NextResponse.json({ stored, recorded }, { status: stored && recorded ? 200 : 500 });
 }

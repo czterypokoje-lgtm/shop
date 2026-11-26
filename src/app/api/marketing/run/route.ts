@@ -5,7 +5,7 @@ import { getProductBySlug } from '@/lib/catalog';
 import { sendMail } from '@/lib/email';
 import { reviewToken, orderUrl } from '@/lib/reviewToken';
 import { runMarketing } from '@/lib/marketing/runner';
-import { claimSend, loadSnapshot, markSendFailed, maskEmail } from '@/lib/marketing/store';
+import { claimSend, loadSnapshot, markSendFailed, markSendProvider, maskEmail } from '@/lib/marketing/store';
 import { unsubscribeSecret } from '@/lib/marketing/unsubscribeToken';
 
 export const dynamic = 'force-dynamic';
@@ -50,6 +50,7 @@ export async function GET(request: Request) {
         send: (mail, headers) => sendMail({ to: mail.to, subject: mail.subject, text: mail.text, html: mail.html, headers }),
         claim: claimSend,
         markFailed: markSendFailed,
+        markSent: markSendProvider,
       },
       { dryRun }
     );

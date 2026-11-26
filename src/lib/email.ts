@@ -53,7 +53,8 @@ function asHtml(text: string): string {
   return `<div style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:1.6;color:#0f172a;max-width:600px">${body}</div>`;
 }
 
-export async function sendMail({ to, subject, text, html, replyTo, headers }: Mail): Promise<boolean> {
+/** Resolves to Resend's message id (truthy) when accepted, false otherwise. */
+export async function sendMail({ to, subject, text, html, replyTo, headers }: Mail): Promise<string | false> {
   const key = process.env.RESEND_API_KEY;
   if (!key) {
     console.error(
@@ -87,7 +88,8 @@ export async function sendMail({ to, subject, text, html, replyTo, headers }: Ma
       console.error('[email] provider rejected the message', await res.text());
       return false;
     }
-    return true;
+    const json = (await res.json().catch(() => null)) as { id?: string } | null;
+    return json?.id || 'sent';
   } catch (error) {
     console.error('[email] send failed', error);
     return false;

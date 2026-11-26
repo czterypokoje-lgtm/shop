@@ -141,3 +141,24 @@ export async function markSendFailed(flow: FlowId, ref: string): Promise<void> {
   if (!db) return;
   await db.from('marketing_sends').update({ status: 'failed' }).eq('flow', flow).eq('ref', ref);
 }
+
+export async function markSendProvider(flow: FlowId, ref: string, providerId: string): Promise<void> {
+  const db = serviceDb();
+  if (!db) return;
+  const { error } = await db.from('marketing_sends').update({ provider_id: providerId }).eq('flow', flow).eq('ref', ref);
+  if (error && !missing(error)) console.error('Provider id not stored', flow, error.code);
+}
+
+export interface MarketingEvent { svixId: string | null; providerId: string | null; type: string; email: string | null; url: string | null; occurredAt: string }
+
+/** One delivery event from Resend. A retried webhook (same svix id) is one row. Returns false only on a real write error. */
+export async function recordEvent(e: MarketingEvent): Promise<boolean> {
+  const db = serviceDb();
+  if (!db) return false;
+  const { error } = await db.from('marketing_events').upsert(
+    [{ svix_id: e.svixId, provider_id: e.providerId, type: e.type, email: e.email ? normalEmail(e.email) : null, url: e.url, occurred_at: e.occurredAt }],
+    { onConflict: 'svix_id', ignoreDuplicates: true }
+  );
+  if (error) console.error(missing(error) ? 'Event not stored: run supabase/0084_marketing_events.sql' : 'Event not stored', error.code);
+  return !error;
+}

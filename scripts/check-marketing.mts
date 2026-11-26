@@ -548,6 +548,39 @@ await check('webhook: complaint and permanent bounce suppress; a temporary bounc
   assert.equal(svix.suppressionFromEvent({ type: 'email.complained', data: {} }), null);
 });
 
+await check('events: delivered/opened/clicked/bounced/complained are normalised with message id and time; unknown types are ignored', () => {
+  const clicked = { type: 'email.clicked', created_at: '2026-11-12T08:00:00.000Z', data: { email_id: 'msg_1', to: ['Anna@example.com'], click: { link: 'https://shop.test/bestelling/x?utm_campaign=review_request', timestamp: '2026-11-12T08:05:00.000Z' } } };
+  assert.deepEqual(svix.marketingEventFromPayload(clicked), { type: 'clicked', email: 'Anna@example.com', providerId: 'msg_1', url: 'https://shop.test/bestelling/x?utm_campaign=review_request', occurredAt: '2026-11-12T08:05:00.000Z' });
+  assert.equal(svix.marketingEventFromPayload({ type: 'email.opened', created_at: '2026-11-12T08:00:00.000Z', data: { email_id: 'msg_1', to: ['a@example.com'] } }).type, 'opened');
+  assert.equal(svix.marketingEventFromPayload({ type: 'email.delivered', data: { email_id: 'msg_1', to: 'a@example.com' } }).providerId, 'msg_1');
+  assert.equal(svix.marketingEventFromPayload({ type: 'email.sent', data: {} }), null, 'sent is ours, not Resend\'s');
+  assert.equal(svix.marketingEventFromPayload({ type: 'contact.created', data: {} }), null);
+});
+await check('runner: the provider message id is stored on the send row, a boolean send is not', async () => {
+  const stored = [];
+  const deps = (sendResult) => ({
+    env: { MARKETING_MAIL_ENABLED: 'true', MARKETING_FLOWS: 'review_request' },
+    loadSnapshot: async () => snap({ orders: [order()] }),
+    planOptions: opts(),
+    send: async () => sendResult,
+    claim: async () => true,
+    markFailed: async () => {},
+    markSent: async (flow, ref, id) => { stored.push([flow, ref, id]); },
+  });
+  const r1 = await runner.runMarketing(deps('msg_42'));
+  assert.equal(r1.sent, 1);
+  assert.deepEqual(stored, [['review_request', `o-${id(1)}`, 'msg_42']]);
+  const r2 = await runner.runMarketing(deps(true));
+  assert.equal(r2.sent, 1);
+  assert.equal(stored.length, 1, 'a bare true carries no id to store');
+});
+await check('migration 0084: additive and safe to run twice', () => {
+  const sql = src('supabase/0084_marketing_events.sql');
+  for (const line of sql.split('\n').filter((l) => /^\s*(alter table .* add column|create (table|index))/i.test(l))) assert.match(line, /if not exists/i, line);
+  assert.doesNotMatch(sql, /\b(drop table|delete from|truncate|drop column)\b/i);
+  assert.match(sql, /svix_id\s+text unique/);
+});
+
 /* ── 7. the fixture the dry run uses ──────────────────────────────────── */
 
 await check('fixture: the dry run selects exactly the intended people, plus day-3 help for the five whose key arrived this week', () => {
