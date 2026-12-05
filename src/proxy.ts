@@ -22,6 +22,17 @@ export function proxy(request: NextRequest) {
       headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' },
     });
   }
+  /*
+   * /product/[slug] is a cached route and cannot read cookies. A visitor with
+   * a B2B session (cookie name from src/lib/b2b.ts; validity is checked by the
+   * page, not here) is served by its dynamic twin instead. Same URL in the
+   * browser; crawlers carry no cookie and stay on the cached route.
+   */
+  if (request.cookies.has('b2b_session') && request.nextUrl.pathname.startsWith('/product/')) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/b2b${url.pathname}`;
+    return NextResponse.rewrite(url);
+  }
   return NextResponse.next();
 }
 

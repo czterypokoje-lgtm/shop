@@ -14,6 +14,11 @@ import { SITE_CONFIG } from '@/config/site.config';
 import s from './ModelPage.module.css';
 
 export const revalidate = 3600;
+// Required for the revalidate above to take effect: a dynamic segment without
+// generateStaticParams is rendered on every request, cache window or not.
+export function generateStaticParams() {
+  return [];
+}
 
 type Props = { params: Promise<{ merk: string; model: string }> };
 
