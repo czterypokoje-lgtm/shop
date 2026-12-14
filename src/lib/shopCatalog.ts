@@ -143,6 +143,14 @@ function merge(product: CatalogProduct, override: OverrideRow | undefined): Shop
   // The office's own title wins; otherwise the search words, then the feed's.
   const title = override?.title_override ?? customerTitle(product) ?? product.titleNl;
 
+  // A replaced main photo takes the place of the catalogue's main; its other photos stay.
+  const own = override?.image_override
+    ? [override.image_override, ...(product.images ?? []).slice(1)]
+    : product.images ?? [];
+  const added = Array.isArray(override?.images)
+    ? (override.images as unknown[]).filter((u): u is string => typeof u === 'string' && u !== '')
+    : [];
+
   return {
     ...product,
     costPrice: cost,
@@ -160,17 +168,11 @@ function merge(product: CatalogProduct, override: OverrideRow | undefined): Shop
     image: ((u) => (u ? withBase(u) : null))(publicImage(override?.image_override) ?? product.image),
     specs: product.specs ?? [],
     /*
-     * The office's photo order wins when it set one; otherwise the supplier's
-     * own gallery. This used to fall back to an empty array, so every product
-     * nobody had touched showed a single photo and no gallery at all.
+     * Gallery photos the office uploads come after the catalogue's own, never
+     * instead of them: the first upload used to hide every catalogue photo.
+     * Main photo first; a Set keeps the order and drops a URL that occurs twice.
      */
-    images: Array.isArray(override?.images) && (override!.images as unknown[]).length
-      ? (override!.images as unknown[]).filter(
-          (u): u is string => typeof u === 'string'
-        ).map((u) => withBase(publicImage(u)!))
-      : override?.image_override
-        ? [withBase(publicImage(override.image_override)!)]
-        : (product.images ?? []).map(withBase),
+    images: [...new Set([...own, ...added].map((u) => withBase(publicImage(u) ?? u)))],
     price,
     priceIsManual: manual,
     // Untracked: whatever the supplier said at the last sync.
