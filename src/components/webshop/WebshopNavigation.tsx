@@ -184,7 +184,7 @@ export default function WebshopNavigation() {
           FREE_SHIPPING_FROM. Delivery-time text dropped on request — the
           threshold itself stays. */}
       <div className="shop-shipping-bar">
-        Gratis verzending vanaf {formatPrice(FREE_SHIPPING_FROM)}
+        Gratis verzending in Nederland vanaf {formatPrice(FREE_SHIPPING_FROM)}
       </div>
 
       {/*

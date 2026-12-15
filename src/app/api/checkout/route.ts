@@ -3,6 +3,7 @@ import { mollieKey as getMollieKey } from '@/lib/mollieKey';
 import { createClient } from '@supabase/supabase-js';
 import { SITE_CONFIG } from '@/config/site.config';
 import { shippingFor, VAT_RATE } from '@/lib/catalog';
+import type { ShipCountry } from '@/lib/money';
 import { getShopProductBySlug, overridesHealthy } from '@/lib/shopCatalog';
 /*
  * From lib/services, not lib/cart: cart.ts is a client module, and a server
@@ -207,7 +208,8 @@ export async function POST(request: Request) {
   }
 
   const subtotal = Math.round(items.reduce((s, i) => s + i.lineTotal, 0) * 100) / 100;
-  const shipping = shippingFor(subtotal);
+  const country: ShipCountry = body.country === 'BE' ? 'BE' : 'NL';
+  const shipping = shippingFor(subtotal, country);
   const totalInc = Math.round((subtotal + shipping) * 100) / 100;
   const totalExVat = Math.round((totalInc / (1 + VAT_RATE)) * 100) / 100;
 
@@ -227,11 +229,15 @@ export async function POST(request: Request) {
   if (!EMAIL.test(email)) {
     return refuse(400, 'bad_email', 'Controleer uw e-mailadres');
   }
-  // Netherlands only for now (Belgium follows); a Belgian postcode gets a clear answer, not a parcel we cannot send for €4,99.
-  if (POSTCODE_BE.test(postcode)) {
-    return refuse(400, 'belgian_postcode', 'Wij verzenden op dit moment alleen binnen Nederland. België volgt binnenkort.');
-  }
-  if (!POSTCODE_NL.test(postcode)) {
+  // The country is the customer's choice, never guessed from the postcode: "1011" may be a Dutch one that is not finished.
+  if (country === 'BE') {
+    if (!POSTCODE_BE.test(postcode)) {
+      return refuse(400, 'bad_postcode', 'Controleer uw Belgische postcode (bijv. 2000)');
+    }
+    if (items.some((i) => i.service === 'mobile_tech')) {
+      return refuse(400, 'no_technician_be', 'Onze monteur komt alleen in Nederland. Kies het product zonder monteur.');
+    }
+  } else if (!POSTCODE_NL.test(postcode)) {
     return refuse(400, 'bad_postcode', 'Controleer uw postcode (bijv. 1234 AB)');
   }
 
@@ -305,6 +311,7 @@ export async function POST(request: Request) {
           street,
           postcode: postcode.toUpperCase().replace(/\s+/g, ''),
           city,
+          country,
           kenteken,
           items,
           subtotal_inc: subtotal,

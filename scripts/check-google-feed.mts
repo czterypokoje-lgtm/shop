@@ -172,6 +172,8 @@ check('buildFeed counts what it left out, by reason', () => {
 check('free shipping from the threshold, paid below it', () => {
   assert.ok(xmlOf(product({ price: 49.99 })).includes('<g:price>0.00 EUR</g:price></g:shipping>'));
   assert.ok(xmlOf(product({ price: 18.95 })).includes('<g:price>4.99 EUR</g:price></g:shipping>'));
+  assert.ok(xmlOf(product({ price: 68.95 })).includes('<g:country>BE</g:country><g:price>9.99 EUR</g:price>'));
+  assert.ok(xmlOf(product({ price: 99.99 })).includes('<g:country>BE</g:country><g:price>0.00 EUR</g:price>'));
 });
 
 check('hostile text is escaped and the description is plain text', () => {
@@ -277,8 +279,8 @@ check('REAL: the XML has as many items as the build and every required tag', () 
   for (const t of ['id', 'image_link', 'availability', 'condition']) {
     assert.equal((xml.match(new RegExp(`<g:${t}>`, 'g')) ?? []).length, items.length, t);
   }
-  // <g:price> is also inside <g:shipping>: one for the item, one for its postage.
-  assert.equal((xml.match(/<g:price>/g) ?? []).length, items.length * 2);
+  // <g:price> is also inside <g:shipping>: one for the item, one each for its postage to NL and BE.
+  assert.equal((xml.match(/<g:price>/g) ?? []).length, items.length * 3);
   assert.equal((xml.match(/<title>/g) ?? []).length, items.length + 1); // + the channel title
 });
 

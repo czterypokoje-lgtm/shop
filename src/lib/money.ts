@@ -10,7 +10,14 @@
 export const SHIPPING_COST = 4.99;
 export const FREE_SHIPPING_FROM = 49.99;
 
-export function shippingFor(basketTotal: number): number {
+/** Belgium costs more to reach from the supplier, so it has its own rate. */
+export const SHIPPING_COST_BE = 9.99;
+export const FREE_SHIPPING_FROM_BE = 99.99;
+
+export type ShipCountry = 'NL' | 'BE';
+
+export function shippingFor(basketTotal: number, country: ShipCountry = 'NL'): number {
+  if (country === 'BE') return basketTotal >= FREE_SHIPPING_FROM_BE ? 0 : SHIPPING_COST_BE;
   return basketTotal >= FREE_SHIPPING_FROM ? 0 : SHIPPING_COST;
 }
 

@@ -11,7 +11,7 @@ import {
   SERVICE_LABEL,
   SERVICE_NEEDS,
 } from '@/lib/cart';
-import { formatPrice } from '@/lib/money';
+import { formatPrice, type ShipCountry } from '@/lib/money';
 import { inCoreArea, BY_APPOINTMENT_TEXT } from '@/lib/serviceArea';
 import { track, tagSession } from '@/lib/track';
 import { readFirstTouch } from '@/lib/firstTouch';
@@ -69,7 +69,8 @@ export default function CheckoutForm({
     },
     [products]
   );
-  const totals = priceCart(lines, lookup);
+  const [country, setCountry] = useState<ShipCountry>('NL');
+  const totals = priceCart(lines, lookup, country);
   const needsTechnician = totals.lines.some((l) => l.service === 'mobile_tech');
   /*
    * Cutting a blade and programming a key both need the vehicle, and both are
@@ -119,7 +120,8 @@ export default function CheckoutForm({
     }, 400);
     return () => clearTimeout(t);
   }, [postcode, housenumber]);
-  const byAppointment = needsTechnician && /^\s*[1-9][0-9]{3}/.test(postcode) && !inCoreArea(postcode);
+  const noTechnicianHere = needsTechnician && country === 'BE';
+  const byAppointment = needsTechnician && country === 'NL' && /^\s*[1-9][0-9]{3}/.test(postcode) && !inCoreArea(postcode);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -142,6 +144,7 @@ export default function CheckoutForm({
           email: fd.get('email'),
           phone: fd.get('phone'),
           street: `${fd.get('street') ?? ''} ${fd.get('housenumber') ?? ''}`.trim(),
+          country,
           postcode: fd.get('postcode'),
           city: fd.get('city'),
           kenteken: fd.get('kenteken'),
@@ -210,8 +213,20 @@ export default function CheckoutForm({
         <label><span className={styles.label}>E-mailadres *</span><input name="email" type="email" required autoComplete="email" className={styles.field} /></label>
         <label><span className={styles.label}>{needsTechnician ? 'Telefoonnummer * (de monteur belt u hierop)' : 'Telefoonnummer'}</span><input name="phone" type="tel" required={needsTechnician} autoComplete="tel" className={styles.field} /></label>
 
+        <label><span className={styles.label}>Land *</span>
+          <select name="country" autoComplete="country" value={country} onChange={(e) => setCountry(e.target.value === 'BE' ? 'BE' : 'NL')} className={styles.field}>
+            <option value="NL">Nederland</option>
+            <option value="BE">België</option>
+          </select>
+        </label>
+        {noTechnicianHere && (
+          <div className={styles.warn} role="alert">
+            <p>Onze monteur komt alleen in Nederland. Kies het product zonder monteur om in België te bestellen.</p>
+            <Link href="/winkelmand">Pas uw winkelmand aan</Link>
+          </div>
+        )}
         <div className={styles.pair}>
-          <label><span className={styles.label}>Postcode *</span><input name="postcode" required autoComplete="postal-code" placeholder="1011 AB" value={postcode} onChange={(e) => setPostcode(e.target.value)} pattern="\s*[1-9][0-9]{3}\s?[a-zA-Z]{2}\s*" title="Nederlandse postcode, bijv. 1011 AB" className={styles.field} /></label>
+          <label><span className={styles.label}>Postcode *</span><input name="postcode" required autoComplete="postal-code" placeholder={country === 'BE' ? '2000' : '1011 AB'} value={postcode} onChange={(e) => setPostcode(e.target.value)} pattern={country === 'BE' ? '\\s*[1-9][0-9]{3}\\s*' : '\\s*[1-9][0-9]{3}\\s?[a-zA-Z]{2}\\s*'} title={country === 'BE' ? 'Belgische postcode, bijv. 2000' : 'Nederlandse postcode, bijv. 1011 AB'} className={styles.field} /></label>
           {/* Browser autofill puts "Kapelstraat 9c" in the street and leaves this empty; then it must not block the order. */}
           <label><span className={styles.label}>Huisnummer *</span><input name="housenumber" required={!/\d/.test(street)} autoComplete="off" inputMode="text" placeholder="12 A" value={housenumber} onChange={(e) => setHousenumber(e.target.value)} className={styles.field} /></label>
         </div>
@@ -312,7 +327,7 @@ export default function CheckoutForm({
         )}
 
         {/* BW 6:230v lid 3: the button must say that ordering means paying. */}
-        <button type="submit" disabled={busy || soldOut.length > 0} className={styles.submit}>
+        <button type="submit" disabled={busy || soldOut.length > 0 || noTechnicianHere} className={styles.submit}>
           {busy ? 'Bezig…' : 'Bestellen en betalen'}
         </button>
 

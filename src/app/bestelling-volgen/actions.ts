@@ -15,7 +15,7 @@ export async function findOrder(formData: FormData) {
   const number = String(formData.get('order') ?? '').trim().toUpperCase().replace(/\s+/g, '');
   const postcode = String(formData.get('postcode') ?? '').toUpperCase().replace(/\s+/g, '');
   const db = reviewsDb();
-  if (!/^AS24-\d{2}-[A-Z0-9]{6}$/.test(number) || !/^[1-9]\d{3}[A-Z]{2}$/.test(postcode) || !db) redirect('/bestelling-volgen?fout=1');
+  if (!/^AS24-\d{2}-[A-Z0-9]{6}$/.test(number) || !/^[1-9]\d{3}([A-Z]{2})?$/.test(postcode) || !db) redirect('/bestelling-volgen?fout=1');
 
   const { data } = await db.from('orders').select('id, postcode').eq('order_number', number).maybeSingle();
   const url = data && data.postcode.toUpperCase().replace(/\s+/g, '') === postcode ? orderUrl(data.id, '') : null;

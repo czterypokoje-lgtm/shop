@@ -126,7 +126,7 @@ export default function WebshopFooter() {
           <section>
             <h4 className={styles.head}><Icon d={TRUCK} />Snel geleverd</h4>
             <ul className={styles.tiles}>{CARRIERS.map((c) => <Logo key={c.id} {...c} />)}</ul>
-            <p className={styles.note}>3–5 werkdagen · gratis vanaf {formatPrice(FREE_SHIPPING_FROM)}</p>
+            <p className={styles.note}>3–5 werkdagen · in NL gratis vanaf {formatPrice(FREE_SHIPPING_FROM)}</p>
           </section>
           <section>
             <h4 className={styles.head}><Icon d={INFO} />Klantenservice</h4>

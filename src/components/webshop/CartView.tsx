@@ -156,7 +156,7 @@ export default function CartView({ products }: { products: Slim[] }) {
           <div className={styles.bar} role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label="Voortgang gratis verzending">
             <span style={{ width: `${progress}%` }} />
           </div>
-          <p>{toGo > 0 ? <>Nog <strong>{formatPrice(toGo)}</strong> tot gratis verzending</> : <strong>U krijgt gratis verzending</strong>}</p>
+          <p>{toGo > 0 ? <>Nog <strong>{formatPrice(toGo)}</strong> tot gratis verzending in Nederland</> : <strong>U krijgt gratis verzending in Nederland</strong>}</p>
         </div>
 
         <dl className={styles.totals}>

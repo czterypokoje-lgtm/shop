@@ -1,7 +1,7 @@
 import catalogJson from './catalog.json';
 import { keyTypeFacet, electronicsFacet, keyForm } from './keyType';
 // Price and shipping helpers live apart so client components can use them without bundling the catalogue.
-export { SHIPPING_COST, FREE_SHIPPING_FROM, shippingFor, formatPrice } from './money';
+export { SHIPPING_COST, FREE_SHIPPING_FROM, SHIPPING_COST_BE, FREE_SHIPPING_FROM_BE, shippingFor, formatPrice } from './money';
 
 /**
  * Typed access to the catalogue built by scripts/build-catalog.mjs.

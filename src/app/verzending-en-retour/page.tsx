@@ -2,7 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SITE_CONFIG } from '@/config/site.config';
-import { SHIPPING_COST, FREE_SHIPPING_FROM, formatPrice } from '@/lib/catalog';
+import { SHIPPING_COST, FREE_SHIPPING_FROM, SHIPPING_COST_BE, FREE_SHIPPING_FROM_BE, formatPrice } from '@/lib/catalog';
 import { SERVICE_SURCHARGE } from '@/lib/services';
 import VideoShelf from '@/components/webshop/ExplainerVideo';
 
@@ -56,14 +56,17 @@ export default function ShippingReturnsPage() {
             Verzending binnen Nederland: <strong>{formatPrice(SHIPPING_COST)}</strong> per bestelling.
           </li>
           <li>
-            Gratis verzending vanaf <strong>{formatPrice(FREE_SHIPPING_FROM)}</strong>.
+            Gratis verzending binnen Nederland vanaf <strong>{formatPrice(FREE_SHIPPING_FROM)}</strong>.
           </li>
           <li>
             Levertijd: <strong>3 tot 5 werkdagen</strong>. Onze onderdelen komen van onze
             leverancier in Duitsland; is een artikel daar niet op voorraad, dan laten wij
             u dat dezelfde werkdag weten.
           </li>
-          <li>Wij verzenden op dit moment alleen binnen Nederland. België volgt binnenkort.</li>
+          <li>
+            Verzending naar België: <strong>{formatPrice(SHIPPING_COST_BE)}</strong> per bestelling, gratis vanaf{' '}
+            <strong>{formatPrice(FREE_SHIPPING_FROM_BE)}</strong>. Onze monteur komt alleen in Nederland.
+          </li>
         </ul>
 
         <h2 style={h2}>Monteur aan huis</h2>

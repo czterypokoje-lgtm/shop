@@ -279,7 +279,7 @@ export function trackingUrl(carrier: string | null, code: string, postcode = '')
   const c = encodeURIComponent(code.trim());
   const pc = postcode.replace(/\s/g, '').toUpperCase();
   switch ((carrier ?? '').toLowerCase().replace(/[^a-z]/g, '')) {
-    case 'postnl': return `https://jouw.postnl.nl/track-and-trace/${c}-NL-${pc}`;
+    case 'postnl': return `https://jouw.postnl.nl/track-and-trace/${c}-${/^\d{4}$/.test(pc) ? 'BE' : 'NL'}-${pc}`;
     case 'dhl': return `https://www.dhl.com/nl-nl/home/tracking/tracking-parcel.html?submit=1&tracking-id=${c}`;
     case 'ups': return `https://www.ups.com/track?loc=nl_NL&tracknum=${c}`;
     case 'gls': return `https://gls-group.com/NL/nl/pakket-volgen?match=${c}`;

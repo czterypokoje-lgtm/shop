@@ -65,7 +65,7 @@ export async function CardBuyBlock({
       <div className={s.offer}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.4 11.6 12.4 2.6A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7c0 .5.2 1 .6 1.4l9 9a2 2 0 0 0 2.8 0l7-7a2 2 0 0 0 0-2.8ZM6.5 8a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z" /></svg>
         <span>
-          <b>GRATIS VERZENDING</b> {free ? <>bij dit artikel</> : <>vanaf {formatPrice(FREE_SHIPPING_FROM)}</>}
+          <b>GRATIS VERZENDING NL</b> {free ? <>bij dit artikel</> : <>vanaf {formatPrice(FREE_SHIPPING_FROM)}</>}
         </span>
       </div>
 

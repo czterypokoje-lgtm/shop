@@ -6,7 +6,7 @@ import { ASSURANCES } from '@/lib/assurances';
 import { PAYMENT_METHODS } from '@/lib/payments';
 import { LOGOS } from '@/components/webshop/PaymentMethods';
 import { withBase } from '@/lib/base';
-import { formatPrice, FREE_SHIPPING_FROM, SHIPPING_COST } from '@/lib/money';
+import { formatPrice, FREE_SHIPPING_FROM, FREE_SHIPPING_FROM_BE, SHIPPING_COST, SHIPPING_COST_BE } from '@/lib/money';
 import React, { useEffect, useState } from 'react';
 import {
   addToCart,
@@ -137,7 +137,7 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
             {servicePriceTotal >= FREE_SHIPPING_FROM
               ? <><b className={styles.benefit}>✓ Gratis verzending</b> bij deze bestelling</>
               : <>Nog <b className={styles.offer}>{formatPrice(FREE_SHIPPING_FROM - servicePriceTotal)}</b> tot gratis verzending <span className={styles.shipNote}>(verzending {formatPrice(SHIPPING_COST)})</span></>}
-            {' '}<span className={styles.shipNote}>Levering in Nederland.</span>
+            {' '}<span className={styles.shipNote}>Geldt voor Nederland. Wij leveren ook in België ({formatPrice(SHIPPING_COST_BE)}, gratis vanaf {formatPrice(FREE_SHIPPING_FROM_BE)}).</span>
           </span>
         </div>
         <div className={styles.row}>

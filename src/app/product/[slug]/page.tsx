@@ -25,7 +25,7 @@ import { productAnswer } from '@/lib/answers';
 import { isConsumerProduct } from '@/lib/focus';
 import ProductAnswers from '@/components/webshop/ProductAnswers';
 import { VideoSection, videoForCategory } from '@/components/webshop/ExplainerVideo';
-import { facetLabel, formatPrice, FREE_SHIPPING_FROM, SHIPPING_COST } from '@/lib/catalog';
+import { facetLabel, formatPrice, shippingFor } from '@/lib/catalog';
 
 /** Categories that require programming after installation. */
 const NEEDS_PROGRAMMING_CATEGORIES = new Set([
@@ -168,24 +168,24 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
           itemCondition: 'https://schema.org/NewCondition',
           seller: { '@id': `${SITE_CONFIG.domain}/#store` },
           // Same facts as /verzending-en-retour.
-          shippingDetails: {
+          shippingDetails: (['NL', 'BE'] as const).map((country) => ({
             '@type': 'OfferShippingDetails',
             shippingRate: {
               '@type': 'MonetaryAmount',
-              value: sellPrice >= FREE_SHIPPING_FROM ? 0 : SHIPPING_COST,
+              value: shippingFor(sellPrice, country),
               currency: 'EUR',
             },
-            shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'NL' },
+            shippingDestination: { '@type': 'DefinedRegion', addressCountry: country },
             deliveryTime: {
               '@type': 'ShippingDeliveryTime',
               // Same as Merchant Center: A-Key hands over in 1–2 working days, the carrier needs 2–3 (3–5 in total).
               handlingTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 2, unitCode: 'DAY' },
               transitTime: { '@type': 'QuantitativeValue', minValue: 2, maxValue: 3, unitCode: 'DAY' },
             },
-          },
+          })),
           hasMerchantReturnPolicy: {
             '@type': 'MerchantReturnPolicy',
-            applicableCountry: 'NL',
+            applicableCountry: ['NL', 'BE'],
             returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
             merchantReturnDays: 14,
             returnMethod: 'https://schema.org/ReturnByMail',

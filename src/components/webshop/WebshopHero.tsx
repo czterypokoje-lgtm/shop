@@ -38,7 +38,7 @@ export default function WebshopHero({ count }: { count: number }) {
           <ul className="webshop-hero-facts">
             <li><strong>★ {SITE_CONFIG.rating.replace('.', ',')}</strong> op Google</li>
             <li>3–5 werkdagen in huis</li>
-            <li>Gratis vanaf {formatPrice(FREE_SHIPPING_FROM)}</li>
+            <li>In NL gratis vanaf {formatPrice(FREE_SHIPPING_FROM)}</li>
             <li>14 dagen bedenktijd</li>
           </ul>
         </div>

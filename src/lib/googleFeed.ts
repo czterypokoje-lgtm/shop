@@ -1,7 +1,7 @@
 import { SITE_CONFIG } from '@/config/site.config';
 import { getProducts, type CatalogProduct } from '@/lib/catalog';
 import { isConsumerProduct } from '@/lib/focus';
-import { FREE_SHIPPING_FROM, SHIPPING_COST } from '@/lib/money';
+import { shippingFor } from '@/lib/money';
 import type { ShopProduct } from '@/lib/shopCatalog';
 
 /*
@@ -49,6 +49,7 @@ export interface FeedItem {
   customLabel0: string | null;
   customLabel1: string | null;
   shipping: string;
+  shippingBe: string;
 }
 
 /** Why a product is not in the feed. Counted by the check script. */
@@ -144,7 +145,8 @@ export function feedItem(p: ShopFeedProduct, ambiguous: Set<string>): FeedItem {
     productType: p.category ? CATEGORY_NAME[p.category] ?? p.category : null,
     customLabel0: p.category,
     customLabel1: p.makes[0] ?? null,
-    shipping: `${(price >= FREE_SHIPPING_FROM ? 0 : SHIPPING_COST).toFixed(2)} EUR`,
+    shipping: `${shippingFor(price).toFixed(2)} EUR`,
+    shippingBe: `${shippingFor(price, 'BE').toFixed(2)} EUR`,
   };
 }
 
@@ -188,6 +190,7 @@ export function renderItem(i: FeedItem): string {
     tag('custom_label_0', i.customLabel0),
     tag('custom_label_1', i.customLabel1),
     `<g:shipping><g:country>NL</g:country><g:price>${i.shipping}</g:price></g:shipping>`,
+    `<g:shipping><g:country>BE</g:country><g:price>${i.shippingBe}</g:price></g:shipping>`,
     '</item>',
   ].join('');
 }

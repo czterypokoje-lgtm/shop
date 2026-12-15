@@ -1,4 +1,4 @@
-import { formatPrice, FREE_SHIPPING_FROM, SHIPPING_COST } from '@/lib/money';
+import { formatPrice, FREE_SHIPPING_FROM, FREE_SHIPPING_FROM_BE, SHIPPING_COST, SHIPPING_COST_BE } from '@/lib/money';
 import { SERVICE_SURCHARGE } from '@/lib/services';
 import { SITE_CONFIG } from '@/config/site.config';
 
@@ -22,7 +22,7 @@ export const SHOP_FAQ: { group: string; items: { q: string; a: string }[] }[] = 
     items: [
       { q: 'Wat kost verzending?', a: `${formatPrice(SHIPPING_COST)} per bestelling. Vanaf ${formatPrice(FREE_SHIPPING_FROM)} verzenden wij gratis.` },
       { q: 'Hoe snel heb ik mijn bestelling?', a: 'Binnen 3–5 werkdagen.' },
-      { q: 'Leveren jullie ook in België?', a: 'Op dit moment verzenden wij alleen binnen Nederland. België volgt binnenkort.' },
+      { q: 'Leveren jullie ook in België?', a: `Ja. Verzending naar België kost ${formatPrice(SHIPPING_COST_BE)} per bestelling en is gratis vanaf ${formatPrice(FREE_SHIPPING_FROM_BE)}. Onze monteur komt alleen in Nederland.` },
     ],
   },
   {

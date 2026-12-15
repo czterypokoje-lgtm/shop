@@ -1,5 +1,5 @@
 import { SITE_CONFIG, WHATSAPP_URL } from '@/config/site.config';
-import { SHIPPING_COST, FREE_SHIPPING_FROM, formatPrice } from '@/lib/money';
+import { SHIPPING_COST, FREE_SHIPPING_FROM, SHIPPING_COST_BE, FREE_SHIPPING_FROM_BE, formatPrice } from '@/lib/money';
 import { SERVICE_SURCHARGE, SERVICE_LABEL, SERVICE_NEEDS, servicesFor, type ServiceOption } from '@/lib/services';
 import { CORE_PROVINCES, BY_APPOINTMENT_TEXT } from '@/lib/serviceArea';
 
@@ -141,7 +141,7 @@ export const DELIVERY_DAYS_TEXT = '3 tot 5 werkdagen';
 export function shopFacts(topic?: ShopFactTopic) {
   const all = {
     shipping: {
-      country: 'Alleen Nederland. België volgt binnenkort; een datum is er niet.',
+      country: `Nederland en België. België: ${formatPrice(SHIPPING_COST_BE)}, gratis vanaf ${formatPrice(FREE_SHIPPING_FROM_BE)}. De bedragen hieronder gelden voor Nederland. Monteur alleen in Nederland.`,
       costEur: SHIPPING_COST,
       cost: formatPrice(SHIPPING_COST),
       freeFromEur: FREE_SHIPPING_FROM,
