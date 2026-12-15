@@ -1,0 +1,19 @@
+{
+ "_doc": "Cleaned copies (watermark removed) of hidden supplier photos. build-catalog.mjs adds `new` after the photos the product already shows; it never becomes the main photo. `product` = supplier slug, files live in assets/products. Reviewed by eye on 2026-12-15.",
+ "photos": [
+  {"product": "funkschluessel-gehaeuse-kompatibel-fuer-ford-forc105", "old": "akey_3043_aa7bb9f5_1.jpg", "new": "clean_forc105_02.webp"},
+  {"product": "funkschluessel-gehaeuse-kompatibel-fuer-ford-forc105", "old": "akey_3043_aa7bb9f5_2.jpg", "new": "clean_forc105_03.webp"},
+  {"product": "funkschluessel-gehaeuse-kompatibel-fuer-ford-forc105", "old": "akey_3043_aa7bb9f5_3.jpg", "new": "clean_forc105_04.webp"},
+  {"product": "funkschluessel-gehaeuse-kompatibel-fuer-ford-forc105", "old": "akey_3043_aa7bb9f5_4.jpg", "new": "clean_forc105_05.webp"},
+  {"product": "funkschluessel-gehaeuse-kompatibel-fuer-ford-forc105", "old": "akey_3043_aa7bb9f5_5.jpg", "new": "clean_forc105_06.webp"},
+  {"product": "funkschluessel-gehaeuse-kompatibel-fuer-ford-forc105", "old": "akey_3043_aa7bb9f5_6.jpg", "new": "clean_forc105_07.webp"},
+  {"product": "funkschluessel-gehaeuse-kompatibel-fuer-mercedes-benz-bzrc101", "old": "akey_3109_96e6ed7d_1.jpg", "new": "clean_bzrc101_02.webp"},
+  {"product": "funkschluessel-gehaeuse-kompatibel-fuer-mercedes-benz-bzrc101", "old": "akey_3109_96e6ed7d_2.jpg", "new": "clean_bzrc101_03.webp"},
+  {"product": "funkschluessel-gehaeuse-kompatibel-fuer-mercedes-benz-bzrc101", "old": "akey_3109_96e6ed7d_3.jpg", "new": "clean_bzrc101_04.webp"},
+  {"product": "funkschluessel-gehaeuse-kompatibel-fuer-mercedes-benz-bzrc101", "old": "akey_3109_96e6ed7d_4.jpg", "new": "clean_bzrc101_05.webp"},
+  {"product": "funkschluessel-gehaeuse-kompatibel-fuer-mercedes-benz-bzrc101", "old": "akey_3109_96e6ed7d_5.jpg", "new": "clean_bzrc101_06.webp"},
+  {"product": "funkschluessel-kompatibel-fuer-land-rover-lrr103", "old": "akey_2573_c0d4b361_1.webp", "new": "clean_lrr103_02.webp"},
+  {"product": "funkschluessel-kompatibel-fuer-land-rover-lrr103", "old": "akey_2573_c0d4b361_2.webp", "new": "clean_lrr103_03.webp"},
+  {"product": "funkschluessel-kompatibel-fuer-land-rover-lrr103", "old": "akey_2573_c0d4b361_3.webp", "new": "clean_lrr103_04.webp"}
+ ]
+}

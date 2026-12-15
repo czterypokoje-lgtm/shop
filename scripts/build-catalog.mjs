@@ -826,6 +826,31 @@ for (const p of products) {
   if (!p.image) p.cleanPhoto = false;
 }
 
+/* ── cleaned copies of hidden photos ────────────────────────────────────
+ * src/data/cleaned-photos.json: supplier photos we hide for their watermark,
+ * with a cleaned file each. Applied last, and only ever added after what a
+ * product already shows: the main photo stays the main photo. An entry that no
+ * longer fits (no photo left, old photo visible again, file gone) is skipped.
+ */
+const CLEANED_PHOTOS = path.join(process.cwd(), 'src/data/cleaned-photos.json');
+const cleaned = existsSync(CLEANED_PHOTOS) ? JSON.parse(readFileSync(CLEANED_PHOTOS, 'utf8')).photos : [];
+const bySupplierSlug = new Map(products.map((p) => [p.supplierSlug, p]));
+let cleanedAdded = 0;
+for (const { product, old, new: file } of cleaned) {
+  const p = bySupplierSlug.get(product);
+  const url = published(`/images/products/${file}`);
+  const why = !p ? 'unknown product'
+    : !p.image ? 'product shows no photo, this would become the main one'
+    : p.images.includes(published(`/images/products/${old}`)) ? 'the old photo is visible'
+    : !existsSync(path.join(IMAGE_DIR, file)) ? 'file missing'
+    : BLOCKED.has(url) ? 'blocked'
+    : p.images.includes(url) ? 'listed twice'
+    : null;
+  if (why) { console.warn(`cleaned photo skipped: ${product} ${file} (${why})`); continue; }
+  p.images.push(url);
+  cleanedAdded++;
+}
+
 // Two articles, one name: the article code tells them apart.
 {
   const seen = new Map();
@@ -874,6 +899,7 @@ for (const [category, count] of Object.entries(byCategory).sort((a, b) => b[1] -
 
 console.log(`\n  public ${publicProducts.length} · trade ${products.length - publicProducts.length} (gated)`);
 console.log(`  with a photo      ${products.filter((p) => p.image).length}`);
+console.log(`  cleaned photos    ${cleanedAdded} of ${cleaned.length}`);
 console.log(`  with a price      ${products.filter((p) => p.costPrice != null).length}`);
 console.log(`  with a make       ${products.filter((p) => p.makes.length).length}`);
 console.log(`  with models       ${products.filter((p) => p.fitment.length).length}`);
