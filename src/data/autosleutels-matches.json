@@ -317,12 +317,6 @@
    },
    {
     "make": "Volkswagen",
-    "model": "Golf",
-    "from": 2008,
-    "to": null
-   },
-   {
-    "make": "Volkswagen",
     "model": "Golf Plus",
     "from": 2009,
     "to": null

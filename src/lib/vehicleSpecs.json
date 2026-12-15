@@ -1227,8 +1227,7 @@
    "MQB Megamos",
    "ID48",
    "PCF7942 - HITAG2",
-   "ID88",
-   "48 Megamos"
+   "ID88"
   ],
   "blades": [
    "HU66"
@@ -1237,9 +1236,9 @@
    "434 MHz",
    "433 MHz"
   ],
-  "count": 9,
+  "count": 8,
   "categories": {
-   "afstandsbedieningen": 7,
+   "afstandsbedieningen": 6,
    "behuizingen": 2
   }
  },
@@ -6037,26 +6036,6 @@
   "categories": {
    "afstandsbedieningen": 4,
    "behuizingen": 4
-  }
- },
- "Peugeot Partner Tepee": {
-  "make": "Peugeot",
-  "model": "Partner Tepee",
-  "from": 9999,
-  "to": 9999,
-  "chips": [
-   "ID46",
-   "PCF7947 Delphi"
-  ],
-  "blades": [
-   "SIP22"
-  ],
-  "frequencies": [
-   "433 MHz"
-  ],
-  "count": 2,
-  "categories": {
-   "afstandsbedieningen": 2
   }
  },
  "Citroën Nemo": {

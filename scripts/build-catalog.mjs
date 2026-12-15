@@ -140,6 +140,9 @@ function loadPhotoOverrides() {
 }
 const photoOverrides = loadPhotoOverrides();
 
+/** Never opened by the stock data alone: src/data/keep-hidden.json. */
+const KEEP_HIDDEN = JSON.parse(readFileSync(path.join(process.cwd(), 'src/data/keep-hidden.json'), 'utf8')).products;
+
 const OUT = path.join(process.cwd(), 'src/lib/catalog.json');
 const BRANDS_OUT = path.join(process.cwd(), 'src/lib/brands.json');
 const NAV_OUT = path.join(process.cwd(), 'src/lib/navCounts.json');
@@ -658,7 +661,7 @@ for (const [slug, filed] of Object.entries(classification.filed)) {
     /** Set by the classifier when a filing deserves a human glance. */
     needsCheck: filed.needsCheck ?? null,
     /** Ready to ship at A-Key now. "Lieferzeit 2-3 Werktage" or "Ausverkauft" would break our 2-3 day promise. */
-    inStock: product.availability !== 'OutOfStock' && /^(Sofort verfügbar|Auf Lager|Knapper Lagerbestand)/i.test(product.stockLabel ?? '') && !expired(slug),
+    inStock: !KEEP_HIDDEN[slug.toLowerCase()] && product.availability !== 'OutOfStock' && /^(Sofort verfügbar|Auf Lager|Knapper Lagerbestand)/i.test(product.stockLabel ?? '') && !expired(slug),
   });
 }
 
@@ -876,6 +879,9 @@ for (const { product, old, new: file } of sharper) {
   p.image = p.images[0];
   sharperSwapped++;
 }
+
+// A renamed slug would silently let a closed product open.
+for (const slug of Object.keys(KEEP_HIDDEN)) if (!bySupplierSlug.has(slug)) console.warn(`keep-hidden.json: unknown product ${slug}`);
 
 // Two articles, one name: the article code tells them apart.
 {
