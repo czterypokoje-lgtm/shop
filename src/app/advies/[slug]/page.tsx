@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import ProductCard from '@/components/webshop/ProductCard';
-import { ADVIES, adviceBySlug, type Block } from '@/content/advies';
+import ContentBlocks from '@/components/webshop/ContentBlocks';
+import { ADVIES, adviceBySlug } from '@/content/advies';
 import { facetLabel } from '@/lib/catalog';
 import { formatPrice } from '@/lib/money';
 import { getShopProducts } from '@/lib/shopCatalog';
@@ -41,8 +42,6 @@ const PRICED_CATEGORIES = [
   'batterijen',
 ] as const;
 
-type PriceRow = { label: string; from: string };
-
 /*
  * A range, not a floor.
  *
@@ -53,37 +52,6 @@ type PriceRow = { label: string; from: string };
  * own AI Overview for this family quotes ranges for the same reason.
  */
 
-function Table({ head, rows }: { head: string[]; rows: string[][] }) {
-  return (
-    <div className={s.tableWrap}>
-      <table className={s.table}>
-        <thead><tr>{head.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
-        <tbody>{rows.map((r) => <tr key={r[0]}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody>
-      </table>
-    </div>
-  );
-}
-
-function Blocks({ blocks, prices }: { blocks: Block[]; prices: PriceRow[] }) {
-  return blocks.map((b, i) => {
-    if (b.type === 'p') return <p key={i}>{b.text}</p>;
-    if (b.type === 'list') return <ul key={i}>{b.items.map((t) => <li key={t}>{t}</li>)}</ul>;
-    if (b.type === 'tip') return <p key={i} className={s.tip}><strong>Tip: </strong>{b.text}</p>;
-    if (b.type === 'table') return <Table key={i} head={b.head} rows={b.rows} />;
-    if (b.type === 'prices') {
-      return (
-        <Table key={i} head={['Soort sleutel of onderdeel', 'Prijs (incl. btw)']}
-               rows={prices.map((r) => [r.label, r.from])} />
-      );
-    }
-    return (
-      <ol key={i} className={s.steps}>
-        {b.items.map((st) => <li key={st.title}><b>{st.title}</b>{st.text}</li>)}
-      </ol>
-    );
-  });
-}
-
 export default async function AdviesArticle({ params }: { params: Promise<{ slug: string }> }) {
   const a = adviceBySlug((await params).slug);
   if (!a) notFound();
@@ -91,7 +59,9 @@ export default async function AdviesArticle({ params }: { params: Promise<{ slug
   // A few products from the first linked category, so the reader can go on to buy.
   const cat = a.links[0]?.href.split('/').pop();
   const all = await getShopProducts();
-  const products = all.filter((p) => p.category === cat && p.image && isConsumerProduct(p)).slice(0, 4);
+  const products = a.products
+    ? a.products.flatMap((slug) => all.find((p) => p.urlSlug === slug) ?? [])
+    : all.filter((p) => p.category === cat && p.image && isConsumerProduct(p)).slice(0, 4);
 
   /*
    * The cheapest live, buyable price per category — the same products the
@@ -163,7 +133,7 @@ export default async function AdviesArticle({ params }: { params: Promise<{ slug
           {a.sections.map((sec) => (
             <section key={sec.h2}>
               <h2>{sec.h2}</h2>
-              <Blocks blocks={sec.blocks} prices={prices} />
+              <ContentBlocks blocks={sec.blocks} prices={prices} />
             </section>
           ))}
         </article>
@@ -180,7 +150,7 @@ export default async function AdviesArticle({ params }: { params: Promise<{ slug
 
       {products.length > 0 && cat && (
         <div className={`${s.wrap} ${s.products}`}>
-          <h2>Populair in {facetLabel('category', cat)}</h2>
+          <h2>{a.products ? 'Producten bij dit advies' : `Populair in ${facetLabel('category', cat)}`}</h2>
           <div className={s.grid}>
             {products.map((p) => (
               <ProductCard
@@ -188,7 +158,7 @@ export default async function AdviesArticle({ params }: { params: Promise<{ slug
                 slug={p.slug}
                 urlSlug={p.urlSlug}
                 title={p.titleNl}
-                category={facetLabel('category', cat)}
+                category={facetLabel('category', p.category ?? cat)}
                 categorySlug={p.category} stock={p.stockQuantity}
                 price={formatPrice(p.price)}
                 amount={p.price}

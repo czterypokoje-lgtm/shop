@@ -7,10 +7,11 @@
 import { SERVICE_SURCHARGE } from '@/lib/services';
 import { formatPrice, SHIPPING_COST, FREE_SHIPPING_FROM } from '@/lib/money';
 
+/* In p, list and steps text, **bold** and [link](/path) are rendered; see ContentBlocks. */
 export type Block =
   | { type: 'p'; text: string }
   | { type: 'list'; items: string[] }
-  | { type: 'steps'; items: { title: string; text: string }[] }
+  | { type: 'steps'; items: { title?: string; text: string }[] }
   | { type: 'tip'; text: string }
   | { type: 'table'; head: string[]; rows: string[][] }
   /*
@@ -32,6 +33,8 @@ export interface AdviceArticle {
   faq: { q: string; a: string }[];
   /** Where to go next in the shop. */
   links: { href: string; label: string }[];
+  /** URL slugs to show on the shelf; without it the first linked category fills it. */
+  products?: string[];
   updated: string;
 }
 
@@ -220,6 +223,208 @@ export const ADVIES: AdviceArticle[] = [
     ],
     links: [
       { href: '/categorie/batterijen', label: 'Sleutelbatterijen' },
+    ],
+  },
+  {
+    slug: 'batterij-mercedes-sleutel-vervangen',
+    title: 'Batterij van uw Mercedes-sleutel vervangen',
+    seoTitle: 'Batterij Mercedes sleutel vervangen: CR2025 of CR2032?',
+    description: 'Batterij van uw Mercedes-sleutel leeg? Zo opent u de sleutel met de noodsleutel en zo weet u of er een CR2025 of een CR2032 in hoort.',
+    intro: 'Reageert uw Mercedes pas als u vlak naast het portier staat? Dan is de batterij van de sleutel waarschijnlijk bijna leeg. Vervangen kunt u zelf, zonder gereedschap: de metalen noodsleutel die in de sleutel zit, is uw gereedschap.',
+    updated: '2026-12-15',
+    sections: [
+      {
+        h2: 'Welke batterij heeft u nodig?',
+        blocks: [
+          { type: 'p', text: 'Dat verschilt per sleutel. In handleidingen van Mercedes-Benz komen wij twee typen tegen:' },
+          { type: 'list', items: [
+            '**CR2025**, bijvoorbeeld in de handleiding van de C 240 uit 2004, de SLK 350 uit 2007 en de Vito 111 CDI/BlueTEC;',
+            '**CR2032**, bijvoorbeeld in de handleiding van de EQS SUV uit 2025.',
+          ] },
+          { type: 'p', text: 'Beide zijn 3 volt en even breed, maar de CR2032 is dikker. Ze zijn dus niet zomaar te verwisselen. Open daarom eerst de sleutel en lees het nummer op de oude batterij. In sommige oudere sleutels zitten **twee** batterijen. Vervang die altijd tegelijk.' },
+        ],
+      },
+      {
+        h2: 'Zo doet u het',
+        blocks: [
+          { type: 'steps', items: [
+            { text: 'Schuif het knopje op de sleutel opzij en trek de metalen noodsleutel eruit.' },
+            { text: 'Druk de noodsleutel in de opening die nu vrijkomt. Bij de ene sleutel springt het klepje open, bij de andere komt er een batterijhouder los die u uit de sleutel trekt. Houd het klepje niet dicht met uw vingers.' },
+            { text: 'Kijk hoe de batterij ligt en haal hem eruit. Zit hij vast, tik de sleutel dan zachtjes tegen uw handpalm.' },
+            { text: 'Leg de nieuwe batterij erin met de plus naar boven. Pak hem vast met een schone, pluisvrije doek.' },
+            { text: 'Sluit het klepje of schuif de houder terug tot hij vastklikt. Steek de noodsleutel terug.' },
+            { text: 'Probeer alle knoppen bij de auto.' },
+          ] },
+          { type: 'p', text: 'Gaat het klepje niet open, forceer dan niets. Sommige sleutels openen net iets anders; het instructieboekje van uw auto laat het zien.' },
+        ],
+      },
+      {
+        h2: 'Nieuwe batterij, maar de sleutel doet het nog steeds niet goed',
+        blocks: [
+          { type: 'p', text: 'Controleer eerst of de batterij goed ligt en het juiste type is. Daarna zijn er twee mogelijkheden:' },
+          { type: 'list', items: [
+            '**De knoppen zijn versleten of de kast is gebarsten.** Dan helpt een nieuwe behuizing. Uw eigen elektronica gaat erin over, dus de auto blijft de sleutel herkennen.',
+            '**De sleutel reageert nergens meer op.** Dan is de elektronica waarschijnlijk defect. Stuur ons een foto en uw kenteken, dan zoeken wij uit welke sleutel u nodig heeft.',
+          ] },
+        ],
+      },
+      {
+        h2: 'Veilig',
+        blocks: [
+          { type: 'p', text: 'Houd knoopcellen weg bij kinderen. Heeft iemand er een ingeslikt, zoek dan meteen medische hulp. Lege batterijen horen bij het klein chemisch afval of in de inzamelbak in de winkel.' },
+        ],
+      },
+    ],
+    faq: [
+      { q: 'Moet een Mercedes-sleutel opnieuw worden ingeleerd na een nieuwe batterij?', a: 'Bij vrijwel alle auto\'s niet. De gegevens van uw auto blijven in de sleutel staan, ook zonder batterij.' },
+      { q: 'Mag ik een CR2032 gebruiken in plaats van een CR2025?', a: 'Nee, neem het type dat erin zat. De CR2032 is dikker, waardoor het klepje of de houder klem kan gaan zitten.' },
+    ],
+    links: [
+      { href: '/categorie/batterijen', label: 'Sleutelbatterijen' },
+      { href: '/merk/mercedes-benz', label: 'Sleutels en behuizingen voor Mercedes-Benz' },
+    ],
+    products: [
+      'cr2025-lithium-knoopcelbatterij-3-v-2520cr',
+      'cr2032-lithium-knoopcelbatterij-3-v-3220cr',
+      'sleutelbehuizing-voor-mercedes-benz-3-knoppen-10rc1bz',
+      'sleutelbehuizing-voor-mercedes-benz-3-knoppen-15rc1bz',
+    ],
+  },
+  {
+    slug: 'batterij-bmw-sleutel-vervangen',
+    title: 'Batterij van uw BMW-sleutel vervangen',
+    seoTitle: 'BMW sleutel batterij vervangen: welke batterij?',
+    description: 'BMW-sleutel leeg? Zie aan de vorm van uw sleutel of er een CR2032, CR2450 of oplaadbare batterij in zit, en vervang hem zelf in 6 stappen.',
+    intro: 'BMW heeft door de jaren heen heel verschillende sleutels gemaakt, met verschillende batterijen. Ga daarom niet alleen af op het model van uw auto, maar kijk naar de sleutel in uw hand.',
+    updated: '2026-12-15',
+    sections: [
+      {
+        h2: 'Eerst: kan de batterij er wel uit?',
+        blocks: [
+          { type: 'p', text: 'Niet bij elke BMW-sleutel. Sommige oudere sleutels hebben een **oplaadbare** batterij. Die laadt op tijdens het rijden, als de sleutel in de gleuf van de auto zit. Is zo\'n batterij na jaren versleten, dan zit er geen klepje op de sleutel en is vervangen een precies werkje. Koop in dat geval geen losse knoopcel, maar stuur ons een foto van de sleutel.' },
+        ],
+      },
+      {
+        h2: 'Welke batterij hoort erin?',
+        blocks: [
+          { type: 'list', items: [
+            '**CR2032:** deze noemt de handleiding van de BMW X1 (F48).',
+            '**CR2450:** deze hoort bij de smart key met vier knoppen die wij verkopen voor onder meer de 1-serie F20 en de 3-serie F30. Deze batterij is groter en dikker dan een CR2032.',
+          ] },
+          { type: 'p', text: 'U ziet het: twee BMW\'s van ongeveer dezelfde leeftijd kunnen een andere batterij hebben. Het nummer op de oude batterij geeft de doorslag. Bestel pas als u dat nummer heeft gelezen.' },
+        ],
+      },
+      {
+        h2: 'Batterij vervangen bij een smart key',
+        blocks: [
+          { type: 'steps', items: [
+            { text: 'Haal de metalen noodsleutel uit de sleutel.' },
+            { text: 'Zet de punt van de noodsleutel onder de rand van het batterijklepje.' },
+            { text: 'Wip het klepje rustig omhoog.' },
+            { text: 'Druk de oude batterij met een puntig voorwerp opzij en til hem eruit.' },
+            { text: 'Leg de nieuwe batterij erin met de plus naar boven.' },
+            { text: 'Druk het klepje dicht en schuif de noodsleutel terug tot hij klikt.' },
+          ] },
+          { type: 'p', text: 'Deze volgorde komt uit de handleiding van de X1. Ziet uw sleutel er anders uit, volg dan het instructieboekje van uw eigen BMW.' },
+        ],
+      },
+      {
+        h2: 'Klepje kwijt, knoppen versleten of kast gebroken?',
+        blocks: [
+          { type: 'p', text: 'Dan hoeft u niet meteen een hele sleutel te kopen. Voor de smart key met vier knoppen van de 5-serie en X3 (2010–2013) hebben wij een losse behuizing. U zet uw eigen printplaat over en hoeft niets in te leren. Voor oudere BMW\'s met twee knoppen is er een aparte behuizing.' },
+          { type: 'p', text: 'Is de sleutel kwijt of de elektronica stuk, dan is er een complete smart key met vier knoppen voor veel modellen uit de F-serie. Die moet op uw auto worden ingeleerd.' },
+        ],
+      },
+      {
+        h2: 'Let op met kleine kinderen',
+        blocks: [
+          { type: 'p', text: 'Een knoopcel is levensgevaarlijk als een kind hem inslikt. Ruim de oude batterij direct op en lever hem in bij een inzamelpunt. Bel bij inslikken meteen een arts.' },
+        ],
+      },
+    ],
+    faq: [
+      { q: 'Mijn BMW meldt dat de sleutelbatterij bijna leeg is. Hoe lang kan ik nog rijden?', a: 'Dat is niet precies te zeggen. Vervang de batterij zodra u de melding ziet, dan staat u niet onverwacht voor een dichte auto.' },
+      { q: 'Verliest een BMW-sleutel zonder batterij zijn koppeling met de auto?', a: 'Normaal niet. De koppeling staat in de sleutel zelf opgeslagen en blijft bewaard als de batterij er even uit is.' },
+    ],
+    links: [
+      { href: '/categorie/batterijen', label: 'Sleutelbatterijen' },
+      { href: '/merk/bmw', label: 'Sleutels en behuizingen voor BMW' },
+    ],
+    products: [
+      'cr2032-lithium-knoopcelbatterij-3-v-3220cr',
+      'cr2450-lithium-knoopcelbatterij-3-v-5024cr',
+      'sleutelbehuizing-voor-bmw-4-knoppen-07rc1bm',
+      'sleutelbehuizing-voor-bmw-2-knoppen-06rc1bm',
+      'smart-key-voor-bmw-4-knoppen-ear109ibm',
+    ],
+  },
+  {
+    slug: 'batterij-kia-sleutel-vervangen',
+    title: 'Batterij van uw Kia-sleutel vervangen',
+    seoTitle: 'Kia sleutel batterij vervangen: CR2032 of CR2450',
+    description: 'Welke batterij zit er in uw Kia-sleutel? Vaak een CR2032, in sommige nieuwere smart keys een CR2450. Zo controleert en vervangt u hem zelf.',
+    intro: 'Kia beschrijft de batterijwissel stap voor stap in het instructieboekje. U heeft er alleen een dun, plat stukje gereedschap voor nodig. Let vooral op het type batterij, want dat verschilt per sleutel.',
+    updated: '2026-12-15',
+    sections: [
+      {
+        h2: 'CR2032 of CR2450?',
+        blocks: [
+          { type: 'p', text: 'In de handleidingen van Kia staan twee typen:' },
+          { type: 'list', items: [
+            '**CR2032 (3 volt):** in gewone afstandsbedieningen en klapsleutels, en ook in een deel van de smart keys.',
+            '**CR2450:** in een deel van de nieuwere smart keys.',
+          ] },
+          { type: 'p', text: 'De CR2450 is duidelijk groter: 24,5 millimeter breed in plaats van 20. Een CR2032 blijft in zo\'n sleutel los liggen en maakt geen goed contact. Volgens Kia kan een verkeerde batterij ervoor zorgen dat de smart key niet werkt. Lees dus het nummer op uw oude batterij, of zoek het op in het instructieboekje van uw model.' },
+        ],
+      },
+      {
+        h2: 'Smart key openen',
+        blocks: [
+          { type: 'steps', items: [
+            { text: 'Haal de mechanische noodsleutel eruit als uw smart key die heeft.' },
+            { text: 'Steek een dun, plat gereedschap in de gleuf aan de rand.' },
+            { text: 'Wrik het deksel rustig los. Draai niet door als het stroef gaat, maar probeer een ander punt van de rand.' },
+            { text: 'Neem de oude batterij eruit en kijk welke kant boven lag.' },
+            { text: 'Plaats de nieuwe batterij precies zo. Ligt hij verkeerd om, dan werkt de sleutel niet.' },
+            { text: 'Druk het deksel rondom dicht, tot u geen kier meer ziet.' },
+          ] },
+        ],
+      },
+      {
+        h2: 'Klapsleutel openen',
+        blocks: [
+          { type: 'p', text: 'Klap de baard uit. Het batterijklepje zit in de behuizing en gaat open met hetzelfde platte gereedschap. Daarna werkt het net als bij de smart key.' },
+        ],
+      },
+      {
+        h2: 'Vocht en vallen: twee andere oorzaken',
+        blocks: [
+          { type: 'p', text: 'Kia waarschuwt dat een smart key slecht kan gaan werken door vocht of statische elektriciteit. Is uw sleutel in de was geweest of in een plas gevallen, dan lost een nieuwe batterij het vaak niet op.' },
+          { type: 'p', text: 'Is alleen de buitenkant stuk, bijvoorbeeld na een val, dan kunt u de behuizing vervangen. Voor de smart key met drie knoppen van de Sportage en Sorento van 2012 tot en met 2015 hebben wij een passende behuizing. Heeft u een andere Kia, stuur dan een foto van uw sleutel. Dan kijken wij welke behuizing dezelfde vorm heeft.' },
+          { type: 'p', text: 'Voor de Sportage van 2016 tot en met 2019 hebben wij ook complete sleutels. Die moeten op de auto worden ingeleerd.' },
+        ],
+      },
+      {
+        h2: 'Knoopcel ingeslikt? Meteen hulp zoeken',
+        blocks: [
+          { type: 'p', text: 'Kia waarschuwt in het instructieboekje dat een ingeslikte knoopcel al binnen twee uur ernstig letsel kan geven. Wacht niet af en bel direct een arts of het noodnummer.' },
+        ],
+      },
+    ],
+    faq: [
+      { q: 'Kan ik de batterij voor mijn Kia-sleutel bij jullie bestellen?', a: 'Ja, de CR2032 en de CR2450 staan allebei in de webshop. De levertijd is 3 tot 5 werkdagen. Is uw sleutel nu helemaal leeg, dan bent u met een batterij uit een winkel in de buurt sneller geholpen.' },
+      { q: 'Moet ik na het vervangen van de sleutelbatterij naar de Kia-dealer?', a: 'Meestal niet. Blijft de auto melden dat hij de sleutel niet vindt, terwijl de nieuwe batterij goed ligt, dan is er waarschijnlijk iets anders aan de hand.' },
+    ],
+    links: [
+      { href: '/categorie/batterijen', label: 'Sleutelbatterijen' },
+      { href: '/merk/kia', label: 'Sleutels en behuizingen voor Kia' },
+    ],
+    products: [
+      'cr2032-lithium-knoopcelbatterij-3-v-3220cr',
+      'cr2450-lithium-knoopcelbatterij-3-v-5024cr',
+      'sleutelbehuizing-voor-kia-3-knoppen-05rc1ki',
+      'afstandsbediening-voor-kia-3-knoppen-06r1ki',
+      'afstandsbediening-voor-kia-sportage-3-knoppen-05r1ki',
     ],
   },
   {

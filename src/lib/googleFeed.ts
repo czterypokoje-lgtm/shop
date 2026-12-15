@@ -1,6 +1,7 @@
 import { SITE_CONFIG } from '@/config/site.config';
 import { getProducts, type CatalogProduct } from '@/lib/catalog';
 import { isConsumerProduct } from '@/lib/focus';
+import { byDemand, demandRank } from '@/lib/modelDemand';
 import { shippingFor } from '@/lib/money';
 import { bladeProfile, makerPartNumber, replacesNumber } from '@/lib/partNumbers';
 import type { ShopProduct } from '@/lib/shopCatalog';
@@ -54,6 +55,8 @@ export interface FeedItem {
   productType: string | null;
   customLabel0: string | null;
   customLabel1: string | null;
+  customLabel2: string | null;
+  customLabel3: string | null;
   shipping: string;
   shippingBe: string;
   highlights: string[];
@@ -189,10 +192,28 @@ function feedDetails(p: ShopFeedProduct): [string, string][] {
   return [...rows];
 }
 
+/** "Fiat 500, Panda, Ford Ka": the models it fits, most searched first, whole names up to Google's 100 characters. */
+function modelLabel(p: ShopFeedProduct): string | null {
+  let label = '';
+  let make = '';
+  const seen = new Set<string>();
+  for (const f of byDemand((p.fitment ?? []).filter((x) => x.model))) {
+    const name = `${f.make} ${f.model}`;
+    if (seen.has(name)) continue;
+    seen.add(name);
+    const next = `${label}${label && ', '}${f.make === make ? f.model : name}`;
+    if (next.length > 100) break;
+    label = next;
+    make = f.make;
+  }
+  // The supplier names no model for about half the parts: then the makes, never a guessed model.
+  return label || p.makes.join(', ').slice(0, 100).replace(/, [^,]*$/, (t) => (p.makes.join(', ').length > 100 ? '' : t)) || null;
+}
+
 /** Short facts under the product on Google. At least two or none at all (Google's rule); no price, delivery or sales talk. */
 function feedHighlights(p: ShopFeedProduct, details: [string, string][]): string[] {
   const d = new Map(details);
-  const fits = (p.fitment ?? []).filter((f) => f.model).map((f) =>
+  const fits = byDemand((p.fitment ?? []).filter((f) => f.model)).map((f) =>
     `Geschikt voor ${f.make} ${f.model}${f.from ? (f.to && f.to < 9999 ? ` (${f.from}–${f.to})` : ` (vanaf ${f.from})`) : ''}`);
   const buttons = d.get('Aantal knoppen');
   const needsLearning = ['afstandsbedieningen', 'smart-keys', 'transpondersleutels'].includes(p.category ?? '') && !/zonder chip|lege behuizing/i.test(p.titleNl);
@@ -227,6 +248,8 @@ export function feedItem(p: ShopFeedProduct, ambiguous: Set<string>): FeedItem {
     productType: p.category ? CATEGORY_NAME[p.category] ?? p.category : null,
     customLabel0: p.category,
     customLabel1: p.makes[0] ?? null,
+    customLabel2: modelLabel(p),
+    customLabel3: (p.fitment ?? []).some((f) => demandRank(f.make, f.model) < Infinity) ? 'veel-gezocht' : null,
     shipping: `${shippingFor(price).toFixed(2)} EUR`,
     shippingBe: `${shippingFor(price, 'BE').toFixed(2)} EUR`,
     highlights: feedHighlights(p, details),
@@ -275,6 +298,8 @@ export function renderItem(i: FeedItem): string {
     tag('product_type', i.productType),
     tag('custom_label_0', i.customLabel0),
     tag('custom_label_1', i.customLabel1),
+    tag('custom_label_2', i.customLabel2),
+    tag('custom_label_3', i.customLabel3),
     ...i.highlights.map((t) => tag('product_highlight', t)),
     ...i.details.map(([name, value]) => `<g:product_detail>${tag('attribute_name', name)}${tag('attribute_value', value)}</g:product_detail>`),
     `<g:shipping><g:country>NL</g:country><g:price>${i.shipping}</g:price></g:shipping>`,

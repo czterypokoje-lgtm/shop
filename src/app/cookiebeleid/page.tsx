@@ -50,6 +50,7 @@ const CATEGORIES = [
       ['_gcl_au', 'Google Ads', 'Meet conversies uit advertenties', '90 dagen'],
       ['IDE, test_cookie', 'Google DoubleClick', 'Advertentiemeting en -targeting', 'max. 1 jaar'],
       ['_uetsid, _uetvid, MUID', 'Microsoft Advertising (Bing)', 'Meet conversies uit advertenties', 'max. 13 maanden'],
+      ['NID, __Secure-*', 'Google Klantenreviews', 'Vraagt na uw betaling of Google u na levering een korte enquête mag mailen; Google krijgt daarvoor uw e-mailadres, bestelnummer, land en verwachte leverdatum', 'max. 13 maanden'],
       ['_fbp, _fbc', 'Meta (Facebook en Instagram)', 'Meet conversies uit advertenties op Facebook en Instagram', '90 dagen'],
     ],
   },

@@ -40,7 +40,7 @@ export function catalogMetadata(sp: Params, path?: string): Metadata {
   const title = onlyCategory
     ? `${facetLabel('category', f.category!)} kopen`
     : onlyMake
-      ? `Autosleutels en onderdelen voor ${f.make}`
+      ? `${f.make} sleutel of onderdeel kopen`
       : f.make && f.category
         ? `${facetLabel('category', f.category)} voor ${f.make}`
         : 'Catalogus — autosleutels en onderdelen';
@@ -50,7 +50,7 @@ export function catalogMetadata(sp: Params, path?: string): Metadata {
   return {
     title,
     description: onlyMake
-      ? `Autosleutels, behuizingen en afstandsbedieningen voor ${f.make}. Prijzen incl. btw, levertijd 3–5 werkdagen.`
+      ? `Nieuwe ${f.make} sleutel nodig? Autosleutels, behuizingen en afstandsbedieningen voor ${f.make}. Prijzen incl. btw, levertijd 3–5 werkdagen.`
       : 'Sleutelbehuizingen, afstandsbedieningen, smart keys, transponders en batterijen. Filter op automerk, type en aantal knoppen.',
     alternates: { canonical: `${SITE_CONFIG.domain}${canonical}` },
     ...(extra.length || (f.category && f.make) ? { robots: { index: false, follow: true } } : {}),

@@ -16,6 +16,7 @@ import type { CartProduct } from '@/lib/shopCatalog';
 import { COUPON_AMOUNT, couponApplies, couponEmailSnapshot, couponFrom, isPersonalCode, subscribeCoupon } from '@/lib/coupon';
 import { formatPrice, type ShipCountry } from '@/lib/money';
 import { inCoreArea, BY_APPOINTMENT_TEXT } from '@/lib/serviceArea';
+import { rememberBuyer } from '@/lib/googleReviews';
 import { track, tagSession } from '@/lib/track';
 import { readFirstTouch } from '@/lib/firstTouch';
 import { SITE_CONFIG, WHATSAPP_URL } from '@/config/site.config';
@@ -197,6 +198,7 @@ export default function CheckoutForm({
         // The basket is cleared on /bedankt once Mollie says paid, so a
         // cancelled payment comes back to a full basket.
         track('add_payment_info', { value: totals.totalInc, payment_type: 'mollie', items: funnelItems() });
+        rememberBuyer(String(fd.get('email') ?? ''), country);
         window.location.assign(json.checkoutUrl);
         return;
       }
