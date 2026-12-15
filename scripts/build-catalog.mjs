@@ -855,8 +855,8 @@ for (const { product, old, new: file, asMain } of cleaned) {
 }
 
 /* ── sharper copies of visible photos ───────────────────────────────────
- * src/data/sharper-photos.json: the same picture in 800 px, put in the place
- * of the 320 px one. An entry whose old photo is no longer shown is skipped.
+ * src/data/sharper-photos.json: the same product in a larger picture (800 or 1500 px), put in the place
+ * of the smaller one; entries run in order, so an 800 px file can be replaced again. An entry whose old photo is no longer shown is skipped.
  */
 const SHARPER_PHOTOS = path.join(process.cwd(), 'src/data/sharper-photos.json');
 const sharper = existsSync(SHARPER_PHOTOS) ? JSON.parse(readFileSync(SHARPER_PHOTOS, 'utf8')).photos : [];
