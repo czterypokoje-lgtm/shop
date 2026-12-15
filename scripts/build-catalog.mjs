@@ -854,6 +854,29 @@ for (const { product, old, new: file, asMain } of cleaned) {
   cleanedAdded++;
 }
 
+/* ── sharper copies of visible photos ───────────────────────────────────
+ * src/data/sharper-photos.json: the same picture in 800 px, put in the place
+ * of the 320 px one. An entry whose old photo is no longer shown is skipped.
+ */
+const SHARPER_PHOTOS = path.join(process.cwd(), 'src/data/sharper-photos.json');
+const sharper = existsSync(SHARPER_PHOTOS) ? JSON.parse(readFileSync(SHARPER_PHOTOS, 'utf8')).photos : [];
+let sharperSwapped = 0;
+for (const { product, old, new: file } of sharper) {
+  const p = bySupplierSlug.get(product);
+  const url = published(`/images/products/${file}`);
+  const at = p ? p.images.indexOf(published(`/images/products/${old}`)) : -1;
+  const why = !p ? 'unknown product'
+    : at < 0 ? 'the old photo is not shown'
+    : !existsSync(path.join(IMAGE_DIR, file)) ? 'file missing'
+    : BLOCKED.has(url) ? 'blocked'
+    : p.images.includes(url) ? 'listed twice'
+    : null;
+  if (why) { console.warn(`sharper photo skipped: ${product} ${file} (${why})`); continue; }
+  p.images[at] = url;
+  p.image = p.images[0];
+  sharperSwapped++;
+}
+
 // Two articles, one name: the article code tells them apart.
 {
   const seen = new Map();
@@ -903,6 +926,7 @@ for (const [category, count] of Object.entries(byCategory).sort((a, b) => b[1] -
 console.log(`\n  public ${publicProducts.length} · trade ${products.length - publicProducts.length} (gated)`);
 console.log(`  with a photo      ${products.filter((p) => p.image).length}`);
 console.log(`  cleaned photos    ${cleanedAdded} of ${cleaned.length} (${cleanedMain} as a new main photo)`);
+console.log(`  sharper photos    ${sharperSwapped} of ${sharper.length}`);
 console.log(`  with a price      ${products.filter((p) => p.costPrice != null).length}`);
 console.log(`  with a make       ${products.filter((p) => p.makes.length).length}`);
 console.log(`  with models       ${products.filter((p) => p.fitment.length).length}`);
