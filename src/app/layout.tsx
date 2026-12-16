@@ -6,7 +6,6 @@ import { ContactClicks } from '@/components/webshop/TrackView';
 import ConsentBanner from '@/components/ConsentBanner/ConsentBanner';
 import WhatsAppButton from '@/components/WhatsAppButton/WhatsAppButton';
 import ChatButton from '@/components/ChatButton/ChatButton';
-import ChatAgent from '@/components/ChatAgent/ChatAgent';
 import { chatEnabled } from '@/lib/chat/guards';
 import AdVisitBeacon from '@/components/Tracking/AdVisitBeacon';
 import FirstTouchCapture from '@/components/Tracking/FirstTouchCapture';
@@ -127,7 +126,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <WebshopFooter />
         <WhatsAppButton />
         {/* The AI chat agent replaces the ElevenLabs button while CHAT_AGENT_ENABLED=1; both would sit in the same corner. */}
-        {chatEnabled(process.env) ? <ChatAgent /> : <ChatButton />}
+        {chatEnabled(process.env) ? <Script src={withBase('/embed/as24-chat.js')} strategy="lazyOnload" data-teaser="" /> : <ChatButton />}
         <AdVisitBeacon />
         {/* Remembers where the visit began, after consent only, so an order can say where it came from. */}
         <FirstTouchCapture />
