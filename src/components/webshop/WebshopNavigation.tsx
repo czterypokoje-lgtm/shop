@@ -263,6 +263,11 @@ export default function WebshopNavigation() {
           ))}
 
           <li className="shop-nav-item">
+            <Link href="/reparatie" className="shop-nav-link">
+              Reparatie
+            </Link>
+          </li>
+          <li className="shop-nav-item">
             <Link href="/aanbiedingen" className="shop-nav-link shop-nav-link-accent">
               Aanbiedingen
             </Link>
@@ -317,6 +322,9 @@ export default function WebshopNavigation() {
             </details>
           ))}
 
+          <Link href="/reparatie" className="shop-menu-link" onClick={() => setMenuOpen(false)}>
+            Sleutel laten repareren
+          </Link>
           <Link href="/aanbiedingen" className="shop-menu-link" onClick={() => setMenuOpen(false)}>
             Aanbiedingen
           </Link>

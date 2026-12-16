@@ -1978,7 +1978,8 @@ body:has(.buy-panel[open]) { overflow: hidden; }
   display: flex;
   align-items: center;
   gap: .35rem;
-  padding: .95rem 1.15rem;
+  /* Eight headings fit from 1280px; below that the space between them gives way first. */
+  padding: .95rem clamp(.35rem, calc(1.15rem - (1280px - 100vw) / 16), 1.15rem);
   font-size: .78rem;
   font-weight: 700;
   letter-spacing: .07em;
