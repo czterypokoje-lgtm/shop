@@ -189,7 +189,7 @@ export default async function AdviesArticle({ params }: { params: Promise<{ slug
                 urlSlug={p.urlSlug}
                 title={p.titleNl}
                 category={facetLabel('category', cat)}
-                categorySlug={p.category}
+                categorySlug={p.category} stock={p.stockQuantity}
                 price={formatPrice(p.price)}
                 amount={p.price}
                 img={p.image ?? withBase('/images/product-placeholder.svg')}

@@ -18,13 +18,15 @@ interface ProductCardProps {
   amount?: number | null;
   img: string;
   inStock?: boolean;
+  /** Pieces in stock; null when not tracked. */
+  stock?: number | null;
 }
 
 /*
  * Grid card. No invented badges or ratings: the buy block shows only facts
  * from the catalogue and real, verified-purchase reviews (BW 6:193c).
  */
-export default function ProductCard({ slug, urlSlug, title, category, categorySlug = null, amount = null, img, inStock = true }: ProductCardProps) {
+export default function ProductCard({ slug, urlSlug, title, category, categorySlug = null, amount = null, img, inStock = true, stock }: ProductCardProps) {
   const href = `/product/${urlSlug ?? slug}`;
   return (
     <div className={s.card}>
@@ -35,7 +37,7 @@ export default function ProductCard({ slug, urlSlug, title, category, categorySl
       <div className={s.category}>{category}</div>
       <Link href={href} className={s.title}>{title}</Link>
       <div className={inStock ? s.stock : s.soldOut}>{inStock ? 'Op voorraad · 3–5 werkdagen' : 'Tijdelijk uitverkocht'}</div>
-      <CardBuyBlock slug={slug} title={title} price={amount} category={categorySlug} />
+      <CardBuyBlock slug={slug} title={title} price={amount} category={categorySlug} stock={inStock ? stock : undefined} />
       <div className={s.cta}>
         <AddToCartButton slug={slug} name={title} price={amount} disabled={!inStock || amount == null} />
       </div>

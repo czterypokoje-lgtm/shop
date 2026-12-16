@@ -13,6 +13,7 @@ import {
   type ServiceOption,
 } from '@/lib/cart';
 import Link from 'next/link';
+import { SECOND_KEY_PERCENT, offersSecondKey, secondKeyDiscount } from '@/lib/services';
 import { SITE_CONFIG, WHATSAPP_URL } from '@/config/site.config';
 import styles from './ProductBuyBox.module.css';
 
@@ -62,7 +63,7 @@ const NEEDS_PROGRAMMING = new Set(['printplaten', 'transponders', 'afstandsbedie
 
 const OPTIONS: [ServiceOption, string][] = [['cut_only', 'frezen op sleutelcode'], ['send_in', 'elektronica overzetten'], ['mobile_tech', 'monteur aan huis']];
 
-export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice, description, category, inStock = true, rating = 0, reviewCount = 0 }: { title: string, subtitle?: string, brand?: string, price: number, oldPrice: number, description?: string, needsProgramming?: boolean, category?: string, inStock?: boolean, rating?: number, reviewCount?: number }) {
+export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice, description, category, inStock = true, stock = null, rating = 0, reviewCount = 0 }: { title: string, subtitle?: string, brand?: string, price: number, oldPrice: number, description?: string, needsProgramming?: boolean, category?: string, inStock?: boolean, stock?: number | null, rating?: number, reviewCount?: number }) {
   // Said before the button: someone who needs a cut key must know that we do it.
   const services = servicesFor(category);
   const options = OPTIONS.filter(([s]) => services.includes(s)).map(([s, label]) => `${label} (+ ${formatPrice(SERVICE_SURCHARGE[s])})`);
@@ -71,6 +72,8 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
   const note = category ? CATEGORY_NOTE[category] : undefined;
   // A crossed-out price only when there genuinely is one to point at.
   const hasReference = oldPrice > price;
+  const twoKeys = inStock && price > 0 && offersSecondKey(category, title, stock);
+  const twoKeysSaved = secondKeyDiscount(category, price, 2);
 
   return (
     <div className={styles.box}>
@@ -105,6 +108,20 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
         {hasReference && <span className={styles.oldPrice}>{formatPrice(oldPrice)}</span>}
         <span className={styles.vat}>incl. btw</span>
       </div>
+
+      {/* The crossed-out amount is today's price twice: what two separate keys cost. */}
+      {twoKeys && (
+        <button type="button" className={styles.set} onClick={() => window.dispatchEvent(new CustomEvent(BUY_EVENT, { detail: { second: true } }))}>
+          <span className={styles.setTag}>−{SECOND_KEY_PERCENT}% op de 2e sleutel</span>
+          <span className={styles.setRow}>
+            <span className={styles.setName}>2 sleutels</span>
+            <s>{formatPrice(price * 2)}</s>
+            <b>{formatPrice(price * 2 - twoKeysSaved)}</b>
+            <span className={styles.setSaved}>U bespaart {formatPrice(twoKeysSaved)}</span>
+          </span>
+          <span className={styles.setGo} aria-hidden="true">›</span>
+        </button>
+      )}
 
       {/* Offer and payment rows, the way the big shops list them under the price. Only real offers. */}
       <div className={styles.rows}>

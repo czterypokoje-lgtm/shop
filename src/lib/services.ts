@@ -132,6 +132,14 @@ export const SECOND_KEY_PERCENT = 10;
 export const secondKeyDiscount = (category: string | null | undefined, unitPrice: number, quantity: number) =>
   sellsSecondKey(category) ? (Math.round(unitPrice * SECOND_KEY_PERCENT) / 100) * Math.floor(quantity / 2) : 0;
 
+/**
+ * Whether "2 sleutels" may be shown and sold for this article. An article that is
+ * itself a set of keys is not "1 sleutel", and with one left there is no second.
+ * `stock` null means not tracked.
+ */
+export const offersSecondKey = (category: string | null | undefined, title: string, stock: number | null) =>
+  sellsSecondKey(category) && !/\bset van\b/i.test(title) && (stock == null || stock >= 2);
+
 export function servicesFor(category: string | null | undefined): ServiceOption[] {
   const list = SERVICES_BY_CATEGORY[category ?? ''] ?? ['product_only'];
   // Cutting and transfer are two separate jobs; where both exist, both together can be ordered.

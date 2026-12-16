@@ -6,7 +6,7 @@ import { withBase } from '@/lib/base';
 import { BUY_EVENT, addBundle, bundlePrice, readCart, removeBundle, servicesFor, type Bundle, type Extra } from '@/lib/cart';
 import { formatPrice } from '@/lib/money';
 import { CORE_PROVINCES } from '@/lib/serviceArea';
-import { SERVICE_NEEDS, secondKeyDiscount, sellsSecondKey } from '@/lib/services';
+import { SERVICE_NEEDS, offersSecondKey, secondKeyDiscount } from '@/lib/services';
 import type { CartProduct } from '@/lib/shopCatalog';
 import CartView from './CartView';
 import CheckoutForm from './CheckoutForm';
@@ -53,8 +53,7 @@ export default function BuyPanel({ slug, title, image, price, category, brand, s
   const added = useRef<Bundle | null>(null);
 
   const services = servicesFor(category);
-  // "1 sleutel / 2 sleutels" is not true for an article that is itself a set of keys.
-  const second = sellsSecondKey(category) && !/\bset van\b/i.test(title) && (stock == null || stock >= 2);
+  const second = offersSecondKey(category, title, stock);
   const hasChoices = services.length > 1 || !!battery || !!pouch || second;
   const service = serviceOf(choice);
   const bundle: Bundle = { service, quantity: choice.second ? 2 : 1, extras: [choice.battery && battery, choice.pouch && pouch].filter((x): x is Extra => !!x) };
@@ -97,7 +96,12 @@ export default function BuyPanel({ slug, title, image, price, category, brand, s
   }, [slug, title, price, category, brand, loadProducts, go]);
 
   useEffect(() => {
-    const onBuy = () => (hasChoices ? go('choose') : put({ service: 'product_only', quantity: 1, extras: [] }));
+    const onBuy = (e: Event) => {
+      if (!hasChoices) { put({ service: 'product_only', quantity: 1, extras: [] }); return; }
+      // Only the "2 sleutels" button says this: then the customer has chosen the second key, not we (BW 6:230j).
+      if ((e as CustomEvent<{ second?: boolean } | null>).detail?.second) setChoice((c) => ({ ...c, second: true }));
+      go('choose');
+    };
     const onPop = () => {
       const to = window.history.state?.buyStep as Step | undefined;
       // Forward into the basket, or back from another page: the list may be missing or old.
@@ -201,7 +205,7 @@ export default function BuyPanel({ slug, title, image, price, category, brand, s
           <div className={styles.bar}>
             <div className={styles.sum} aria-live="polite">
               <span>Subtotaal</span>
-              <span><b>{formatPrice(total)}</b> <small>incl. btw</small></span>
+              <span>{choice.second && <><s className={styles.was}>{formatPrice(total + secondSaved)}</s> </>}<b>{formatPrice(total)}</b> <small>incl. btw</small></span>
               {choice.second && <span className={styles.saved}>U bespaart {formatPrice(secondSaved)}</span>}
             </div>
             <button type="button" className={styles.add} onClick={() => put(bundle)}>In winkelmand</button>

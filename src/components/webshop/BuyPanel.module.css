@@ -53,3 +53,6 @@
 .saved { color: var(--shop-buy); font-weight: 700; font-size: .82rem; }
 .sum .saved { flex-basis: 100%; text-align: right; }
 @media (max-width: 900px) { .sum .saved { flex-basis: auto; text-align: left; } }
+
+/* Two keys bought one by one: today's own price, twice. */
+.was { color: var(--shop-muted); font-size: .9rem; }

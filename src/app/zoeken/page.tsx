@@ -115,7 +115,7 @@ export default async function SearchPage({
                 specs={product.specs}
                 inStock={product.stockQuantity === null ? null : product.inStock}
                 category={product.category ?? 'Onderdeel'}
-                categorySlug={product.category}
+                categorySlug={product.category} stock={product.stockQuantity}
                 price={product.price}
                 img={product.image || withBase('/images/product-placeholder.svg')}
               />

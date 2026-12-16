@@ -1,7 +1,7 @@
 import { ratingSummaries } from '@/lib/reviews';
 import { FREE_SHIPPING_FROM, formatPrice } from '@/lib/money';
 import { PAYMENT_METHODS } from '@/lib/payments';
-import { SERVICE_LABEL, SERVICE_SURCHARGE, servicesFor, type ServiceOption } from '@/lib/services';
+import { SECOND_KEY_PERCENT, SERVICE_LABEL, SERVICE_SURCHARGE, offersSecondKey, servicesFor, type ServiceOption } from '@/lib/services';
 import { LOGOS } from '@/components/webshop/PaymentMethods';
 import { WHATSAPP_URL } from '@/config/site.config';
 import { withBase } from '@/lib/base';
@@ -25,12 +25,15 @@ export async function CardBuyBlock({
   price,
   oldPrice = null,
   category,
+  stock,
 }: {
   slug?: string;
   title: string;
   price: number | null;
   oldPrice?: number | null;
   category?: string | null;
+  /** null: not tracked. Left out: unknown, so the second-key label stays away. */
+  stock?: number | null;
 }) {
   const rating = slug ? (await ratingSummaries()).get(slug) : undefined;
   const onSale = price != null && oldPrice != null && oldPrice > price;
@@ -53,6 +56,10 @@ export async function CardBuyBlock({
         {onSale && <s className={s.was}>{formatPrice(oldPrice)}</s>}
         {onSale && <span className={s.save}>BESPAAR {formatPrice(oldPrice! - price!)}</span>}
       </div>
+
+      {price != null && stock !== undefined && offersSecondKey(category, title, stock) && (
+        <div className={s.second}>−{SECOND_KEY_PERCENT}% op de 2e sleutel</div>
+      )}
 
       {addon && (
         <div className={s.addon}>

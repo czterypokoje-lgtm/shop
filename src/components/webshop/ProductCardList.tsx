@@ -44,6 +44,8 @@ interface ProductCardProps {
   specs?: [string, string][];
   /** Only known when the office tracks stock for this product. */
   inStock?: boolean | null;
+  /** Pieces in stock; null when not tracked. */
+  stock?: number | null;
   /** Catalogue category slug, for the service add-on line. */
   categorySlug?: string | null;
 }
@@ -59,6 +61,7 @@ export default function ProductCard({
   subtitle,
   specs = [],
   inStock = null,
+  stock,
   categorySlug = null,
 }: ProductCardProps) {
   const href = `/product/${urlSlug ?? slug ?? slugify(title)}`;
@@ -126,7 +129,7 @@ export default function ProductCard({
 
       {/* Price and buy block */}
       <div className="shop-list-card-price">
-        <CardBuyBlock slug={slug} title={title} price={price} oldPrice={hasReference ? reference : null} category={categorySlug} />
+        <CardBuyBlock slug={slug} title={title} price={price} oldPrice={hasReference ? reference : null} category={categorySlug} stock={inStock === false ? undefined : stock} />
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', width: '100%' }}>
           {slug && <AddToCartButton slug={slug} name={title} price={price} disabled={inStock === false || price == null} />}

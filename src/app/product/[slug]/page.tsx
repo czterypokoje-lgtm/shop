@@ -312,6 +312,7 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
               needsProgramming={needsProgramming}
               category={entry.category ?? ''}
               inStock={entry.inStock}
+              stock={entry.stockQuantity}
               rating={avgRating}
               reviewCount={reviews.length}
             />

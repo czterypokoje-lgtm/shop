@@ -78,7 +78,7 @@ export default async function ProductRow({
                   urlSlug={p.urlSlug}
                   title={p.titleNl}
                   category={p.category ? facetLabel('category', p.category) : 'Auto-onderdeel'}
-                  categorySlug={p.category}
+                  categorySlug={p.category} stock={p.stockQuantity}
                   price={formatPrice(p.price)}
                   amount={p.price}
                   img={p.image ?? withBase('/images/product-placeholder.svg')}
