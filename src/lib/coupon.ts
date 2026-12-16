@@ -10,7 +10,13 @@ export const COUPON_AMOUNT = 5;
 /** The basket (articles and services, incl. btw, before shipping) it is valid from. */
 export const COUPON_FROM = 50;
 
-export const couponApplies = (subtotalInc: number) => subtotalInc >= COUPON_FROM;
+/** KLANT-…: a one-time code the office gives to one customer. Works with any address and below COUPON_FROM. */
+export const isPersonalCode = (code: string) => /^\s*klant/i.test(code);
+/** Never more off than a basket can carry. */
+const PERSONAL_FROM = 2 * COUPON_AMOUNT;
+
+export const couponFrom = (code = '') => (isPersonalCode(code) ? PERSONAL_FROM : COUPON_FROM);
+export const couponApplies = (subtotalInc: number, code = '') => subtotalInc >= couponFrom(code);
 
 /** What a contact who asked for the code is filed under in the CRM's leads table. */
 export const COUPON_SOURCE = 'webshop_kupon';

@@ -1,6 +1,6 @@
 import 'server-only';
-import { createHmac, timingSafeEqual } from 'crypto';
-import { couponEmail } from '@/lib/coupon';
+import { createHash, createHmac, timingSafeEqual } from 'crypto';
+import { couponEmail, isPersonalCode } from '@/lib/coupon';
 import { unsubscribeSecret } from '@/lib/marketing/unsubscribeToken';
 import { rateLimitConfigured } from '@/lib/rateLimit';
 import { reviewsDb } from '@/lib/reviews';
@@ -41,7 +41,27 @@ const belongsTo = (email: string, code: string): boolean => {
   return want !== '' && want.length === given.length && timingSafeEqual(Buffer.from(want), Buffer.from(given));
 };
 
+/** SHA-256 of each KLANT code without the dash (this repository is public). One line per code; each works for one paid order. */
+const PERSONAL_CODES = new Set([
+  '65654ec4a8d87e63dbeb1cc43a8987c0c71ea1e7c95f660f8924078c386bf6ad', // 2026-12-16
+]);
+
+async function personalRefusal(code: string): Promise<keyof typeof COUPON_REFUSAL | null> {
+  if (!PERSONAL_CODES.has(createHash('sha256').update(bare(code)).digest('hex'))) return 'wrong';
+  const db = reviewsDb();
+  if (!db) return 'unavailable';
+  const { data, error } = await db.from('orders').select('id')
+    .contains('items', JSON.stringify([{ couponCode: bare(code) }]))
+    .not('status', 'in', '(pending,cancelled)').limit(1);
+  if (error) { console.error('Coupon check failed', error.code); return 'unavailable'; }
+  return data?.length ? 'used' : null;
+}
+
+/** What is kept on the order line for a personal code, so it cannot be used twice. */
+export const personalCodeMark = (code: string) => (isPersonalCode(code) ? { couponCode: bare(code) } : {});
+
 export const COUPON_REFUSAL = {
+  wrong: 'Deze kortingscode klopt niet. Controleer of u hem goed heeft overgenomen.',
   unknown: 'Deze kortingscode hoort niet bij dit e-mailadres. Gebruik het adres waarop u de code heeft ontvangen.',
   used: 'Deze kortingscode is al gebruikt.',
   unavailable: 'Wij kunnen de kortingscode nu niet controleren. Probeer het zo opnieuw.',
@@ -49,6 +69,7 @@ export const COUPON_REFUSAL = {
 
 /** Null when the code may be used; otherwise why not. An unpaid or cancelled order does not use it up. */
 export async function couponRefusal(email: string, code: string): Promise<keyof typeof COUPON_REFUSAL | null> {
+  if (isPersonalCode(code)) return personalRefusal(code);
   if (!belongsTo(email, code)) return 'unknown';
   const db = reviewsDb();
   if (!db) return 'unavailable';

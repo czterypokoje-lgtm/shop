@@ -13,7 +13,7 @@ import {
 } from '@/lib/cart';
 import { useCart } from '@/lib/useCart';
 import type { CartProduct } from '@/lib/shopCatalog';
-import { COUPON_AMOUNT, COUPON_FROM, couponApplies, couponEmailSnapshot, subscribeCoupon } from '@/lib/coupon';
+import { COUPON_AMOUNT, couponApplies, couponEmailSnapshot, couponFrom, isPersonalCode, subscribeCoupon } from '@/lib/coupon';
 import { formatPrice, type ShipCountry } from '@/lib/money';
 import { inCoreArea, BY_APPOINTMENT_TEXT } from '@/lib/serviceArea';
 import { track, tagSession } from '@/lib/track';
@@ -69,12 +69,12 @@ export default function CheckoutForm({
   const [codeError, setCodeError] = useState<string | null>(null);
 
   const before = priceCart(lines, lookup, country);
-  const enough = couponApplies(before.subtotalInc);
-  const couponOn = enough && !!applied && applied.email === email.trim().toLowerCase();
+  const enough = couponApplies(before.subtotalInc, applied?.code ?? code);
+  const couponOn = enough && !!applied && (isPersonalCode(applied.code) || applied.email === email.trim().toLowerCase());
   const totals = couponOn ? priceCart(lines, lookup, country, COUPON_AMOUNT) : before;
 
   async function applyCode(mail: string, value: string) {
-    if (!mail.trim()) { setCodeError('Vul eerst hierboven uw e-mailadres in: de code hoort bij dat adres.'); return; }
+    if (!mail.trim() && !isPersonalCode(value)) { setCodeError('Vul eerst hierboven uw e-mailadres in: de code hoort bij dat adres.'); return; }
     setChecking(true);
     setCodeError(null);
     try {
@@ -147,7 +147,7 @@ export default function CheckoutForm({
     if (code.trim() && !couponOn) {
       setError(enough
         ? 'Uw kortingscode is nog niet toegepast. Klik op "Toepassen" of maak het veld leeg.'
-        : `Uw kortingscode geldt bij een bestelling vanaf ${formatPrice(COUPON_FROM)}. Maak het veld leeg om zonder korting te bestellen.`);
+        : `Uw kortingscode geldt bij een bestelling vanaf ${formatPrice(couponFrom(code))}. Maak het veld leeg om zonder korting te bestellen.`);
       return;
     }
     setBusy(true);
@@ -370,7 +370,7 @@ export default function CheckoutForm({
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (code.trim() && enough) void applyCode(email, code); } }} />
                 <button type="button" disabled={checking || !enough || !code.trim()} onClick={() => void applyCode(email, code)}>{checking ? 'Bezig…' : 'Toepassen'}</button>
               </span>
-              {!enough && (code.trim() || sentTo) && <p className={styles.couponNote}>Geldig vanaf {formatPrice(COUPON_FROM)}: nog {formatPrice(COUPON_FROM - before.subtotalInc)} te gaan.</p>}
+              {!enough && (code.trim() || sentTo) && <p className={styles.couponNote}>Geldig vanaf {formatPrice(couponFrom(code))}: nog {formatPrice(couponFrom(code) - before.subtotalInc)} te gaan.</p>}
               {enough && sentTo && !code && <p className={styles.couponNote}>Uw code staat in de e-mail die wij u stuurden.</p>}
               {codeError && <p role="alert" className={styles.couponError}>{codeError}</p>}
             </>

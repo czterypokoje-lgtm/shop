@@ -3,8 +3,8 @@ import { mollieKey as getMollieKey } from '@/lib/mollieKey';
 import { createClient } from '@supabase/supabase-js';
 import { SITE_CONFIG } from '@/config/site.config';
 import { shippingFor, VAT_RATE } from '@/lib/catalog';
-import { COUPON_AMOUNT, COUPON_FROM, couponApplies } from '@/lib/coupon';
-import { COUPON_REFUSAL, couponRefusal } from '@/lib/couponCode';
+import { COUPON_AMOUNT, couponApplies, couponFrom } from '@/lib/coupon';
+import { COUPON_REFUSAL, couponRefusal, personalCodeMark } from '@/lib/couponCode';
 import { formatPrice, type ShipCountry } from '@/lib/money';
 import { getShopProductBySlug, overridesHealthy } from '@/lib/shopCatalog';
 /*
@@ -145,6 +145,7 @@ export async function POST(request: Request) {
     service: ServiceOption; unitPrice: number; surcharge: number; discount: number; lineTotal: number;
     /** €5 welcome code, already taken off lineTotal. */
     coupon?: number;
+    couponCode?: string;
   }[] = [];
 
   // What the customer had in the basket but cannot buy now — said out loud,
@@ -252,12 +253,13 @@ export async function POST(request: Request) {
   // The browser only sends a code it has shown as applied, so a code that does not hold stops the order: never charge more than was on screen.
   const code = clean(body.coupon, 40);
   if (code) {
-    if (!couponApplies(articles)) return refuse(400, 'coupon_minimum', `De kortingscode geldt bij een bestelling vanaf ${formatPrice(COUPON_FROM)}.`);
+    if (!couponApplies(articles, code)) return refuse(400, 'coupon_minimum', `De kortingscode geldt bij een bestelling vanaf ${formatPrice(couponFrom(code))}.`);
     const why = await couponRefusal(email, code);
     if (why) return refuse(why === 'unavailable' ? 503 : 400, `coupon_${why}`, `${COUPON_REFUSAL[why]} Verwijder de code om zonder korting te bestellen.`);
     // Booked on the line worth most, so the confirmation, the invoice and the order in the CRM all add up without a negative line.
     const on = items.reduce((m, i) => (i.unitPrice * i.quantity > m.unitPrice * m.quantity ? i : m));
     on.coupon = COUPON_AMOUNT;
+    Object.assign(on, personalCodeMark(code));
     on.lineTotal = Math.round((on.lineTotal - COUPON_AMOUNT) * 100) / 100;
   }
   const subtotal = Math.round((articles - (code ? COUPON_AMOUNT : 0)) * 100) / 100;
