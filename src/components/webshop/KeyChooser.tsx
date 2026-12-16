@@ -2,7 +2,7 @@
 import React, { useId } from 'react';
 import { formatPrice } from '@/lib/money';
 import type { Extra } from '@/lib/cart';
-import { SERVICE_DESCRIPTION, serviceTotal, type ServiceOption } from '@/lib/services';
+import { REPAIR_VS_TRANSFER, SERVICE_DESCRIPTION, serviceTotal, type ServiceOption } from '@/lib/services';
 import styles from './KeyChooser.module.css';
 
 /**
@@ -12,11 +12,11 @@ import styles from './KeyChooser.module.css';
  * one beside it. Nothing that costs money is ever chosen in advance (BW
  * 6:230j). Choosing the technician removes the questions he answers himself.
  */
-export interface Choice { second: boolean; tech: boolean; cut: boolean; send: boolean; battery: boolean; pouch: boolean }
-export const NO_CHOICE: Choice = { second: false, tech: false, cut: false, send: false, battery: false, pouch: false };
+export interface Choice { second: boolean; tech: boolean; cut: boolean; send: boolean; repair: boolean; battery: boolean; pouch: boolean }
+export const NO_CHOICE: Choice = { second: false, tech: false, cut: false, send: false, repair: false, battery: false, pouch: false };
 
 export const serviceOf = (c: Choice): ServiceOption =>
-  c.tech ? 'mobile_tech' : c.cut && c.send ? 'cut_and_send' : c.cut ? 'cut_only' : c.send ? 'send_in' : 'product_only';
+  c.tech ? 'mobile_tech' : c.repair ? (c.cut ? 'repair_and_cut' : 'repair') : c.cut && c.send ? 'cut_and_send' : c.cut ? 'cut_only' : c.send ? 'send_in' : 'product_only';
 
 
 const ICON = { width: 40, height: 40, viewBox: '0 0 48 48', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const;
@@ -28,6 +28,7 @@ const icons = {
   blank: <svg {...ICON}><circle cx="13" cy="24" r="8" /><circle cx="11" cy="24" r="2" /><path d="M21 21h22l2 3-2 3H21" /></svg>,
   cut: <svg {...ICON}><circle cx="13" cy="24" r="8" /><circle cx="11" cy="24" r="2" /><path d="M21 21h22l2 3-3 3-3-2-3 3-3-3-3 3-3-3-2 2h-2" /></svg>,
   keep: <svg {...ICON}><rect x="15" y="6" width="18" height="36" rx="8" /><circle cx="24" cy="16" r="3" /><circle cx="24" cy="26" r="3" /></svg>,
+  repair: <svg {...ICON}><path d="M30 8a9 9 0 0 0-8 13L8 35a3.5 3.5 0 0 0 5 5l14-14a9 9 0 0 0 12-11l-6 5-5-5z" /></svg>,
   move: <svg {...ICON}><rect x="5" y="10" width="13" height="28" rx="6" /><rect x="30" y="10" width="13" height="28" rx="6" /><path d="M20 24h8M25 20.5l3.5 3.5-3.5 3.5" /></svg>,
   none: <svg {...ICON}><circle cx="24" cy="24" r="14" /><path d="m14 34 20-20" /></svg>,
 };
@@ -35,9 +36,10 @@ const icons = {
 function Step({ title, question, options, value, onChange, info }: {
   title: string;
   question: string;
-  options: [{ label: string; icon: React.ReactNode }, { label: string; icon: React.ReactNode; fee: number; saved?: number }];
-  value: boolean;
-  onChange: (v: boolean) => void;
+  options: [{ label: string; icon: React.ReactNode }, ...{ label: string; icon: React.ReactNode; fee: number; saved?: number }[]];
+  /** The chosen card; true is the second one. */
+  value: boolean | number;
+  onChange: (paid: boolean, card: number) => void;
   info?: string | null;
 }) {
   const name = useId();
@@ -46,10 +48,10 @@ function Step({ title, question, options, value, onChange, info }: {
       <legend className={styles.legend}><b>{title}.</b> {question}</legend>
       <div className={styles.cards}>
         {options.map((o, i) => {
-          const on = value === (i === 1);
+          const on = Number(value) === i;
           return (
             <label key={o.label} className={`${styles.card} ${on ? styles.on : ''}`}>
-              <input type="radio" name={name} checked={on} onChange={() => onChange(i === 1)} />
+              <input type="radio" name={name} checked={on} onChange={() => onChange(i > 0, i)} />
               <span className={styles.icon}>{o.icon}</span>
               <span className={styles.label}>{o.label}</span>
               <span className={styles.fee}>{'fee' in o ? `+ ${formatPrice(o.fee)}` : 'Geen extra kosten'}</span>
@@ -96,7 +98,7 @@ export default function KeyChooser({ services, battery, pouch, secondPrice, seco
           question="Wie leert de sleutel in op uw auto?"
           options={[{ label: 'Dat regel ik zelf', icon: icons.self }, { label: 'Monteur aan huis', icon: icons.tech, fee: fee('mobile_tech') }]}
           value={choice.tech}
-          onChange={(tech) => set(tech ? { tech, cut: false, send: false } : { tech })}
+          onChange={(tech) => set(tech ? { tech, cut: false, send: false, repair: false } : { tech })}
           info={choice.tech ? `${SERVICE_DESCRIPTION.mobile_tech} ${techNote}` : null}
         />
       )}
@@ -113,11 +115,15 @@ export default function KeyChooser({ services, battery, pouch, secondPrice, seco
       {has('send_in') && !choice.tech && (
         <Step
           title="Elektronica"
-          question="Overzetten uit uw oude sleutel?"
-          options={[{ label: 'Niet nodig', icon: icons.keep }, { label: 'Laten overzetten', icon: icons.move, fee: fee('send_in') }]}
-          value={choice.send}
-          onChange={(send) => set({ send })}
-          info={choice.send ? SERVICE_DESCRIPTION.send_in : null}
+          question={has('repair') ? 'Overzetten uit uw oude sleutel, of ook repareren?' : 'Overzetten uit uw oude sleutel?'}
+          options={[
+            { label: 'Niet nodig', icon: icons.keep },
+            { label: 'Laten overzetten', icon: icons.move, fee: fee('send_in') },
+            ...(has('repair') ? [{ label: 'Repareren en overzetten', icon: icons.repair, fee: fee('repair') }] : []),
+          ]}
+          value={choice.repair ? 2 : choice.send}
+          onChange={(_, card) => set({ send: card === 1, repair: card === 2 })}
+          info={has('repair') ? REPAIR_VS_TRANSFER : choice.send ? SERVICE_DESCRIPTION.send_in : null}
         />
       )}
       {battery && (

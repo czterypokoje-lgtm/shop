@@ -36,7 +36,7 @@ export default function WhatWeNeed({ service }: { service: ServiceOption }) {
   // "Alleen product" asks nothing of anybody; stay out of the way.
   if (!needs.kenteken && !needs.oldKey) return null;
 
-  const cuts = service === 'cut_only' || service === 'cut_and_send' || service === 'mobile_tech';
+  const cuts = needs.cut || service === 'mobile_tech';
 
   return (
     <section className={styles.box} aria-labelledby="wwn-title">

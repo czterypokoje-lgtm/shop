@@ -15,6 +15,7 @@ import { getShopProductBySlug, overridesHealthy } from '@/lib/shopCatalog';
 import {
   secondKeyDiscount,
   serviceTotal,
+  SERVICE_LABEL,
   SERVICE_NEEDS,
   SERVICE_OPTIONS,
   servicesFor,
@@ -186,9 +187,12 @@ export async function POST(request: Request) {
       continue;
     }
 
+    // A paid service this article is not sold with: say so, never quietly deliver the bare article instead.
+    if (SERVICES.includes(raw.service as ServiceOption) && !servicesFor(product.category).includes(raw.service as ServiceOption)) {
+      return refuse(400, 'service_not_offered', `"${SERVICE_LABEL[raw.service as ServiceOption]}" kan niet bij ${product.titleNl}. Pas uw winkelmand aan.`, { slug, service: raw.service });
+    }
     const service =
-      SERVICES.includes(raw.service as ServiceOption) &&
-      servicesFor(product.category).includes(raw.service as ServiceOption)
+      SERVICES.includes(raw.service as ServiceOption)
         ? (raw.service as ServiceOption)
         : 'product_only';
     const surcharge = serviceTotal(service, quantity);
@@ -283,7 +287,7 @@ export async function POST(request: Request) {
 
   const kenteken = clean(body.kenteken, 12);
   if (needsKenteken && !kenteken) {
-    return refuse(400, 'kenteken_required', 'Voor frezen, overzetten of programmeren hebben wij uw kenteken nodig');
+    return refuse(400, 'kenteken_required', 'Voor frezen, overzetten, repareren of programmeren hebben wij uw kenteken nodig');
   }
   // The confirmation promises a call within one working day.
   if (needsTechnician && !phone) {

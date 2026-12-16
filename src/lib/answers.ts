@@ -117,6 +117,12 @@ export function productAnswer(p: ShopProduct, batteryTitle?: string | null): Pro
       a: `Ja. Kies "Elektronica overzetten" (${formatPrice(SERVICE_SURCHARGE.send_in)}). U stuurt uw oude sleutel op, wij zetten printplaat en transponder over en sturen hem terug.`,
     });
   }
+  if (services.includes('repair')) {
+    faq.push({
+      q: 'Kunnen jullie mijn kapotte sleutel repareren?',
+      a: `Ja. Kies "Repareren en overzetten" (${formatPrice(SERVICE_SURCHARGE.repair)}). U stuurt uw oude sleutel op, wij zetten printplaat en transponder over in de nieuwe behuizing en repareren losse of kapotte knoppen. Reageert de sleutel helemaal niet of is er waterschade? Stuur ons dan eerst een foto via WhatsApp.`,
+    });
+  }
   if (services.includes('mobile_tech')) {
     faq.push({
       q: 'Kan een monteur het bij mij thuis doen?',

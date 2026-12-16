@@ -283,7 +283,7 @@ export default function CheckoutForm({
                 ? 'U heeft gekozen voor een monteurbezoek. Wij hebben uw kenteken nodig om de juiste sleutel voor te bereiden.'
                 : needsCut
                   ? 'Voor frezen hebben wij uw sleutelcode nodig: die staat op de security card bij de autopapieren, of de dealer zoekt hem voor u op met uw kenteken. Uit het kenteken alleen kunnen wij de code niet halen; daarmee controleren wij het sleutelprofiel.'
-                  : 'Voor overzetten hebben wij uw kenteken nodig — daarmee bepalen wij het juiste sleutelprofiel.'}
+                  : 'Voor overzetten of repareren hebben wij uw kenteken nodig — daarmee bepalen wij het juiste sleutelprofiel.'}
             </p>
             <label><span className={styles.label}>Kenteken *</span><input name="kenteken" required placeholder="XX-XXX-X" className={`${styles.field} ${styles.plate}`} /></label>
             {needsCut && (
@@ -307,7 +307,7 @@ export default function CheckoutForm({
           <div className={styles.info}>
             <p>
               <strong>U stuurt uw oude sleutel naar ons op.</strong> Na uw betaling ontvangt u
-              per e-mail het verzendadres en een korte instructie. Wij zetten de elektronica
+              per e-mail het verzendadres en een korte instructie. Wij {totals.lines.some((l) => l.service.startsWith('repair')) && 'repareren uw sleutel, '}zetten de elektronica
               over{needsCut ? ', frezen de baard' : ''} en sturen alles binnen twee werkdagen na
               ontvangst terug. De verzendkosten voor het opsturen van uw oude sleutel betaalt u zelf.
             </p>

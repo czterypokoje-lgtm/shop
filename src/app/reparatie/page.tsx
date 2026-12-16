@@ -3,30 +3,28 @@ import Link from 'next/link';
 import { SITE_CONFIG, WHATSAPP_URL } from '@/config/site.config';
 import { withBase } from '@/lib/base';
 import { SHIPPING_COST, FREE_SHIPPING_FROM, SHIPPING_COST_BE, FREE_SHIPPING_FROM_BE, formatPrice } from '@/lib/catalog';
-import { SERVICE_SURCHARGE } from '@/lib/services';
+import { REPAIR_VS_TRANSFER, SERVICE_SURCHARGE } from '@/lib/services';
 import { getShopProducts } from '@/lib/shopCatalog';
 import { slugify } from '@/lib/utils';
-import AddToCartButton from '@/components/webshop/AddToCartButton';
+import RepairOrder from './RepairOrder';
 import VideoShelf from '@/components/webshop/ExplainerVideo';
 import s from './page.module.css';
 
 /*
- * Broken key by post: a new housing and the transfer, bought in one go.
+ * Broken key by post: a new housing, the repair and, if wanted, the cutting, bought in one go.
  *
- * Nothing new is sold here. The button puts the housing in the basket with the
- * existing service 'send_in', so price, checkout, mail and invoice are the ones
- * the product page uses. Both amounts stand next to the total, and the button
- * names the service: the customer chooses the pair, it is not added for him.
+ * The button puts the housing in the basket with the service 'repair' (or
+ * 'repair_and_cut'), the same choice the product page of a housing offers. Both
+ * amounts stand next to the total, and the button names the service: the
+ * customer chooses the pair, it is not added for him. Cutting is never pre-ticked.
  */
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: { absolute: 'Autosleutel laten repareren per post | Autosleutel24' },
-  description: 'Behuizing van uw autosleutel kapot? Bestel de nieuwe behuizing en laat ons de elektronica overzetten. U stuurt uw sleutel op, uw auto blijft thuis.',
+  description: 'Behuizing van uw autosleutel kapot? Bestel de nieuwe behuizing en laat ons uw sleutel repareren. U stuurt uw sleutel op, uw auto blijft thuis.',
   alternates: { canonical: `${SITE_CONFIG.domain}/reparatie` },
 };
-
-const FEE = SERVICE_SURCHARGE.send_in;
 
 export default async function RepairPage({ searchParams }: { searchParams: Promise<{ merk?: string }> }) {
   const { merk } = await searchParams;
@@ -49,7 +47,7 @@ export default async function RepairPage({ searchParams }: { searchParams: Promi
           <ol className={s.steps}>
             <li><b>Kies uw behuizing</b>Zelfde vorm en evenveel knoppen als uw sleutel.</li>
             <li><b>Stuur uw sleutel op</b>Het adres krijgt u na uw bestelling per e-mail.</li>
-            <li><b>Wij zetten alles over</b>Binnen twee werkdagen na ontvangst gaat hij terug.</li>
+            <li><b>Wij repareren en zetten over</b>Binnen twee werkdagen na ontvangst gaat hij terug.</li>
           </ol>
         </div>
       </section>
@@ -66,6 +64,7 @@ export default async function RepairPage({ searchParams }: { searchParams: Promi
           {make && (
             <>
               <p className={s.note}>Vergelijk de foto met uw eigen sleutel: vorm, aantal knoppen en baard. Twijfelt u? <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">App ons een foto</a>, dan kijken wij mee voordat u bestelt.</p>
+              <p className={s.note}>Op de productpagina kunt u ook alleen laten overzetten ({formatPrice(SERVICE_SURCHARGE.send_in)}). {REPAIR_VS_TRANSFER}</p>
               <ul className={s.grid}>
                 {shown.map((p) => (
                   <li key={p.slug} className={s.card}>
@@ -74,12 +73,7 @@ export default async function RepairPage({ searchParams }: { searchParams: Promi
                       <img src={p.image || withBase('/images/product-placeholder.svg')} alt="" width={160} height={160} loading="lazy" />
                       {p.titleNl}
                     </Link>
-                    <dl className={s.sum}>
-                      <div><dt>Behuizing</dt><dd>{formatPrice(p.price)}</dd></div>
-                      <div><dt>Elektronica overzetten</dt><dd>{formatPrice(FEE)}</dd></div>
-                      <div className={s.total}><dt>Samen, incl. btw</dt><dd>{formatPrice(p.price! + FEE)}</dd></div>
-                    </dl>
-                    <AddToCartButton slug={p.slug} name={p.titleNl} price={p.price} service="send_in" label="Behuizing + reparatie bestellen" />
+                    <RepairOrder slug={p.slug} name={p.titleNl} price={p.price!} />
                   </li>
                 ))}
               </ul>
@@ -95,7 +89,7 @@ export default async function RepairPage({ searchParams }: { searchParams: Promi
             <h2>Dit lossen wij zo op</h2>
             <ul>
               <li>Gebarsten of gebroken behuizing</li>
-              <li>Versleten of losse knoppen aan de buitenkant</li>
+              <li>Versleten, losse of kapotte knoppen</li>
               <li>Klapsleutel die niet meer goed uitklapt</li>
             </ul>
             <p>Uw eigen elektronica en chip gaan mee naar de nieuwe behuizing. Werkten die nog, dan hoeft er niets opnieuw te worden ingeleerd.</p>

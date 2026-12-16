@@ -181,6 +181,7 @@ export function shopFacts(topic?: ShopFactTopic) {
       trackAndTrace: 'Geen track and trace beloven.',
       afterwards: 'Een sleutel waarin elektronica is overgezet kan niet retour.',
       cutting: `${SERVICE_LABEL.cut_only}: ${formatPrice(SERVICE_SURCHARGE.cut_only)}; samen met overzetten ${formatPrice(SERVICE_SURCHARGE.cut_and_send)}.`,
+      repair: `${SERVICE_LABEL.repair}, alleen bij een behuizing: ${formatPrice(SERVICE_SURCHARGE.repair)} (met frezen op sleutelcode ${formatPrice(SERVICE_SURCHARGE.repair_and_cut)}), bovenop de behuizing. Overzetten zit erin. Alleen losse of kapotte knoppen; reageert de sleutel niet of is er waterschade, dan eerst een foto via WhatsApp. Bestellen via /reparatie of op de productpagina.`,
       technician: `${SERVICE_LABEL.mobile_tech}: ${formatPrice(SERVICE_SURCHARGE.mobile_tech)} bovenop het onderdeel, één keer per bestelregel. Standaard in ${CORE_PROVINCES}. ${BY_APPOINTMENT_TEXT} Dit is NIET de prijs van een klus op locatie zonder bestelling: die prijs noemt een medewerker.`,
     },
     warranty: {

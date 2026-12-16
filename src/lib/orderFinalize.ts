@@ -134,7 +134,7 @@ export async function finalizeOrder(
           // Which of the two brought this lead in — a call-out or a parcel.
           service: order.needs_technician
             ? `${SERVICE_LABEL.mobile_tech}${inCoreArea(order.postcode) ? '' : ' (op afspraak, buiten werkgebied)'}`
-            : SERVICE_LABEL.send_in,
+            : [...new Set(items.filter((i) => i.service && SERVICE_NEEDS[i.service].oldKey).map((i) => SERVICE_LABEL[i.service!]))].join(', '),
           location: order.postcode,
           postcode: order.postcode,
           phone: order.phone,

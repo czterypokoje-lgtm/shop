@@ -26,7 +26,11 @@
  * for both. The technician does everything on location, so that one stays on
  * its own.
  */
-export type ServiceOption = 'product_only' | 'cut_only' | 'send_in' | 'cut_and_send' | 'mobile_tech';
+export type ServiceOption = 'product_only' | 'cut_only' | 'send_in' | 'cut_and_send' | 'repair' | 'repair_and_cut' | 'mobile_tech';
+
+/** Change a price here and every page, the basket and the order API follow. */
+const CUT_PRICE = 19.95;
+const REPAIR_PRICE = 49.95;
 
 /**
  * Charged once per basket line, not per unit: one call-out or one parcel
@@ -38,9 +42,11 @@ export type ServiceOption = 'product_only' | 'cut_only' | 'send_in' | 'cut_and_s
  */
 export const SERVICE_SURCHARGE: Record<ServiceOption, number> = {
   product_only: 0,
-  cut_only: 19.95,  // we cut the blade to the sleutelcode and post it
+  cut_only: CUT_PRICE,  // we cut the blade to the sleutelcode and post it
   send_in: 29.95,   // the customer posts the old key, we move its electronics into the new one
   cut_and_send: 49.9, // both: two separate jobs, so both prices
+  repair: REPAIR_PRICE, // housings: the transfer is included, so never sold together with send_in
+  repair_and_cut: Math.round((REPAIR_PRICE + CUT_PRICE) * 100) / 100,
   mobile_tech: 149, // technician comes out, cuts and programmes on location
 };
 
@@ -49,6 +55,8 @@ export const SERVICE_LABEL: Record<ServiceOption, string> = {
   cut_only: 'Frezen op sleutelcode',
   send_in: 'Elektronica overzetten',
   cut_and_send: 'Frezen + elektronica overzetten',
+  repair: 'Reparatie + elektronica overzetten',
+  repair_and_cut: 'Reparatie + elektronica overzetten + frezen',
   mobile_tech: 'Monteur aan huis',
 };
 
@@ -58,8 +66,13 @@ export const SERVICE_DESCRIPTION: Record<ServiceOption, string> = {
   cut_only: 'U geeft uw sleutelcode door (security card of dealer), wij frezen de baard en sturen hem op.',
   send_in: 'U stuurt uw oude sleutel op, wij zetten de elektronica over in de nieuwe.',
   cut_and_send: 'Wij zetten de elektronica over én frezen de baard op uw sleutelcode.',
+  repair: 'U stuurt uw oude sleutel op, wij zetten de elektronica en chip over en repareren losse of kapotte knoppen.',
+  repair_and_cut: 'Wij repareren uw sleutel, zetten de elektronica over én frezen de baard op uw sleutelcode.',
   mobile_tech: 'Wij komen naar uw auto, frezen de sleutel en leren hem in.',
 };
+
+/** Where a customer can choose either one: what the extra money buys. */
+export const REPAIR_VS_TRANSFER = 'Overzetten: uw elektronica en chip gaan over zoals ze zijn. Reparatie: wij zetten ze over en repareren ook losse of kapotte knoppen.';
 
 /** What we have to ask for before this service can be carried out. */
 /*
@@ -73,6 +86,8 @@ export const SERVICE_NEEDS: Record<ServiceOption, { kenteken: boolean; oldKey: b
   cut_only: { kenteken: true, oldKey: false, cut: true },
   send_in: { kenteken: true, oldKey: true, cut: false },
   cut_and_send: { kenteken: true, oldKey: true, cut: true },
+  repair: { kenteken: true, oldKey: true, cut: false },
+  repair_and_cut: { kenteken: true, oldKey: true, cut: true },
   mobile_tech: { kenteken: true, oldKey: false, cut: false },
 };
 
@@ -81,6 +96,8 @@ export const SERVICE_OPTIONS: ServiceOption[] = [
   'cut_only',
   'send_in',
   'cut_and_send',
+  'repair',
+  'repair_and_cut',
   'mobile_tech',
 ];
 
@@ -95,7 +112,7 @@ export const SERVICE_OPTIONS: ServiceOption[] = [
 const SERVICES_BY_CATEGORY: Record<string, ServiceOption[]> = {
   afstandsbedieningen: ['product_only', 'cut_only', 'send_in', 'mobile_tech'],
   'smart-keys': ['product_only', 'send_in', 'mobile_tech'],
-  behuizingen: ['product_only', 'cut_only', 'send_in'],
+  behuizingen: ['product_only', 'cut_only', 'send_in', 'repair', 'repair_and_cut'],
   printplaten: ['product_only', 'send_in', 'mobile_tech'],
   transponders: ['product_only', 'mobile_tech'],
   'universal-remotes': ['product_only', 'mobile_tech'],

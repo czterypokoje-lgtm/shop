@@ -31,11 +31,11 @@ function nextSteps(items: Line[]): string[] {
   if (service === 'mobile_tech') {
     return [CONFIRM, 'Wij bellen u om een afspraak te maken.', 'Onze monteur komt naar uw auto, freest de sleutel en leert hem in.'];
   }
-  if (service === 'send_in' || service === 'cut_and_send') {
+  if (service && SERVICE_NEEDS[service]?.oldKey) {
     return [
       'U ontvangt per e-mail het verzendadres en een korte instructie.',
       'U stuurt uw oude sleutel op, met uw bestelnummer en een kopie van uw kentekenbewijs. De verzendkosten betaalt u zelf.',
-      `Wij zetten de elektronica over${service === 'cut_and_send' ? ', frezen de baard' : ''} en sturen alles binnen twee werkdagen na ontvangst terug.`,
+      `Wij ${service.startsWith('repair') ? 'repareren uw sleutel, ' : ''}zetten de elektronica over${SERVICE_NEEDS[service].cut ? ', frezen de baard' : ''} en sturen alles binnen twee werkdagen na ontvangst terug.`,
     ];
   }
   if (service === 'cut_only') return [CONFIRM, 'Wij frezen de baard op de sleutelcode die u heeft doorgegeven. Uw kenteken gebruiken wij alleen om het sleutelprofiel te controleren.', SHIP];

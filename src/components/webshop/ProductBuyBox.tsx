@@ -61,7 +61,7 @@ const CATEGORY_NOTE: Record<string, string> = {
  */
 const NEEDS_PROGRAMMING = new Set(['printplaten', 'transponders', 'afstandsbedieningen', 'smart-keys']);
 
-const OPTIONS: [ServiceOption, string][] = [['cut_only', 'frezen op sleutelcode'], ['send_in', 'elektronica overzetten'], ['mobile_tech', 'monteur aan huis']];
+const OPTIONS: [ServiceOption, string][] = [['cut_only', 'frezen op sleutelcode'], ['send_in', 'elektronica overzetten'], ['repair', 'repareren en overzetten'], ['mobile_tech', 'monteur aan huis']];
 
 export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice, description, category, inStock = true, stock = null, rating = 0, reviewCount = 0 }: { title: string, subtitle?: string, brand?: string, price: number, oldPrice: number, description?: string, needsProgramming?: boolean, category?: string, inStock?: boolean, stock?: number | null, rating?: number, reviewCount?: number }) {
   // Said before the button: someone who needs a cut key must know that we do it.
