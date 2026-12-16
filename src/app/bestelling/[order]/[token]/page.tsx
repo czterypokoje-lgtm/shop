@@ -7,6 +7,7 @@ import { trackingUrl } from '@/lib/email';
 import { formatPrice } from '@/lib/money';
 import { SERVICE_LABEL, type ServiceOption } from '@/lib/services';
 import { SITE_CONFIG, WHATSAPP_URL } from '@/config/site.config';
+import { BASE } from '@/lib/base';
 
 export const metadata: Metadata = { title: { absolute: 'Uw bestelling | Autosleutel24' }, robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
@@ -91,7 +92,8 @@ export default async function OrderStatusPage({ params }: { params: Promise<{ or
       </div>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '.6rem' }}>
-        {paid && <Link href={`/bestelling/${o.id}/${token}/factuur`} style={{ background: 'var(--shop-accent)', color: '#fff', padding: '.7rem 1rem', borderRadius: 'var(--shop-radius)', fontWeight: 700, textDecoration: 'none' }}>Factuur bekijken</Link>}
+        {/* A plain link, with the base path by hand: next/link would try to open the file as a page. */}
+        {paid && <a href={`${BASE}/bestelling/${o.id}/${token}/factuur/pdf`} style={{ background: 'var(--shop-accent)', color: '#fff', padding: '.7rem 1rem', borderRadius: 'var(--shop-radius)', fontWeight: 700, textDecoration: 'none' }}>Factuur downloaden (pdf)</a>}
         {paid && !o.return_requested_at && <Link href={`/herroepen?order=${o.order_number}`} style={{ border: '1.5px solid #e5e7eb', padding: '.7rem 1rem', borderRadius: 'var(--shop-radius)', fontWeight: 700, textDecoration: 'none', color: '#0f172a' }}>Overeenkomst herroepen</Link>}
       </div>
       <p style={{ marginTop: '1.5rem', color: '#475569', fontSize: '.9rem' }}>

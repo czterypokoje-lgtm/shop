@@ -46,6 +46,12 @@ const rich = (s: string) =>
 
 const p = (s: string, extra = '') => `<p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:${INK};${extra}">${rich(s)}</p>`;
 
+/** "Uw factuur downloaden (pdf): https://…" becomes one link on its words: nobody trusts 120 characters of address. Null for any other line. */
+const linkLine = (s: string): string | null => {
+  const m = /^([^\n]+): (https?:\/\/\S+)$/.exec(s);
+  return m && `<p style="margin:0 0 14px;font-size:15px;line-height:1.6"><a href="${escapeHtml(m[2])}" style="color:${ACCENT};font-weight:600;text-decoration:underline">${escapeHtml(m[1])}</a></p>`;
+};
+
 function button(label: string, url: string) {
   const u = escapeHtml(url);
   return `<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:6px 0 22px"><tr><td bgcolor="${ACCENT}" style="border-radius:4px">
@@ -119,7 +125,7 @@ ${spec.preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacit
     ${spec.totals?.length ? totalsTable(spec.totals) : ''}
     ${spec.cta ? button(spec.cta.label, spec.campaign ? withUtm(spec.cta.url, spec.campaign, base) : spec.cta.url) : ''}
     ${spec.note ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 18px"><tr><td style="background:#fffaf8;border:1px solid #f5d6c8;border-radius:4px;padding:14px 16px;font-size:14px;line-height:1.55;color:${INK}">${rich(spec.note)}</td></tr></table>` : ''}
-    ${(spec.after ?? []).map((s) => p(s, `font-size:14px;color:#334155`)).join('')}
+    ${(spec.after ?? []).map((s) => linkLine(s) ?? p(s, `font-size:14px;color:#334155`)).join('')}
     <p style="margin:6px 0 16px;font-size:14px;line-height:1.6;color:${INK}">Vragen? Bel <a href="tel:${escapeHtml(SITE_CONFIG.phoneTel)}" style="color:${ACCENT}">${escapeHtml(SITE_CONFIG.phone)}</a> of antwoord op deze e-mail.</p>
   </td></tr>
   <tr><td style="padding:18px 8px 0;font-size:12px;line-height:1.6;color:${MUTED};text-align:center">

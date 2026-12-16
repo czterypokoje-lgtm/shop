@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import CheckoutForm from '@/components/webshop/CheckoutForm';
-import { getShopProducts } from '@/lib/shopCatalog';
+import { getShopProducts, toCartProduct } from '@/lib/shopCatalog';
 import { isB2B } from '@/lib/b2b';
 import PaymentMethods from '@/components/webshop/PaymentMethods';
 
@@ -11,9 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default async function CheckoutPage() {
-  const slim = (await getShopProducts((await isB2B()) ? 'all' : 'public')).map((p) => ({
-    slug: p.slug, titleNl: p.titleNl, price: p.price, image: p.image, category: p.category, inStock: p.inStock, stock: p.stockQuantity,
-  }));
+  const slim = (await getShopProducts((await isB2B()) ? 'all' : 'public')).map(toCartProduct);
 
   return (
     <div style={{ maxWidth: 1100, margin: '0 auto', padding: '2rem 1.25rem 4rem' }}>

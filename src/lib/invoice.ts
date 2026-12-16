@@ -20,6 +20,8 @@ export interface InvoiceItem {
   lineTotal: number;
   unitPrice?: number;
   surcharge?: number;
+  /** Taken off the second key, incl. btw (src/lib/services.ts secondKeyDiscount). */
+  discount?: number;
   service?: ServiceOption;
 }
 
@@ -36,7 +38,12 @@ export function invoiceLines(items: InvoiceItem[], shipping: number): InvoiceLin
     const surcharge = i.surcharge ?? 0;
     // Legacy rows carry only lineTotal: the product price is what is left after the service.
     const unitInc = i.unitPrice ?? (i.lineTotal - surcharge) / qty;
-    lines.push({ description: i.title, quantity: qty, unit_price: exVat(unitInc), vat_rate: VAT_RATE * 100 });
+    // The discounted keys get a line of their own with their real price: a negative line would be a credit in the office's books.
+    const cheaper = i.discount ? Math.floor(qty / 2) : 0;
+    lines.push({ description: i.title, quantity: qty - cheaper, unit_price: exVat(unitInc), vat_rate: VAT_RATE * 100 });
+    if (cheaper) {
+      lines.push({ description: `${i.title} (tweede sleutel, met korting)`, quantity: cheaper, unit_price: exVat(unitInc - i.discount! / cheaper), vat_rate: VAT_RATE * 100 });
+    }
     if (surcharge > 0 && i.service && i.service !== 'product_only') {
       lines.push({ description: `${SERVICE_LABEL[i.service]} — ${i.title}`, quantity: 1, unit_price: exVat(surcharge), vat_rate: VAT_RATE * 100 });
     }

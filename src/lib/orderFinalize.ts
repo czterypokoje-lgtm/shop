@@ -6,6 +6,7 @@ import { reportPurchase } from '@/lib/ga4';
 import { inCoreArea } from '@/lib/serviceArea';
 import { SERVICE_LABEL, SERVICE_NEEDS, type ServiceOption } from '@/lib/services';
 import { createInvoice } from '@/lib/invoice';
+import { invoiceFile } from '@/lib/invoiceFile';
 import { orderUrl } from '@/lib/reviewToken';
 import { SITE_CONFIG } from '@/config/site.config';
 
@@ -17,6 +18,7 @@ export interface OrderLine {
   lineTotal: number;
   service?: ServiceOption;
   unitPrice?: number;
+  discount?: number;
   image?: string | null;
 }
 
@@ -82,7 +84,7 @@ export async function finalizeOrder(
   const payload = {
     ...order, items, statusUrl,
     invoiceNumber: invoice?.invoice_number ?? null,
-    invoiceUrl: statusUrl ? `${statusUrl}/factuur` : null,
+    invoiceUrl: statusUrl ? `${statusUrl}/factuur/pdf` : null,
   } as Parameters<typeof orderConfirmation>[0];
 
   /*
@@ -147,8 +149,11 @@ export async function finalizeOrder(
    */
   const source = await readOrderSource(supabase, orderId);
 
+  // The pdf goes along with the confirmation; without it the mail still has the download link.
+  const file = invoice ? await invoiceFile(supabase, orderId).catch((err) => { console.error('Invoice pdf failed', order.order_number, err); return null; }) : null;
+
   await Promise.allSettled([
-    sendMail(orderConfirmation(payload)),
+    sendMail({ ...orderConfirmation(payload), attachments: file ? [{ filename: file.filename, content: file.pdf }] : undefined }),
     sendMail(orderNotification({ ...payload, phone: order.phone ?? null, source })),
     notifySlackOrder({ ...payload, phone: order.phone ?? null, source }),
     lead,
@@ -161,7 +166,7 @@ export async function finalizeOrder(
       items: items.map((i) => ({
         item_id: i.slug ?? i.title,
         item_name: i.title,
-        price: i.unitPrice ?? i.lineTotal / i.quantity,
+        price: i.unitPrice != null ? i.unitPrice - (i.discount ?? 0) / i.quantity : i.lineTotal / i.quantity,
         quantity: i.quantity,
       })),
     }),

@@ -1,7 +1,7 @@
 'use client';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { formatPrice, FREE_SHIPPING_FROM } from '@/lib/money';
-import { addToCart, SERVICE_EVENT, SERVICE_LABEL, SERVICE_SURCHARGE, type ServiceOption } from '@/lib/cart';
+import { BUY_EVENT } from '@/lib/cart';
 
 /**
  * The compact buy bar that follows you down the page.
@@ -16,14 +16,12 @@ import { addToCart, SERVICE_EVENT, SERVICE_LABEL, SERVICE_SURCHARGE, type Servic
  * never on screen together.
  */
 export default function StickyBuyBar({
-  slug,
   title,
   image,
   price,
   inStock = true,
   watchId = 'buy-cta',
 }: {
-  slug: string;
   title: string;
   image: string;
   price: number | null;
@@ -32,9 +30,6 @@ export default function StickyBuyBar({
   watchId?: string;
 }) {
   const [visible, setVisible] = useState(false);
-  const [added, setAdded] = useState(false);
-  const [service, setService] = useState<ServiceOption>('product_only');
-  const timer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     const target = document.getElementById(watchId);
@@ -53,24 +48,6 @@ export default function StickyBuyBar({
     return () => observer.disconnect();
   }, [watchId]);
 
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  // This button used to add the bare product, dropping any service ticked above.
-  useEffect(() => {
-    const onChange = (e: Event) => {
-      const { detail } = e as CustomEvent<{ slug?: string; service: ServiceOption }>;
-      if (detail.slug === slug) setService(detail.service);
-    };
-    window.addEventListener(SERVICE_EVENT, onChange);
-    return () => window.removeEventListener(SERVICE_EVENT, onChange);
-  }, [slug]);
-
-  const handleAdd = () => {
-    addToCart(slug, service, { name: title, price });
-    setAdded(true);
-    timer.current = window.setTimeout(() => setAdded(false), 2200);
-  };
-
   if (price == null) return null;
 
   return (
@@ -85,18 +62,17 @@ export default function StickyBuyBar({
           <span>✓ 14 dagen bedenktijd</span>
           <span>✓ Gratis advies via WhatsApp</span>
         </span>
-        <span className="shop-sticky-buy-price">{formatPrice(price + SERVICE_SURCHARGE[service])}</span>
-        {service !== 'product_only' && <span className="shop-sticky-buy-service">Incl. {SERVICE_LABEL[service].toLowerCase()}</span>}
+        <span className="shop-sticky-buy-price">{formatPrice(price)}</span>
       </div>
 
       <button
         type="button"
-        onClick={handleAdd}
+        onClick={() => window.dispatchEvent(new CustomEvent(BUY_EVENT))}
         disabled={!inStock}
         className="shop-sticky-buy-btn"
         tabIndex={visible ? 0 : -1}
       >
-        {!inStock ? 'Uitverkocht' : added ? 'Toegevoegd ✓' : 'In winkelmand'}
+        {inStock ? 'In winkelmand' : 'Uitverkocht'}
       </button>
     </div>
   );

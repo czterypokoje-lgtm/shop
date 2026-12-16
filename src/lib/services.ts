@@ -116,6 +116,22 @@ const SERVICES_BY_CATEGORY: Record<string, ServiceOption[]> = {
 export const serviceTotal = (s: ServiceOption, quantity: number) =>
   s === 'mobile_tech' ? SERVICE_SURCHARGE[s] : SERVICE_SURCHARGE[s] * quantity;
 
+/** Keys people carry: the ones a second copy makes sense for. */
+const SECOND_KEY = new Set(['afstandsbedieningen', 'smart-keys', 'transpondersleutels']);
+export const sellsSecondKey = (category: string | null | undefined) => SECOND_KEY.has(category ?? '');
+
+/**
+ * 10% off every second key on a line (the same article with the same service).
+ * Both travel in one parcel, so the postage of the second order pays for it.
+ * Checked on 16 December 2026 against the purchase prices: at 10% no key is
+ * sold at a loss, at 15% the first one is.
+ */
+export const SECOND_KEY_PERCENT = 10;
+
+/** What comes off a line, incl. btw. Used by the basket and by the order API, so both charge the same. */
+export const secondKeyDiscount = (category: string | null | undefined, unitPrice: number, quantity: number) =>
+  sellsSecondKey(category) ? (Math.round(unitPrice * SECOND_KEY_PERCENT) / 100) * Math.floor(quantity / 2) : 0;
+
 export function servicesFor(category: string | null | undefined): ServiceOption[] {
   const list = SERVICES_BY_CATEGORY[category ?? ''] ?? ['product_only'];
   // Cutting and transfer are two separate jobs; where both exist, both together can be ordered.

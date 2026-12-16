@@ -1,16 +1,18 @@
 'use client';
 import { withBase } from '@/lib/base';
 
-import React, { useState, useSyncExternalStore, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import styles from './CheckoutForm.module.css';
 import {
-  readCart, pruneCart, clampCart,
+  pruneCart, clampCart,
   priceCart,
-  CART_EVENT,
+  SECOND_KEY_PERCENT,
   SERVICE_LABEL,
   SERVICE_NEEDS,
 } from '@/lib/cart';
+import { useCart } from '@/lib/useCart';
+import type { CartProduct } from '@/lib/shopCatalog';
 import { formatPrice, type ShipCountry } from '@/lib/money';
 import { inCoreArea, BY_APPOINTMENT_TEXT } from '@/lib/serviceArea';
 import { track, tagSession } from '@/lib/track';
@@ -19,24 +21,6 @@ import { SITE_CONFIG, WHATSAPP_URL } from '@/config/site.config';
 import { MARKETING_CONSENT_TEXT } from '@/lib/marketing/consent';
 import { ASSURANCES } from '@/lib/assurances';
 import DeliveryPromise from './DeliveryPromise';
-
-type Slim = { slug: string; titleNl: string; price: number | null; image: string | null; category: string | null; inStock?: boolean; stock?: number | null };
-
-let cache: ReturnType<typeof readCart> = [];
-let loaded = false;
-function subscribe(cb: () => void) {
-  const h = () => { cache = readCart(); loaded = true; cb(); };
-  window.addEventListener(CART_EVENT, h);
-  return () => window.removeEventListener(CART_EVENT, h);
-}
-function snapshot() { if (!loaded) { cache = readCart(); loaded = true; } return cache; }
-/*
- * The same array every call. A fresh `[]` each time makes React think the
- * store changed on every render — the "getServerSnapshot should be cached"
- * loop, which on a phone reads as a page that never settles.
- */
-const EMPTY: ReturnType<typeof readCart> = [];
-const serverSnapshot = () => EMPTY;
 
 /**
  * Checkout.
@@ -51,11 +35,11 @@ export default function CheckoutForm({
   products,
   paymentStrip,
 }: {
-  products: Slim[];
+  products: CartProduct[];
   /** Rendered on the server — the icon list reads the filesystem. */
   paymentStrip?: React.ReactNode;
 }) {
-  const lines = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
+  const lines = useCart();
 
   // Lines for products that are gone would count in the badge but never show here.
   useEffect(() => pruneCart((slug) => products.some((x) => x.slug === slug && x.price != null)), [products]);
@@ -305,7 +289,7 @@ export default function CheckoutForm({
             <li key={`${l.slug}-${l.service}`}>
               <span>
                 {l.quantity}× {l.title}
-                <span className={styles.service}>{SERVICE_LABEL[l.service]}</span>
+                <span className={styles.service}>{SERVICE_LABEL[l.service]}{l.discount > 0 && ` · ${SECOND_KEY_PERCENT}% korting op de tweede sleutel`}</span>
               </span>
               <span className={styles.amount}>{formatPrice(l.lineTotal)}</span>
             </li>
@@ -316,6 +300,7 @@ export default function CheckoutForm({
           <div><dt>Subtotaal</dt><dd>{formatPrice(totals.subtotalInc)}</dd></div>
           <div><dt>Verzending</dt><dd>{totals.shipping === 0 ? 'Gratis' : formatPrice(totals.shipping)}</dd></div>
           <div className={styles.grand}><dt>Totaal</dt><dd>{formatPrice(totals.totalInc)}</dd></div>
+          {totals.discountInc > 0 && <div className={styles.saved}><dt>U bespaart</dt><dd>{formatPrice(totals.discountInc)}</dd></div>}
           <div className={styles.vat}><dt>waarvan btw (21%)</dt><dd>{formatPrice(totals.totalVat)}</dd></div>
         </dl>
 

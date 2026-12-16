@@ -14,8 +14,8 @@ import { shippingFor, VAT_RATE, type ShipCountry } from './money';
 
 export const CART_KEY = 'as24_cart_v1';
 export const CART_EVENT = 'as24:cart-changed';
-/** The buy box tells the sticky bar what is ticked, so both sell the same thing. */
-export const SERVICE_EVENT = 'as24:service-changed';
+/** Any buy button on the product page: opens the panel where the choices are made (BuyPanel). */
+export const BUY_EVENT = 'as24:buy';
 
 /*
  * The service definitions live in ./services, which has no 'use client'
@@ -32,9 +32,12 @@ export {
   SERVICE_OPTIONS,
   servicesFor,
   serviceTotal,
+  secondKeyDiscount,
+  sellsSecondKey,
+  SECOND_KEY_PERCENT,
 } from './services';
 
-import { SERVICE_OPTIONS, serviceTotal } from './services';
+import { SERVICE_OPTIONS, secondKeyDiscount, serviceTotal } from './services';
 import { track } from './track';
 import type { ServiceOption } from './services';
 
@@ -107,18 +110,46 @@ function persist(lines: CartLine[]): void {
 }
 
 /** `meta` is only for analytics: what GA4 shows as the item's name and value. */
-export function addToCart(slug: string, service: ServiceOption = 'product_only', meta?: { name?: string; price?: number | null; category?: string; brand?: string }): void {
+export function addToCart(slug: string, service: ServiceOption = 'product_only', meta?: { name?: string; price?: number | null; category?: string; brand?: string }, quantity = 1): void {
   track('add_to_cart', {
     value: meta?.price ?? undefined,
-    items: [{ item_id: slug, item_name: meta?.name ?? slug, price: meta?.price, item_category: meta?.category, item_brand: meta?.brand, item_variant: service, quantity: 1 }],
+    items: [{ item_id: slug, item_name: meta?.name ?? slug, price: meta?.price, item_category: meta?.category, item_brand: meta?.brand, item_variant: service, quantity }],
   });
   const lines = readCart();
   // Same product with a different service is a separate line: one customer may
   // want two shells, one fitted and one to post.
   const existing = lines.find((l) => l.slug === slug && l.service === service);
-  if (existing) existing.quantity = Math.min(20, existing.quantity + 1);
-  else lines.push({ slug, quantity: 1, service });
+  if (existing) existing.quantity = Math.min(20, existing.quantity + quantity);
+  else lines.push({ slug, quantity, service });
   persist(lines);
+}
+
+/** What is chosen in the buy panel, beyond the article itself. */
+export interface Bundle {
+  service: ServiceOption;
+  quantity: number;
+  /** Articles added to the key: battery, pouch. One of each. */
+  extras: Extra[];
+}
+export interface Extra { slug: string; title: string; price: number; image: string; category: string }
+
+/** The price of the whole choice, the way priceCart adds the same lines up. */
+export const bundlePrice = (price: number, b: Bundle, category: string) =>
+  Math.round((price * b.quantity - secondKeyDiscount(category, price, b.quantity) + serviceTotal(b.service, b.quantity) + b.extras.reduce((s, x) => s + x.price, 0)) * 100) / 100;
+
+export function addBundle(slug: string, b: Bundle, meta: { name: string; price: number; category?: string; brand?: string }): void {
+  addToCart(slug, b.service, meta, b.quantity);
+  for (const x of b.extras) addToCart(x.slug, 'product_only', { name: x.title, price: x.price, category: x.category });
+}
+
+/** Takes the same amounts out again; anything else already in the basket stays. */
+export function removeBundle(slug: string, b: Bundle): void {
+  const take = (s: string, service: ServiceOption, n: number) => {
+    const line = readCart().find((l) => l.slug === s && l.service === service);
+    if (line) setQuantity(s, service, line.quantity - n);
+  };
+  take(slug, b.service, b.quantity);
+  for (const x of b.extras) take(x.slug, 'product_only', 1);
 }
 
 export function setQuantity(slug: string, service: ServiceOption, quantity: number): void {
@@ -147,6 +178,7 @@ export interface PricedLine extends CartLine {
   title: string;
   unitPrice: number;      // incl. VAT, product only
   serviceSurcharge: number;
+  discount: number;       // incl. VAT, already taken off lineTotal
   lineTotal: number;      // incl. VAT
   image: string | null;
   requiresProgramming: boolean;
@@ -155,6 +187,8 @@ export interface PricedLine extends CartLine {
 export interface CartTotals {
   lines: PricedLine[];
   subtotalInc: number;
+  /** What the customer saves; already taken off subtotalInc. */
+  discountInc: number;
   shipping: number;
   totalInc: number;
   totalVat: number;
@@ -192,14 +226,16 @@ export function priceCart(lines: CartLine[], lookup: Lookup, country: ShipCountr
     if (unitPrice == null) continue;
 
     const surcharge = serviceTotal(line.service, line.quantity);
+    const discount = secondKeyDiscount(p.category, unitPrice, line.quantity);
     priced.push({
       ...line,
       title: p.titleNl,
       unitPrice,
       serviceSurcharge: surcharge,
+      discount,
       // The service is charged once per line, not per unit: one call-out
       // covers every key in that line.
-      lineTotal: Math.round((unitPrice * line.quantity + surcharge) * 100) / 100,
+      lineTotal: Math.round((unitPrice * line.quantity - discount + surcharge) * 100) / 100,
       image: p.image,
       requiresProgramming: PROGRAMMED_CATEGORIES.has(p.category ?? ''),
     });
@@ -213,6 +249,7 @@ export function priceCart(lines: CartLine[], lookup: Lookup, country: ShipCountr
   return {
     lines: priced,
     subtotalInc,
+    discountInc: Math.round(priced.reduce((s, l) => s + l.discount, 0) * 100) / 100,
     shipping,
     totalInc,
     totalVat: Math.round((totalInc - totalExVat) * 100) / 100,

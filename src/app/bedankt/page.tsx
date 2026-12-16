@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 export const dynamic = 'force-dynamic';
 
-type Line = { slug?: string; sku?: string; service?: ServiceOption; title: string; quantity: number; unitPrice?: number; lineTotal: number };
+type Line = { slug?: string; sku?: string; service?: ServiceOption; title: string; quantity: number; unitPrice?: number; discount?: number; lineTotal: number };
 
 const CONFIRM = 'U ontvangt een bevestiging per e-mail.';
 const SHIP = 'Wij verzenden uw bestelling binnen 3–5 werkdagen.';
@@ -140,7 +140,7 @@ export default async function ThankYouPage({
             {nextSteps(order.items).map((t) => <li key={t}>{t}</li>)}
           </ol>
           <p className={styles.text}>
-            {orderToken(order.id) && <><Link href={`/bestelling/${order.id}/${orderToken(order.id)}`}>Volg uw bestelling en bekijk uw factuur</Link> · </>}
+            {orderToken(order.id) && <><Link href={`/bestelling/${order.id}/${orderToken(order.id)}`}>Volg uw bestelling en download uw factuur</Link> · </>}
             Vragen? <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">Stuur een WhatsApp</a>.
           </p>
           <PaidEffects
@@ -149,7 +149,7 @@ export default async function ThankYouPage({
             items={order.items.map((l) => ({
               item_id: l.slug ?? l.sku ?? l.title,
               item_name: l.title,
-              price: l.unitPrice ?? l.lineTotal / l.quantity,
+              price: l.unitPrice != null ? l.unitPrice - (l.discount ?? 0) / l.quantity : l.lineTotal / l.quantity,
               quantity: l.quantity,
             }))}
           />

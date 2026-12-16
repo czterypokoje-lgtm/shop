@@ -36,6 +36,7 @@ export interface Mail {
   replyTo?: string;
   /** Extra headers, e.g. List-Unsubscribe on marketing mail (src/lib/marketing/runner.ts). */
   headers?: Record<string, string>;
+  attachments?: { filename: string; content: Buffer }[];
 }
 
 /** Very small text-to-HTML: paragraphs only, everything escaped. */
@@ -54,7 +55,7 @@ function asHtml(text: string): string {
 }
 
 /** Resolves to Resend's message id (truthy) when accepted, false otherwise. */
-export async function sendMail({ to, subject, text, html, replyTo, headers }: Mail): Promise<string | false> {
+export async function sendMail({ to, subject, text, html, replyTo, headers, attachments }: Mail): Promise<string | false> {
   const key = process.env.RESEND_API_KEY;
   if (!key) {
     console.error(
@@ -80,6 +81,7 @@ export async function sendMail({ to, subject, text, html, replyTo, headers }: Ma
         html: html ?? asHtml(text),
         reply_to: replyTo ?? SITE_CONFIG.mail.support,
         ...(headers ? { headers } : {}),
+        ...(attachments?.length ? { attachments: attachments.map((a) => ({ filename: a.filename, content: a.content.toString('base64') })) } : {}),
       }),
       signal: AbortSignal.timeout(10000),
     });
@@ -149,6 +151,7 @@ export function orderConfirmation(order: {
   /** Personal status page (src/lib/reviewToken.ts orderUrl); absent without a secret. */
   statusUrl?: string | null;
   invoiceNumber?: string | null;
+  /** Downloads the pdf (…/factuur/pdf). */
   invoiceUrl?: string | null;
 }): Mail {
   const lines = order.items
@@ -166,7 +169,7 @@ ${lines}
 Verzendkosten: ${order.shipping_cost === 0 ? 'gratis' : euro(order.shipping_cost)}
 Totaal betaald: ${euro(order.total_inc)} (incl. btw)
 Waarvan btw (21%): ${euro(order.total_inc - order.total_inc / 1.21)}
-${order.invoiceNumber ? `\nFactuurnummer: ${order.invoiceNumber}${order.invoiceUrl ? `\nUw factuur (printen of als pdf opslaan): ${order.invoiceUrl}` : ''}\n` : ''}${order.statusUrl ? `\nUw bestelling volgen: ${order.statusUrl}\n` : ''}
+${order.invoiceNumber ? `\nFactuurnummer: ${order.invoiceNumber}${order.invoiceUrl ? `\nFactuur downloaden (pdf): ${order.invoiceUrl}` : ''}\n` : ''}${order.statusUrl ? `\nUw bestelling volgen: ${order.statusUrl}\n` : ''}
 Bezorgadres:
 ${order.name}
 ${order.street}
@@ -225,7 +228,7 @@ Datum:`;
       `Bezorgadres: ${order.name}, ${order.street}, ${order.postcode} ${order.city}`,
     ].filter(Boolean).join('\n\n'),
     after: [
-      ...(order.invoiceUrl ? [`Uw factuur bekijken of als pdf opslaan: ${order.invoiceUrl}`] : []),
+      ...(order.invoiceUrl ? [`Uw factuur downloaden (pdf): ${order.invoiceUrl}`] : []),
       `Bedenktijd: u mag de bestelling binnen 14 dagen na ontvangst retourneren, zolang het artikel ongebruikt is. Sleutels die wij op uw verzoek hebben gefreesd of ingeleerd zijn op maat gemaakt en vallen daarbuiten. Herroepen kan via ${SITE_CONFIG.domain}/herroepen; de volledige regeling staat op ${SITE_CONFIG.domain}/verzending-en-retour#retour.`,
     ],
   });
@@ -298,6 +301,8 @@ export function orderShipped(order: {
   tracking_code: string;
   reviewUrl?: string | null;
   statusUrl?: string | null;
+  /** Downloads the pdf (…/factuur/pdf). */
+  invoiceUrl?: string | null;
 }): Mail {
   const url = trackingUrl(order.carrier, order.tracking_code, order.postcode);
   const text = `Beste ${order.name},
@@ -305,7 +310,7 @@ export function orderShipped(order: {
 Uw bestelling ${order.order_number} is onderweg.
 
 Vervoerder: ${order.carrier ?? '—'}
-Track & trace: ${order.tracking_code}${url ? `\nVolg uw pakket: ${url}` : ''}${order.statusUrl ? `\nUw bestelling en factuur: ${order.statusUrl}` : ''}
+Track & trace: ${order.tracking_code}${url ? `\nVolg uw pakket: ${url}` : ''}${order.statusUrl ? `\nUw bestelling: ${order.statusUrl}` : ''}${order.invoiceUrl ? `\nFactuur downloaden (pdf): ${order.invoiceUrl}` : ''}
 
 Meestal wordt het pakket binnen 1 tot 2 werkdagen bezorgd.
 ${order.reviewUrl ? `\nTevreden? Na ontvangst kunt u hier een review schrijven, met foto's als u wilt:\n${order.reviewUrl}\n` : ''}
@@ -322,7 +327,8 @@ ${SITE_CONFIG.fullName} · ${SITE_CONFIG.domain}`;
     totals: [['Track & trace', order.tracking_code]],
     cta: url ? { label: 'Pakket volgen', url } : order.statusUrl ? { label: 'Bestelling bekijken', url: order.statusUrl } : undefined,
     after: [
-      ...(order.statusUrl && url ? [`Status en factuur van uw bestelling: ${order.statusUrl}`] : []),
+      ...(order.invoiceUrl ? [`Uw factuur downloaden (pdf): ${order.invoiceUrl}`] : []),
+      ...(order.statusUrl && url ? [`Status van uw bestelling: ${order.statusUrl}`] : []),
       ...(order.reviewUrl ? [`Tevreden? Na ontvangst kunt u hier een review schrijven, met foto's als u wilt: ${order.reviewUrl}`] : []),
     ],
   });

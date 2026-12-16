@@ -5,6 +5,7 @@ import { orderTokenValid } from '@/lib/reviewToken';
 import { reviewsDb } from '@/lib/reviews';
 import { createInvoice } from '@/lib/invoice';
 import { SITE_CONFIG } from '@/config/site.config';
+import { BASE } from '@/lib/base';
 
 export const metadata: Metadata = { title: { absolute: 'Factuur | Autosleutel24' }, robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
@@ -14,7 +15,7 @@ const DATE = new Intl.DateTimeFormat('nl-NL', { day: '2-digit', month: '2-digit'
 const PAID = ['paid', 'processing', 'shipped', 'delivered', 'refunded'];
 
 /**
- * The factuur, as a page to print or save as pdf — the same shape as the
+ * The factuur on screen, with the pdf to download (./pdf) — the same shape as the
  * office's own invoice in the CRM. Orders paid before invoicing existed get
  * theirs made here on first view.
  */
@@ -39,29 +40,33 @@ export default async function InvoicePage({ params }: { params: Promise<{ order:
   ]);
   if (!inv) notFound();
 
-  const th: React.CSSProperties = { textAlign: 'left', borderBottom: '2px solid #0f172a', padding: '.4rem 0', fontSize: '.85rem' };
+  const th: React.CSSProperties = { textAlign: 'left', borderBottom: '2px solid #0f172a', padding: '.4rem 0', fontSize: '.85em', verticalAlign: 'bottom' };
   const td: React.CSSProperties = { padding: '.45rem 0', borderBottom: '1px solid #e5e7eb', verticalAlign: 'top' };
-  const num: React.CSSProperties = { textAlign: 'right', whiteSpace: 'nowrap' };
+  const num: React.CSSProperties = { textAlign: 'right', whiteSpace: 'nowrap', paddingLeft: '.6rem' };
+  const numHead: React.CSSProperties = { ...th, ...num, whiteSpace: 'normal' };
 
   return (
     <div style={{ maxWidth: 760, margin: '0 auto', padding: '2rem 1.25rem 4rem', color: '#0f172a', background: '#fff' }}>
-      <style>{`@media print { nav, footer, header, .no-print { display: none !important } body { background: #fff } }`}</style>
-      <p className="no-print" style={{ margin: '0 0 1rem' }}>
-        <Link href={`/bestelling/${o.id}/${token}`} style={{ color: 'var(--shop-accent)' }}>← Terug naar de bestelling</Link> · Gebruik <b>Afdrukken</b> in uw browser om deze factuur als pdf op te slaan.
-      </p>
+      <style>{`@media print { nav, footer, header, .no-print { display: none !important } body { background: #fff } } @media (max-width: 560px) { .factuur-regels { font-size: .8rem } }`}</style>
+      <div className="no-print" style={{ display: 'flex', flexWrap: 'wrap', gap: '.8rem 1.2rem', alignItems: 'center', margin: '0 0 1.5rem' }}>
+        <a href={`${BASE}/bestelling/${o.id}/${token}/factuur/pdf`} style={{ background: 'var(--shop-accent)', color: '#fff', padding: '.7rem 1rem', borderRadius: 'var(--shop-radius)', fontWeight: 700, textDecoration: 'none' }}>Factuur downloaden (pdf)</a>
+        <Link href={`/bestelling/${o.id}/${token}`} style={{ color: 'var(--shop-accent)' }}>← Terug naar de bestelling</Link>
+      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={`${BASE}/logo.png`} alt={SITE_CONFIG.name} width={180} height={53} style={{ display: 'block', width: 180, height: 'auto', marginBottom: '1.25rem' }} />
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: '2rem', flexWrap: 'wrap', marginBottom: '1.5rem' }}>
         <div>
           <h1 style={{ fontSize: '1.8rem', fontWeight: 800, margin: '0 0 .3rem' }}>Factuur</h1>
           <p style={{ margin: 0 }}>Factuurnummer: <b>{inv.invoice_number}</b><br />Factuurdatum: {DATE.format(new Date(inv.issue_date))}<br />Bestelnummer: {o.order_number}</p>
         </div>
         <div style={{ fontSize: '.9rem' }}>
-          <b>{inv.biller_name}</b><br />{inv.biller_street}<br />{inv.biller_postcode} {inv.biller_city}<br />
+          <b style={{ fontSize: '1.15rem' }}>{inv.biller_name}</b><br />{inv.biller_street}<br />{inv.biller_postcode} {inv.biller_city}<br />
           KvK {inv.biller_kvk}{inv.biller_btw ? <><br />Btw-id {inv.biller_btw}</> : null}<br />{inv.biller_email}
         </div>
       </div>
       <p style={{ fontSize: '.9rem', margin: '0 0 1.5rem' }}><b>Factuur aan</b><br />{inv.client_name}<br />{inv.client_street}<br />{inv.client_postcode} {inv.client_city}</p>
-      <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '1rem' }}>
-        <thead><tr><th style={th}>Omschrijving</th><th style={{ ...th, ...num }}>Aantal</th><th style={{ ...th, ...num }}>Prijs excl. btw</th><th style={{ ...th, ...num }}>Btw</th><th style={{ ...th, ...num }}>Bedrag excl. btw</th></tr></thead>
+      <table className="factuur-regels" style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '1rem' }}>
+        <thead><tr><th style={th}>Omschrijving</th><th style={numHead}>Aantal</th><th style={numHead}>Prijs excl. btw</th><th style={numHead}>Btw</th><th style={numHead}>Bedrag excl. btw</th></tr></thead>
         <tbody>
           {(lines ?? []).map((l, i) => (
             <tr key={i}><td style={td}>{l.description}</td><td style={{ ...td, ...num }}>{Number(l.quantity)}</td><td style={{ ...td, ...num }}>{MONEY.format(Number(l.unit_price))}</td><td style={{ ...td, ...num }}>{Number(l.vat_rate)}%</td><td style={{ ...td, ...num }}>{MONEY.format(Number(l.quantity) * Number(l.unit_price))}</td></tr>

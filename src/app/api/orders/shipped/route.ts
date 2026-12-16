@@ -40,6 +40,7 @@ export async function POST(request: Request) {
   }
 
   const token = reviewToken(id);
-  const sent = await sendMail(orderShipped({ ...order, reviewUrl: token ? `${SITE_CONFIG.domain}/review/${id}/${token}` : null, statusUrl: orderUrl(id, SITE_CONFIG.domain) }));
+  const statusUrl = orderUrl(id, SITE_CONFIG.domain);
+  const sent = await sendMail(orderShipped({ ...order, reviewUrl: token ? `${SITE_CONFIG.domain}/review/${id}/${token}` : null, statusUrl, invoiceUrl: statusUrl ? `${statusUrl}/factuur/pdf` : null }));
   return NextResponse.json({ sent }, { status: sent ? 200 : 502 });
 }

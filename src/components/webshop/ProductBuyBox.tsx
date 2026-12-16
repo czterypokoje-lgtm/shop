@@ -1,21 +1,15 @@
 'use client';
-import { CORE_PROVINCES } from '@/lib/serviceArea';
-import WhatWeNeed from './WhatWeNeed';
 import DeliveryPromise from './DeliveryPromise';
 import { ASSURANCES } from '@/lib/assurances';
 import { PAYMENT_METHODS } from '@/lib/payments';
 import { LOGOS } from '@/components/webshop/PaymentMethods';
 import { withBase } from '@/lib/base';
 import { formatPrice, FREE_SHIPPING_FROM, FREE_SHIPPING_FROM_BE, SHIPPING_COST, SHIPPING_COST_BE } from '@/lib/money';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
-  addToCart,
-  SERVICE_EVENT,
+  BUY_EVENT,
   servicesFor,
   SERVICE_SURCHARGE,
-  SERVICE_LABEL,
-  SERVICE_DESCRIPTION,
-  SERVICE_NEEDS,
   type ServiceOption,
 } from '@/lib/cart';
 import Link from 'next/link';
@@ -66,34 +60,17 @@ const CATEGORY_NOTE: Record<string, string> = {
  */
 const NEEDS_PROGRAMMING = new Set(['printplaten', 'transponders', 'afstandsbedieningen', 'smart-keys']);
 
-export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice, description, slug, category, inStock = true, rating = 0, reviewCount = 0 }: { title: string, subtitle?: string, brand?: string, price: number, oldPrice: number, description?: string, slug?: string, needsProgramming?: boolean, category?: string, inStock?: boolean, rating?: number, reviewCount?: number }) {
+const OPTIONS: [ServiceOption, string][] = [['cut_only', 'frezen op sleutelcode'], ['send_in', 'elektronica overzetten'], ['mobile_tech', 'monteur aan huis']];
+
+export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice, description, category, inStock = true, rating = 0, reviewCount = 0 }: { title: string, subtitle?: string, brand?: string, price: number, oldPrice: number, description?: string, needsProgramming?: boolean, category?: string, inStock?: boolean, rating?: number, reviewCount?: number }) {
+  // Said before the button: someone who needs a cut key must know that we do it.
   const services = servicesFor(category);
-  // Frezen and overzetten are two separate jobs (tick one or both); a technician visit does everything.
-  const [cut, setCut] = useState(false);
-  const [send, setSend] = useState(false);
-  const [tech, setTech] = useState(false);
-  const purchaseType: ServiceOption = tech ? 'mobile_tech' : cut && send ? 'cut_and_send' : cut ? 'cut_only' : send ? 'send_in' : 'product_only';
-  const [added, setAdded] = useState(false);
-
-  // The sticky bar has its own button: it must add what is ticked here.
-  useEffect(() => {
-    window.dispatchEvent(new CustomEvent(SERVICE_EVENT, { detail: { slug, service: purchaseType } }));
-  }, [slug, purchaseType]);
-
+  const options = OPTIONS.filter(([s]) => services.includes(s)).map(([s, label]) => `${label} (+ ${formatPrice(SERVICE_SURCHARGE[s])})`);
   const [openPanel, setOpenPanel] = useState<'description' | null>('description');
 
-  const handleAdd = () => {
-    if (!slug || !inStock) return;
-    addToCart(slug, purchaseType, { name: title, price, category, brand });
-    setAdded(true);
-  };
-
-  // One place for the service fee: the basket and the checkout charge
-  // SERVICE_SURCHARGE, so the number printed here is the number charged.
-  const servicePriceTotal = price + SERVICE_SURCHARGE[purchaseType];
   const note = category ? CATEGORY_NOTE[category] : undefined;
   // A crossed-out price only when there genuinely is one to point at.
-  const hasReference = purchaseType === 'product_only' && oldPrice > price;
+  const hasReference = oldPrice > price;
 
   return (
     <div className={styles.box}>
@@ -124,7 +101,7 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
 
 
       <div className={styles.priceRow}>
-        <span className={styles.price}>{formatPrice(servicePriceTotal)}</span>
+        <span className={styles.price}>{formatPrice(price)}</span>
         {hasReference && <span className={styles.oldPrice}>{formatPrice(oldPrice)}</span>}
         <span className={styles.vat}>incl. btw</span>
       </div>
@@ -134,9 +111,9 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
         <div className={styles.row}>
           <svg className={styles.tag} width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.4 11.6 12.4 2.6A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7c0 .5.2 1 .6 1.4l9 9a2 2 0 0 0 2.8 0l7-7a2 2 0 0 0 0-2.8ZM6.5 8a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z" /></svg>
           <span>
-            {servicePriceTotal >= FREE_SHIPPING_FROM
+            {price >= FREE_SHIPPING_FROM
               ? <><b className={styles.benefit}>✓ Gratis verzending</b> bij deze bestelling</>
-              : <>Nog <b className={styles.offer}>{formatPrice(FREE_SHIPPING_FROM - servicePriceTotal)}</b> tot gratis verzending <span className={styles.shipNote}>(verzending {formatPrice(SHIPPING_COST)})</span></>}
+              : <>Nog <b className={styles.offer}>{formatPrice(FREE_SHIPPING_FROM - price)}</b> tot gratis verzending <span className={styles.shipNote}>(verzending {formatPrice(SHIPPING_COST)})</span></>}
             {' '}<span className={styles.shipNote}>Geldt voor Nederland. Wij leveren ook in België ({formatPrice(SHIPPING_COST_BE)}, gratis vanaf {formatPrice(FREE_SHIPPING_FROM_BE)}).</span>
           </span>
         </div>
@@ -151,64 +128,17 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
         </div>
       </div>
 
-      {services.length > 1 && (
-        <div className={styles.services}>
-          <h3 className={styles.h3}>Wat moeten wij ermee doen? <span className={styles.h3Sub}>(één of meer aanvinken)</span></h3>
-          <div className={styles.serviceList}>
-            {([
-              ['cut_only', cut, (v: boolean) => { setCut(v); if (v) setTech(false); }],
-              ['send_in', send, (v: boolean) => { setSend(v); if (v) setTech(false); }],
-              ['mobile_tech', tech, (v: boolean) => { setTech(v); if (v) { setCut(false); setSend(false); } }],
-            ] as [ServiceOption, boolean, (v: boolean) => void][])
-              .filter(([option]) => services.includes(option))
-              .map(([option, on, set]) => (
-                <label key={option} className={`${styles.service} ${on ? styles.serviceChosen : ''}`}>
-                  <input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} />
-                  <span>
-                    <span className={styles.serviceLabel}>{SERVICE_LABEL[option]}</span>
-                    <span className={styles.serviceDesc}>{SERVICE_DESCRIPTION[option]}</span>
-                  </span>
-                  <span className={styles.serviceFee}>+ {formatPrice(SERVICE_SURCHARGE[option])}</span>
-                </label>
-              ))}
-          </div>
-          <p className={styles.serviceHint}>
-            {purchaseType === 'product_only'
-              ? 'Niets aangevinkt: u ontvangt alleen het artikel.'
-              : purchaseType === 'cut_and_send'
-                ? `Frezen + overzetten: + ${formatPrice(SERVICE_SURCHARGE.cut_and_send)}`
-                : purchaseType === 'mobile_tech'
-                  ? `Monteur aan huis in ${CORE_PROVINCES}. Elders in Nederland op afspraak.`
-                  : null}
-          </p>
-
-          {(SERVICE_NEEDS[purchaseType].kenteken || SERVICE_NEEDS[purchaseType].oldKey) && (
-            <p className={styles.notice}>
-              {SERVICE_NEEDS[purchaseType].oldKey
-                ? 'Wij vragen bij het afrekenen uw kenteken. Na uw bestelling ontvangt u het adres waar u uw oude sleutel naartoe stuurt — wij sturen hem binnen twee werkdagen na ontvangst terug. De verzendkosten voor het opsturen van uw oude sleutel betaalt u zelf.'
-                : SERVICE_NEEDS[purchaseType].cut
-                  ? 'Wij vragen bij het afrekenen uw sleutelcode (security card of dealer) en uw kenteken. Uit het kenteken alleen is de code niet af te leiden. Zonder eigendomsbewijs frezen wij niet.'
-                  : 'Wij vragen bij het afrekenen uw kenteken. Zonder eigendomsbewijs frezen of programmeren wij niet.'}
-            </p>
-          )}
-        </div>
-      )}
-
-      <WhatWeNeed service={purchaseType} />
-
-      {purchaseType === 'product_only' && category && NEEDS_PROGRAMMING.has(category) && (
+      {category && NEEDS_PROGRAMMING.has(category) && (
         <p className={styles.notice}>
           Let op: dit artikel werkt pas nadat het op uw auto is ingeleerd (geprogrammeerd). Vragen? Wij helpen u gratis via WhatsApp.
         </p>
       )}
 
-      <button id="buy-cta" type="button" className={styles.cta} disabled={!inStock} onClick={handleAdd}>
-        {!inStock ? 'Uitverkocht' : added ? 'Toegevoegd ✓' : 'In winkelmand'}
+      <button id="buy-cta" type="button" className={styles.cta} disabled={!inStock} onClick={() => window.dispatchEvent(new CustomEvent(BUY_EVENT))}>
+        {inStock ? 'In winkelmand' : 'Uitverkocht'}
       </button>
-      {added && (
-        <Link href="/winkelmand" className={styles.toCart}>
-          Bekijk winkelmand en reken af →
-        </Link>
+      {inStock && options.length > 0 && (
+        <p className={styles.options}>In de volgende stap kiest u: {options.join(', ')}. Niets is verplicht.</p>
       )}
       {!inStock && (
         <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={styles.toCart}>

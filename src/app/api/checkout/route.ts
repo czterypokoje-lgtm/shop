@@ -11,6 +11,7 @@ import { getShopProductBySlug, overridesHealthy } from '@/lib/shopCatalog';
  * SERVICE_OPTIONS.includes() threw and every order 500'd.
  */
 import {
+  secondKeyDiscount,
   serviceTotal,
   SERVICE_NEEDS,
   SERVICE_OPTIONS,
@@ -134,7 +135,7 @@ export async function POST(request: Request) {
 
   const items: {
     slug: string; sku: string; supplierCode: string | null; title: string; quantity: number;
-    service: ServiceOption; unitPrice: number; surcharge: number; lineTotal: number;
+    service: ServiceOption; unitPrice: number; surcharge: number; discount: number; lineTotal: number;
   }[] = [];
 
   // What the customer had in the basket but cannot buy now — said out loud,
@@ -185,6 +186,7 @@ export async function POST(request: Request) {
         ? (raw.service as ServiceOption)
         : 'product_only';
     const surcharge = serviceTotal(service, quantity);
+    const discount = secondKeyDiscount(product.category, unitPrice, quantity);
 
     items.push({
       slug,
@@ -196,7 +198,8 @@ export async function POST(request: Request) {
       service,
       unitPrice,
       surcharge,
-      lineTotal: Math.round((unitPrice * quantity + surcharge) * 100) / 100,
+      discount,
+      lineTotal: Math.round((unitPrice * quantity - discount + surcharge) * 100) / 100,
     });
   }
 

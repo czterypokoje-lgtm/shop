@@ -20,7 +20,7 @@ export async function GET(request: Request) {
   const base = 'http://localhost:3142';
   const unsub = `${base}/afmelden/o-${order.id}/token`;
   const mail =
-    which === 'shipped' ? orderShipped({ ...order, carrier: 'PostNL', tracking_code: '3SABCD1234567', reviewUrl: `${base}/review/x/t`, statusUrl: `${base}/bestelling/x/t` })
+    which === 'shipped' ? orderShipped({ ...order, carrier: 'PostNL', tracking_code: '3SABCD1234567', reviewUrl: `${base}/review/x/t`, statusUrl: `${base}/bestelling/x/t`, invoiceUrl: `${base}/bestelling/x/t/factuur/pdf` })
     : which === 'withdrawal' ? withdrawalReceived({ orderNumber: order.order_number, name: order.name, email: order.email, items: '1× Klapsleutel Fiat Ducato', reason: null, receivedAt: new Date(), matched: true })
     : which === 'abandoned' ? MAILS.abandoned_checkout(order, `${base}/bestelling/x/t/hervatten`, unsub)
     : which === 'program_help' ? MAILS.program_help({ ...order, status: 'delivered' }, 'key', items[0].title, `${base}/advies/autosleutel-inleren-programmeren`, unsub)
@@ -28,7 +28,7 @@ export async function GET(request: Request) {
     : which === 'spare_key' ? MAILS.spare_key({ ...order, status: 'delivered' }, items[0].title, unsub)
     : which === 'battery' ? MAILS.battery({ ...order, status: 'delivered' }, 'Sleutelbehuizing Peugeot', unsub)
     : which === 'lead' ? MAILS.lead_followup({ id: 'l1', created_at: new Date().toISOString(), name: 'Pieter Willems', email: 'p@example.com', brand: 'Volkswagen', model: 'Golf' }, unsub)
-    : orderConfirmation({ ...order, statusUrl: `${base}/bestelling/x/t`, invoiceNumber: 'I-00042', invoiceUrl: `${base}/bestelling/x/t/factuur` });
+    : orderConfirmation({ ...order, statusUrl: `${base}/bestelling/x/t`, invoiceNumber: 'I-00042', invoiceUrl: `${base}/bestelling/x/t/factuur/pdf` });
   // Locally SITE_CONFIG.domain is whatever .env says; point assets at this server so the preview shows the real pictures.
   const html = (mail.html ?? `<pre>${mail.text}</pre>`).split(SITE_CONFIG.domain).join(new URL(request.url).origin);
   return new NextResponse(html, { headers: { 'content-type': 'text/html; charset=utf-8' } });

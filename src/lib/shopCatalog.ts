@@ -209,3 +209,9 @@ export async function getShopProductBySlug(slug: string, internal = false): Prom
   const product = merge(base, override);
   return product.inStock ? product : null;
 }
+
+/** The fields the basket and the checkout need; the full record stays on the server. */
+export const toCartProduct = (p: ShopProduct) => ({
+  slug: p.slug, titleNl: p.titleNl, price: p.price, image: p.image, category: p.category, inStock: p.inStock, stock: p.stockQuantity,
+});
+export type CartProduct = ReturnType<typeof toCartProduct>;

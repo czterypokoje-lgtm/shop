@@ -50,3 +50,11 @@
   .grid { grid-template-columns: 1fr; }
   .summary { position: static; }
 }
+
+/* In the buy panel: one column, whatever the width of the screen behind it. */
+:global(.buy-panel) .grid { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+:global(.buy-panel) .card { border: 0; padding: 0; }
+:global(.buy-panel) .summary { position: static; }
+:global(.buy-panel) .recap { display: flex; }
+
+.saved { color: var(--shop-buy); font-weight: 700; font-size: .88rem; }

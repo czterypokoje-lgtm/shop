@@ -1,13 +1,15 @@
 'use client';
 
-import React, { useSyncExternalStore, useCallback, useEffect } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import styles from './CartView.module.css';
 import DeliveryPromise from './DeliveryPromise';
 import {
-  readCart, pruneCart, clampCart, setQuantity, removeLine, priceCart,
-  CART_EVENT, SERVICE_LABEL, type ServiceOption,
+  pruneCart, clampCart, setQuantity, removeLine, priceCart,
+  SERVICE_LABEL, SECOND_KEY_PERCENT, type ServiceOption,
 } from '@/lib/cart';
+import { useCart } from '@/lib/useCart';
+import type { CartProduct } from '@/lib/shopCatalog';
 import { formatPrice, FREE_SHIPPING_FROM } from '@/lib/money';
 import { track, tagSession } from '@/lib/track';
 
@@ -18,35 +20,13 @@ import { track, tagSession } from '@/lib/track';
  * imported here, so the 2 MB catalogue never reaches the browser bundle.
  */
 
-type Slim = { slug: string; titleNl: string; price: number | null; image: string | null; category: string | null; inStock: boolean; stock: number | null };
-
-let cache: ReturnType<typeof readCart> = [];
-let loaded = false;
-
-function subscribe(cb: () => void) {
-  const h = () => { cache = readCart(); loaded = true; cb(); };
-  window.addEventListener(CART_EVENT, h);
-  return () => window.removeEventListener(CART_EVENT, h);
-}
-function snapshot() {
-  if (!loaded) { cache = readCart(); loaded = true; }
-  return cache;
-}
-/*
- * localStorage does not exist during SSR, so the basket is read through an
- * external store rather than an effect + setState.
- *
- * The server snapshot has to be the *same* array every call. Returning a
- * fresh `[]` makes React compare two different references, decide the store
- * changed, and render again — "The result of getServerSnapshot should be
- * cached to avoid an infinite loop", which on a phone shows up as a page that
- * never settles and buttons that do not respond.
- */
-const EMPTY: ReturnType<typeof readCart> = [];
-const serverSnapshot = () => EMPTY;
-
-export default function CartView({ products }: { products: Slim[] }) {
-  const lines = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
+export default function CartView({ products, onCheckout, onContinue }: {
+  products: CartProduct[];
+  /** In the side panel: the next step and the way back are on the same page. */
+  onCheckout?: () => void;
+  onContinue?: () => void;
+}) {
+  const lines = useCart();
 
   // Lines for products that are gone would count in the badge but never show here.
   useEffect(() => pruneCart((slug) => products.some((x) => x.slug === slug && x.price != null)), [products]);
@@ -111,6 +91,8 @@ export default function CartView({ products }: { products: Slim[] }) {
                 {l.serviceSurcharge > 0 && ` — ${formatPrice(l.serviceSurcharge)}`}
               </div>
 
+              {l.discount > 0 && <div className={styles.saved}>{SECOND_KEY_PERCENT}% korting op de tweede sleutel: − {formatPrice(l.discount)}</div>}
+
               {l.requiresProgramming && l.service === 'product_only' && (
                 <div className={styles.warn}>
                   Let op: deze sleutel moet nog op uw auto worden ingeleerd. Zonder inleren opent en
@@ -163,6 +145,7 @@ export default function CartView({ products }: { products: Slim[] }) {
           <div><dt>Subtotaal</dt><dd>{formatPrice(totals.subtotalInc)}</dd></div>
           <div><dt>Verzending</dt><dd>{totals.shipping === 0 ? 'Gratis' : formatPrice(totals.shipping)}</dd></div>
           <div className={styles.grand}><dt>Totaal</dt><dd>{formatPrice(totals.totalInc)}</dd></div>
+          {totals.discountInc > 0 && <div className={styles.saved}><dt>U bespaart</dt><dd>{formatPrice(totals.discountInc)}</dd></div>}
           <div className={styles.vat}><dt>waarvan btw (21%)</dt><dd>{formatPrice(totals.totalVat)}</dd></div>
         </dl>
         {/* The delivery date, where the customer decides whether to go on. The same calculation as on the product page. */}
@@ -170,8 +153,12 @@ export default function CartView({ products }: { products: Slim[] }) {
 
         {blocked
           ? <p role="alert">Verwijder het artikel dat niet meer op voorraad is om af te rekenen.</p>
-          : <Link href="/afrekenen" className={styles.primary}>Afrekenen</Link>}
-        <Link href="/catalogus" className={styles.secondary}>Verder winkelen</Link>
+          : onCheckout
+            ? <button type="button" className={styles.primary} onClick={onCheckout}>Afrekenen</button>
+            : <Link href="/afrekenen" className={styles.primary}>Afrekenen</Link>}
+        {onContinue
+          ? <button type="button" className={styles.secondary} onClick={onContinue}>Verder winkelen</button>
+          : <Link href="/catalogus" className={styles.secondary}>Verder winkelen</Link>}
       </aside>
     </div>
   );

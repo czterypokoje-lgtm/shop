@@ -20,7 +20,7 @@ const valid = (purpose: string, orderId: string, token: string): boolean => {
 export const reviewToken = (orderId: string) => sign('review', orderId);
 export const reviewTokenValid = (orderId: string, token: string) => valid('review', orderId, token);
 
-/** The order's status page and its invoice: /bestelling/<orderId>/<token>[/factuur]. */
+/** The order's status page and its invoice: /bestelling/<orderId>/<token>[/factuur[/pdf]]. */
 export const orderToken = (orderId: string) => sign('order', orderId);
 export const orderTokenValid = (orderId: string, token: string) => valid('order', orderId, token);
 export const orderUrl = (orderId: string, base: string): string | null => {

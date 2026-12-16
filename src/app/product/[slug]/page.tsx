@@ -7,7 +7,9 @@ import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { isB2B } from '@/lib/b2b';
 import ProductRelatedSearches from '@/components/webshop/ProductRelatedSearches';
-import ProductBundleSection from '@/components/webshop/ProductBundleSection';
+import { KEY_POUCH } from '@/lib/ownProducts';
+import BuyPanel from '@/components/webshop/BuyPanel';
+import BatteryLink from '@/components/webshop/BatteryLink';
 import ProductBuyBox from '@/components/webshop/ProductBuyBox';
 import VehicleFitmentWidget from '@/components/webshop/VehicleFitmentWidget';
 import ProductAccordions from '@/components/webshop/ProductAccordions';
@@ -95,15 +97,13 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
    * answers, so the block never rendered for an A-Key product.
    */
   const batteryProduct = entry.battery ? await getShopProductBySlug(entry.battery, true) : null;
-  const batteryData =
-    batteryProduct && batteryProduct.price != null
-      ? {
-          slug: batteryProduct.slug,
-          title: batteryProduct.titleNl,
-          price: batteryProduct.price,
-          image: batteryProduct.image ?? withBase('/images/product-placeholder.svg'),
-        }
+  const asExtra = (p: typeof batteryProduct) =>
+    p && p.price != null
+      ? { slug: p.slug, title: p.titleNl, price: p.price, image: p.image ?? withBase('/images/product-placeholder.svg'), category: p.category ?? '' }
       : null;
+  const batteryData = asExtra(batteryProduct);
+  // Only a key that answers by itself can be abused from a distance; null until the pouch is in stock.
+  const pouch = entry.category === 'smart-keys' ? asExtra(await getShopProductBySlug(KEY_POUCH)) : null;
 
   const answer = productAnswer(entry, batteryProduct?.titleNl);
 
@@ -297,7 +297,6 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
 
           <div className="shop-product-buy">
             <ProductBuyBox
-              slug={entry.slug}
               title={entry.titleNl}
               subtitle={answer.summary.split(/(?<=\.) /)[0]}
               brand={entry.manufacturer ?? undefined}
@@ -319,16 +318,8 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
           </div>
 
           <div className="shop-product-extra">
-            <div>
-              <ProductBundleSection
-                mainProductSlug={entry.slug}
-                mainProductTitle={entry.titleNl}
-                mainProductPrice={sellPrice ?? 0}
-                mainProductImage={entry.image ?? withBase('/images/product-placeholder.svg')}
-                batteryData={batteryData}
-                offerBatteryLink={NEEDS_PROGRAMMING_CATEGORIES.has(entry.category ?? '')}
-              />
-            </div>
+            {/* A known battery is a choice in the buy panel; otherwise the category is one tap away. */}
+            {!batteryData && NEEDS_PROGRAMMING_CATEGORIES.has(entry.category ?? '') && <BatteryLink />}
             {/* What a customer can pay with, and who brings it. */}
             <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12, padding: '1.1rem 1.25rem' }}>
               <PaymentMethods />
@@ -376,8 +367,21 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
       <BackToTop />
 
       {/* Follows the page down once the real button is out of view. */}
+      {entry.inStock && sellPrice != null && (
+        <BuyPanel
+          slug={entry.slug}
+          title={entry.titleNl}
+          image={entry.image ?? withBase('/images/product-placeholder.svg')}
+          price={sellPrice}
+          category={entry.category ?? ''}
+          brand={entry.manufacturer ?? undefined}
+          stock={entry.stockQuantity}
+          battery={batteryData}
+          pouch={pouch}
+          paymentStrip={<PaymentMethods compact />}
+        />
+      )}
       <StickyBuyBar
-        slug={entry.slug}
         title={entry.titleNl}
         image={entry.image ?? withBase('/images/product-placeholder.svg')}
         price={sellPrice}
