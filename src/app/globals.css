@@ -2113,6 +2113,11 @@ body:has(.buy-panel[open]) { overflow: hidden; }
   .shop-nav-panel, .shop-nav-link, .shop-nav-link svg { transition: none; }
 }
 
+/* Small tablets: all eight headings on one line. */
+@media (max-width: 1080px) {
+  .shop-nav-link { font-size: .68rem; letter-spacing: 0; gap: .2rem; }
+}
+
 /* The bar belongs to the desktop; on a phone everything is in the drawer. */
 @media (max-width: 900px) {
   .shop-nav { display: none; }
