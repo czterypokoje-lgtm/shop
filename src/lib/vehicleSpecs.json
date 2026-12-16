@@ -383,11 +383,11 @@
   "frequencies": [
    "433 MHz"
   ],
-  "count": 10,
+  "count": 9,
   "categories": {
    "accessoires": 1,
    "afstandsbedieningen": 3,
-   "behuizingen": 6
+   "behuizingen": 5
   }
  },
  "Dodge Ram ProMaster": {
@@ -633,10 +633,10 @@
   "frequencies": [
    "433 MHz"
   ],
-  "count": 17,
+  "count": 16,
   "categories": {
    "afstandsbedieningen": 5,
-   "behuizingen": 12
+   "behuizingen": 11
   }
  },
  "Renault Symbol": {
@@ -1108,9 +1108,9 @@
   "frequencies": [
    "433 MHz"
   ],
-  "count": 11,
+  "count": 10,
   "categories": {
-   "behuizingen": 8,
+   "behuizingen": 7,
    "afstandsbedieningen": 2,
    "accessoires": 1
   }
@@ -1133,9 +1133,9 @@
   "frequencies": [
    "433 MHz"
   ],
-  "count": 10,
+  "count": 9,
   "categories": {
-   "behuizingen": 6,
+   "behuizingen": 5,
    "afstandsbedieningen": 4
   }
  },
@@ -1632,9 +1632,9 @@
    "434 MHz",
    "433 MHz"
   ],
-  "count": 8,
+  "count": 7,
   "categories": {
-   "afstandsbedieningen": 5,
+   "afstandsbedieningen": 4,
    "behuizingen": 2,
    "smart-keys": 1
   }
@@ -1681,9 +1681,9 @@
    "434 MHz",
    "433 MHz"
   ],
-  "count": 8,
+  "count": 7,
   "categories": {
-   "afstandsbedieningen": 5,
+   "afstandsbedieningen": 4,
    "behuizingen": 2,
    "smart-keys": 1
   }
@@ -3056,10 +3056,10 @@
   "frequencies": [
    "433 MHz"
   ],
-  "count": 15,
+  "count": 14,
   "categories": {
    "afstandsbedieningen": 4,
-   "behuizingen": 11
+   "behuizingen": 10
   }
  },
  "Nissan Kubistar": {
@@ -3076,10 +3076,10 @@
   "frequencies": [
    "433 MHz"
   ],
-  "count": 6,
+  "count": 5,
   "categories": {
    "afstandsbedieningen": 1,
-   "behuizingen": 5
+   "behuizingen": 4
   }
  },
  "Volkswagen Golf VI": {
@@ -3099,10 +3099,10 @@
    "434 MHz",
    "433 MHz"
   ],
-  "count": 6,
+  "count": 5,
   "categories": {
    "behuizingen": 2,
-   "afstandsbedieningen": 3,
+   "afstandsbedieningen": 2,
    "smart-keys": 1
   }
  },
@@ -8230,19 +8230,6 @@
    "afstandsbedieningen": 1
   }
  },
- "Nissan Interstar": {
-  "make": "Nissan",
-  "model": "Interstar",
-  "from": 2000,
-  "to": 2010,
-  "chips": [],
-  "blades": [],
-  "frequencies": [],
-  "count": 5,
-  "categories": {
-   "behuizingen": 5
-  }
- },
  "Smart Roadster": {
   "make": "Smart",
   "model": "Roadster",
@@ -8999,6 +8986,19 @@
   "count": 1,
   "categories": {
    "behuizingen": 1
+  }
+ },
+ "Nissan Interstar": {
+  "make": "Nissan",
+  "model": "Interstar",
+  "from": 2000,
+  "to": 2010,
+  "chips": [],
+  "blades": [],
+  "frequencies": [],
+  "count": 4,
+  "categories": {
+   "behuizingen": 4
   }
  },
  "Nissan Primastar": {

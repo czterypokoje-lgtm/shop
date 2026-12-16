@@ -158,6 +158,9 @@ for (const file of [RAW, CLASSIFIED]) {
 
 const raw = JSON.parse(readFileSync(RAW, 'utf8')).products;
 const classification = JSON.parse(readFileSync(CLASSIFIED, 'utf8'));
+// The supplier's button field is wrong here: their own photo and text show this number (looked at 16 Dec 2026).
+const BUTTON_FIXES = { VVR115: '2', VVR104: '2', 'VVR118 AES': '2', VOLRC105: '2', AURC153: '2', B32: '4' };
+for (const p of Object.values(raw)) p.buttons = BUTTON_FIXES[p.articleNumber] ?? p.buttons;
 
 /* ── photos ──────────────────────────────────────────────────────────────
  *

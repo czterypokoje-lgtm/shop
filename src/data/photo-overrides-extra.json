@@ -43,5 +43,25 @@
   "image": "/images/products/asl_cr2032.webp",
   "from": "auto-sleutel.nl (met toestemming)",
   "verified": "visual, 2026-10-11"
+ },
+ "funkschluessel-kompatibel-fuer-volkswagen-vvr115": {
+  "image": "/images/products/own_vvr115_01.webp",
+  "from": "A-Key's own photo, watermark removed",
+  "verified": "visual, 2026-12-16: the photo shown before was another key"
+ },
+ "funkschluessel-kompatibel-fuer-renault-rnr102": {
+  "image": "/images/products/own_rnr102_01.webp",
+  "from": "A-Key's own photo, watermark removed",
+  "verified": "visual, 2026-12-16: the photo shown before was another key"
+ },
+ "funkschluessel-gehaeuse-kompatibel-fuer-renault-rnrc110": {
+  "image": "/images/products/own_rnrc110_01.webp",
+  "from": "A-Key's own photo, watermark removed",
+  "verified": "visual, 2026-12-16: the photo shown before was another key"
+ },
+ "funkschluessel-kompatibel-fuer-hyundai-hyr118": {
+  "image": "/images/products/own_hyr118_01.webp",
+  "from": "A-Key's own photo, watermark removed",
+  "verified": "visual, 2026-12-16: the photo shown before was another key"
  }
 }

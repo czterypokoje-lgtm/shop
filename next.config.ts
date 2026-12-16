@@ -24,6 +24,13 @@ const nextConfig: NextConfig = {
       { source: '/merk/citron', destination: '/merk/citroen', permanent: true },
       { source: '/merk/koda/:path*', destination: '/merk/skoda/:path*', permanent: true },
       { source: '/merk/koda', destination: '/merk/skoda', permanent: true },
+      // Button count corrected 16 Dec 2026, and it is part of the address.
+      { source: '/product/afstandsbediening-voor-volkswagen-3-knoppen-esr118avv', destination: '/product/afstandsbediening-voor-volkswagen-2-knoppen-esr118avv', permanent: true },
+      { source: '/product/afstandsbediening-voor-volkswagen-3-knoppen-15r1vv', destination: '/product/afstandsbediening-voor-volkswagen-2-knoppen-15r1vv', permanent: true },
+      { source: '/product/afstandsbediening-voor-volkswagen-3-knoppen-04r1vv', destination: '/product/afstandsbediening-voor-volkswagen-2-knoppen-04r1vv', permanent: true },
+      { source: '/product/sleutelbehuizing-voor-volvo-3-knoppen-05lrc1vo', destination: '/product/sleutelbehuizing-voor-volvo-2-knoppen-05lrc1vo', permanent: true },
+      { source: '/product/sleutelbehuizing-voor-audi-3-knoppen-53rc1au', destination: '/product/sleutelbehuizing-voor-audi-2-knoppen-53rc1au', permanent: true },
+      { source: '/product/universele-afstandsbediening-3-knoppen-23b', destination: '/product/universele-afstandsbediening-4-knoppen-23b', permanent: true },
     ];
   },
   async headers() {
