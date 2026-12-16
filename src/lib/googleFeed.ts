@@ -37,7 +37,7 @@ export type ShopFeedProduct = Pick<
   ShopProduct,
   | 'id' | 'slug' | 'urlSlug' | 'titleNl' | 'descriptionNl' | 'category' | 'makes' | 'manufacturer'
   | 'price' | 'image' | 'images' | 'cleanPhoto' | 'articleCode' | 'supplierCode' | 'blade'
->;
+> & Partial<Pick<ShopProduct, 'specs' | 'fitment'>>;
 
 export interface FeedItem {
   id: string;
@@ -56,6 +56,8 @@ export interface FeedItem {
   customLabel1: string | null;
   shipping: string;
   shippingBe: string;
+  highlights: string[];
+  details: [string, string][];
 }
 
 /** Why a product is not in the feed. Counted by the check script. */
@@ -167,9 +169,48 @@ function feedDescription(p: ShopFeedProduct): string {
   ].filter(Boolean).join(' ').slice(0, 5000);
 }
 
+/** Specification rows a buyer searches or filters on; the rest (article number, material) says nothing to Google. */
+const DETAIL_NAME: Record<string, string> = {
+  'Aantal knoppen': 'Aantal knoppen',
+  Frequentie: 'Frequentie',
+  Transponder: 'Transponder',
+  Sleutelbaard: 'Sleutelbaard',
+  Sleutelrohling: 'Sleutelbaard',
+  Kleur: 'Kleur',
+};
+
+function feedDetails(p: ShopFeedProduct): [string, string][] {
+  const rows = new Map<string, string>();
+  for (const [label, value] of p.specs ?? []) {
+    const name = DETAIL_NAME[label];
+    const text = plain(value ?? '');
+    if (name && text && text !== 'zonder' && text.length <= 150 && !rows.has(name)) rows.set(name, text);
+  }
+  return [...rows];
+}
+
+/** Short facts under the product on Google. At least two or none at all (Google's rule); no price, delivery or sales talk. */
+function feedHighlights(p: ShopFeedProduct, details: [string, string][]): string[] {
+  const d = new Map(details);
+  const fits = (p.fitment ?? []).filter((f) => f.model).map((f) =>
+    `Geschikt voor ${f.make} ${f.model}${f.from ? (f.to && f.to < 9999 ? ` (${f.from}–${f.to})` : ` (vanaf ${f.from})`) : ''}`);
+  const buttons = d.get('Aantal knoppen');
+  const needsLearning = ['afstandsbedieningen', 'smart-keys', 'transpondersleutels'].includes(p.category ?? '') && !/zonder chip|lege behuizing/i.test(p.titleNl);
+  const all = [
+    ...(fits.length ? [...new Set(fits)].slice(0, 3) : p.makes.length ? [`Geschikt voor ${p.makes.slice(0, 5).join(', ')}`] : []),
+    buttons && (buttons === '1' ? '1 knop' : `${buttons} knoppen`),
+    d.has('Frequentie') && `Frequentie ${d.get('Frequentie')}`,
+    d.has('Transponder') && `Transponder ${d.get('Transponder')}`,
+    p.category === 'behuizingen' && /behuizing/i.test(p.titleNl) && 'Lege behuizing: de elektronica uit uw oude sleutel gaat erin over',
+    needsLearning && 'Moet op uw auto worden ingeleerd voordat de sleutel werkt',
+  ].filter((t): t is string => typeof t === 'string' && t.length <= 150);
+  return all.length >= 2 ? all.slice(0, 6) : [];
+}
+
 export function feedItem(p: ShopFeedProduct, ambiguous: Set<string>): FeedItem {
   const price = p.price!;
   const brand = p.manufacturer?.trim() || null;
+  const details = feedDetails(p);
   return {
     id: feedId(p, ambiguous),
     title: feedTitle(p),
@@ -188,6 +229,8 @@ export function feedItem(p: ShopFeedProduct, ambiguous: Set<string>): FeedItem {
     customLabel1: p.makes[0] ?? null,
     shipping: `${shippingFor(price).toFixed(2)} EUR`,
     shippingBe: `${shippingFor(price, 'BE').toFixed(2)} EUR`,
+    highlights: feedHighlights(p, details),
+    details,
   };
 }
 
@@ -232,6 +275,8 @@ export function renderItem(i: FeedItem): string {
     tag('product_type', i.productType),
     tag('custom_label_0', i.customLabel0),
     tag('custom_label_1', i.customLabel1),
+    ...i.highlights.map((t) => tag('product_highlight', t)),
+    ...i.details.map(([name, value]) => `<g:product_detail>${tag('attribute_name', name)}${tag('attribute_value', value)}</g:product_detail>`),
     `<g:shipping><g:country>NL</g:country><g:price>${i.shipping}</g:price></g:shipping>`,
     `<g:shipping><g:country>BE</g:country><g:price>${i.shippingBe}</g:price></g:shipping>`,
     '</item>',

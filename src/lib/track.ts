@@ -94,6 +94,8 @@ export function trackAdsConversion(sendTo: string, value: number, transactionId:
     currency: 'EUR',
     transaction_id: transactionId,
   });
+  // The same sale for Microsoft Advertising (Bing); without marketing consent its tag never loads.
+  (window.uetq ||= []).push('event', 'purchase', { revenue_value: value, currency: 'EUR', transaction_id: transactionId });
 }
 
 /** A Clarity tag on this session (e.g. step=checkout), to filter recordings. */

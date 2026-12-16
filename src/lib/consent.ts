@@ -11,7 +11,8 @@
  */
 
 // 2: Meta (Facebook / Instagram) added to the marketing category.
-export const CONSENT_VERSION = 2;
+// 3: Microsoft Advertising in the shop. The service site and the shop share this record, so the number is the same in both.
+export const CONSENT_VERSION = 3;
 export const CONSENT_KEY = 'as24_consent';
 /** Mirrors the choice into a cookie so the server could read it later if needed. */
 export const CONSENT_COOKIE = 'as24_consent';
@@ -38,6 +39,7 @@ declare global {
     clarity?: (...args: unknown[]) => void;
     oaiq?: ((...args: unknown[]) => void) & { q: unknown[][] };
     fbq?: MetaPixel;
+    uetq?: unknown[];
     _fbq?: MetaPixel;
     /** Set once this page has initialised the Meta pixel. */
     __as24MetaPixel?: true;
@@ -159,6 +161,9 @@ export function applyConsent(state: ConsentState | null): void {
     ad_personalization: marketing ? 'granted' : 'denied',
   });
 
+  // Microsoft Advertising has its own consent channel and does not read Google's.
+  (window.uetq ||= []).push('consent', 'update', { ad_storage: marketing ? 'granted' : 'denied' });
+
   // Let GTM trigger tags that wait for a decision.
   window.dataLayer.push({
     event: 'consent_update',
@@ -173,9 +178,32 @@ export function applyConsent(state: ConsentState | null): void {
    */
   if (statistics) loadWebshopClarity();
   if (marketing) loadOpenAIPixel();
+  if (marketing) loadMicrosoftUet();
   if (marketing) loadMetaPixel();
   // Consent withdrawn after the pixel loaded: tell it to stop sending.
   else window.fbq?.('consent', 'revoke');
+}
+
+/**
+ * Microsoft Advertising (Bing) tag: the same account as the service site. Only
+ * loaded after marketing consent. Sales are reported from lib/track.ts and wait
+ * in window.uetq until the script has loaded.
+ */
+const UET_ID = '97270067';
+
+function loadMicrosoftUet(): void {
+  if (!PROD_HOSTNAMES.includes(window.location.hostname) || document.getElementById('ms-uet')) return;
+  const script = document.createElement('script');
+  script.id = 'ms-uet';
+  script.async = true;
+  script.src = `https://bat.bing.net/bat.js?ti=${UET_ID}`;
+  script.onload = () => {
+    const UET = (window as unknown as { UET?: new (o: object) => unknown[] }).UET;
+    if (!UET) return;
+    window.uetq = new UET({ ti: UET_ID, enableAutoSpaTracking: true, q: window.uetq });
+    window.uetq.push('pageLoad');
+  };
+  document.head.appendChild(script);
 }
 
 /**
