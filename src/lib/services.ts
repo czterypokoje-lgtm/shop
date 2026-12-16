@@ -133,15 +133,17 @@ const SERVICES_BY_CATEGORY: Record<string, ServiceOption[]> = {
 export const serviceTotal = (s: ServiceOption, quantity: number) =>
   s === 'mobile_tech' ? SERVICE_SURCHARGE[s] : SERVICE_SURCHARGE[s] * quantity;
 
-/** Keys people carry: the ones a second copy makes sense for. */
-const SECOND_KEY = new Set(['afstandsbedieningen', 'smart-keys', 'transpondersleutels']);
+/** Keys people carry and their housings: the ones a second copy makes sense for. */
+const SECOND_KEY = new Set(['afstandsbedieningen', 'smart-keys', 'transpondersleutels', 'noodsleutels', 'behuizingen']);
+export const secondNoun = (category: string | null | undefined) => (category === 'behuizingen' ? { one: 'behuizing', many: 'behuizingen' } : { one: 'sleutel', many: 'sleutels' });
 export const sellsSecondKey = (category: string | null | undefined) => SECOND_KEY.has(category ?? '');
 
 /**
  * 10% off every second key on a line (the same article with the same service).
  * Both travel in one parcel, so the postage of the second order pays for it.
  * Checked on 16 December 2026 against the purchase prices: at 10% no key is
- * sold at a loss, at 15% the first one is.
+ * sold at a loss, at 15% the first one is. Housings and emergency keys checked
+ * the same day: two on one order always leave at least 5 euro.
  */
 export const SECOND_KEY_PERCENT = 10;
 

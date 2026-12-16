@@ -93,7 +93,7 @@ export default function CartView({ products, onCheckout, onContinue }: {
                 {l.serviceSurcharge > 0 && ` — ${formatPrice(l.serviceSurcharge)}`}
               </div>
 
-              {l.discount > 0 && <div className={styles.saved}>{SECOND_KEY_PERCENT}% korting op de tweede sleutel: − {formatPrice(l.discount)}</div>}
+              {l.discount > 0 && <div className={styles.saved}>{SECOND_KEY_PERCENT}% korting op de tweede: − {formatPrice(l.discount)}</div>}
 
               {l.requiresProgramming && l.service === 'product_only' && (
                 <div className={styles.warn}>

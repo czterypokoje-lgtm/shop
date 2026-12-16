@@ -55,7 +55,7 @@ export function invoiceLines(items: InvoiceItem[], shipping: number): InvoiceLin
       lines.push({ description: i.title, quantity: full, unit_price: exVat(unitInc), vat_rate: VAT_RATE * 100 });
     }
     if (cheaper) {
-      lines.push({ description: `${i.title} (tweede sleutel, met korting)`, quantity: cheaper, unit_price: exVat(unitInc - i.discount! / cheaper), vat_rate: VAT_RATE * 100 });
+      lines.push({ description: `${i.title} (tweede, met korting)`, quantity: cheaper, unit_price: exVat(unitInc - i.discount! / cheaper), vat_rate: VAT_RATE * 100 });
     }
     if (surcharge > 0 && i.service && i.service !== 'product_only') {
       lines.push({ description: `${SERVICE_LABEL[i.service]} — ${i.title}`, quantity: 1, unit_price: exVat(surcharge), vat_rate: VAT_RATE * 100 });

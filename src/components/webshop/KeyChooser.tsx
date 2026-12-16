@@ -65,7 +65,7 @@ function Step({ title, question, options, value, onChange, info }: {
   );
 }
 
-export default function KeyChooser({ services, battery, loose, pouch, secondPrice, secondSaved, choice, onChange, techNote }: {
+export default function KeyChooser({ services, battery, loose, pouch, secondPrice, secondSaved, noun, choice, onChange, techNote }: {
   services: ServiceOption[];
   battery: Extra | null;
   loose: Extra | null;
@@ -73,6 +73,7 @@ export default function KeyChooser({ services, battery, loose, pouch, secondPric
   /** What a second key costs after the discount; null when it is not offered. */
   secondPrice: number | null;
   secondSaved: number;
+  noun: { one: string; many: string };
   choice: Choice;
   onChange: (c: Choice) => void;
   techNote: string;
@@ -86,9 +87,9 @@ export default function KeyChooser({ services, battery, loose, pouch, secondPric
     <div className={styles.steps}>
       {secondPrice != null && (
         <Step
-          title="Reservesleutel"
+          title={noun.one === 'sleutel' ? 'Reservesleutel' : 'Aantal'}
           question="Meteen een tweede erbij?"
-          options={[{ label: '1 sleutel', icon: icons.one }, { label: '2 sleutels', icon: icons.two, fee: secondPrice, saved: secondSaved }]}
+          options={[{ label: `1 ${noun.one}`, icon: icons.one }, { label: `2 ${noun.many}`, icon: icons.two, fee: secondPrice, saved: secondSaved }]}
           value={choice.second}
           onChange={(v) => set({ second: v })}
         />

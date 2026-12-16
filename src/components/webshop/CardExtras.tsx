@@ -1,7 +1,7 @@
 import { ratingSummaries } from '@/lib/reviews';
 import { FREE_SHIPPING_FROM, formatPrice } from '@/lib/money';
 import { PAYMENT_METHODS } from '@/lib/payments';
-import { SECOND_KEY_PERCENT, SERVICE_LABEL, SERVICE_SURCHARGE, offersSecondKey, servicesFor, type ServiceOption } from '@/lib/services';
+import { SECOND_KEY_PERCENT, SERVICE_LABEL, SERVICE_SURCHARGE, offersSecondKey, secondNoun, servicesFor, type ServiceOption } from '@/lib/services';
 import { LOGOS } from '@/components/webshop/PaymentMethods';
 import { WHATSAPP_URL } from '@/config/site.config';
 import { withBase } from '@/lib/base';
@@ -58,7 +58,7 @@ export async function CardBuyBlock({
       </div>
 
       {price != null && stock !== undefined && offersSecondKey(category, title, stock) && (
-        <div className={s.second}>−{SECOND_KEY_PERCENT}% op de 2e sleutel</div>
+        <div className={s.second}>−{SECOND_KEY_PERCENT}% op de 2e {secondNoun(category).one}</div>
       )}
 
       {addon && (

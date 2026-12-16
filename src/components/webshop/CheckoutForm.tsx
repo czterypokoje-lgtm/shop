@@ -347,7 +347,7 @@ export default function CheckoutForm({
             <li key={`${l.slug}-${l.service}`}>
               <span>
                 {l.quantity}× {l.title}
-                <span className={styles.service}>{SERVICE_LABEL[l.service]}{l.discount > 0 && ` · ${SECOND_KEY_PERCENT}% korting op de tweede sleutel`}</span>
+                <span className={styles.service}>{SERVICE_LABEL[l.service]}{l.discount > 0 && ` · ${SECOND_KEY_PERCENT}% korting op de tweede`}</span>
               </span>
               <span className={styles.amount}>{formatPrice(l.lineTotal)}</span>
             </li>

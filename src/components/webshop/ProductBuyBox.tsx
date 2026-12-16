@@ -13,7 +13,7 @@ import {
   type ServiceOption,
 } from '@/lib/cart';
 import Link from 'next/link';
-import { SECOND_KEY_PERCENT, offersSecondKey, secondKeyDiscount } from '@/lib/services';
+import { SECOND_KEY_PERCENT, offersSecondKey, secondKeyDiscount, secondNoun } from '@/lib/services';
 import { SITE_CONFIG, WHATSAPP_URL } from '@/config/site.config';
 import styles from './ProductBuyBox.module.css';
 
@@ -112,9 +112,9 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
       {/* The crossed-out amount is today's price twice: what two separate keys cost. */}
       {twoKeys && (
         <button type="button" className={styles.set} onClick={() => window.dispatchEvent(new CustomEvent(BUY_EVENT, { detail: { second: true } }))}>
-          <span className={styles.setTag}>−{SECOND_KEY_PERCENT}% op de 2e sleutel</span>
+          <span className={styles.setTag}>−{SECOND_KEY_PERCENT}% op de 2e {secondNoun(category).one}</span>
           <span className={styles.setRow}>
-            <span className={styles.setName}>2 sleutels</span>
+            <span className={styles.setName}>2 {secondNoun(category).many}</span>
             <s>{formatPrice(price * 2)}</s>
             <b>{formatPrice(price * 2 - twoKeysSaved)}</b>
             <span className={styles.setSaved}>U bespaart {formatPrice(twoKeysSaved)}</span>

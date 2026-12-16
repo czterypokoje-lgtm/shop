@@ -6,7 +6,7 @@ import { withBase } from '@/lib/base';
 import { BUY_EVENT, addBundle, bundlePrice, readCart, removeBundle, servicesFor, type Bundle, type Extra } from '@/lib/cart';
 import { formatPrice } from '@/lib/money';
 import { CORE_PROVINCES } from '@/lib/serviceArea';
-import { SERVICE_NEEDS, offersSecondKey, secondKeyDiscount } from '@/lib/services';
+import { SERVICE_NEEDS, offersSecondKey, secondKeyDiscount, secondNoun } from '@/lib/services';
 import type { CartProduct } from '@/lib/shopCatalog';
 import CartView from './CartView';
 import CheckoutForm from './CheckoutForm';
@@ -176,6 +176,7 @@ export default function BuyPanel({ slug, title, image, price, category, brand, s
               pouch={pouch}
               secondPrice={second ? Math.round((price - secondSaved) * 100) / 100 : null}
               secondSaved={secondSaved}
+              noun={secondNoun(category)}
               choice={choice}
               onChange={setChoice}
               techNote={`In ${CORE_PROVINCES}; elders in Nederland op afspraak.`}
