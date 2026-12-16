@@ -128,12 +128,12 @@ export default function KeyChooser({ services, battery, pouch, secondPrice, seco
       )}
       {battery && (
         <Step
-          title="Batterij"
-          question="De juiste batterij erbij?"
+          title="Batterijen"
+          question="De juiste batterijen erbij?"
           options={[
-            { label: 'Zonder batterij', icon: icons.none },
+            { label: 'Zonder batterijen', icon: icons.none },
             // eslint-disable-next-line @next/next/no-img-element
-            { label: 'Met extra batterij', icon: <img src={battery.image} alt="" width={40} height={40} />, fee: battery.price },
+            { label: 'Met 10 batterijen', icon: <img src={battery.image} alt="" width={40} height={40} />, fee: battery.price },
           ]}
           value={choice.battery}
           onChange={(b) => set({ battery: b })}

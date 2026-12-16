@@ -129,7 +129,7 @@ export function productAnswer(p: ShopProduct, batteryTitle?: string | null): Pro
       a: `Ja. Met "Monteur aan huis" (${formatPrice(SERVICE_SURCHARGE.mobile_tech)}) komt een monteur langs om de sleutel te frezen en in te leren.`,
     });
   }
-  if (batteryTitle) faq.push({ q: 'Welke batterij zit erin?', a: `${batteryTitle}. U kunt hem bij deze sleutel meebestellen.` });
+  if (batteryTitle) faq.push({ q: 'Welke batterij zit erin?', a: `${batteryTitle.replace(/, 10 stuks$/, '')}. U kunt ze per 10 stuks bij deze sleutel meebestellen.` });
   if (freq) faq.push({ q: 'Op welke frequentie werkt deze sleutel?', a: `${freq}. De frequentie moet overeenkomen met die van uw auto; die van uw huidige sleutel staat vaak op de printplaat.` });
   if (price) {
     faq.push({

@@ -8,7 +8,7 @@ import Link from 'next/link';
 export default function BatteryLink() {
   return (
     <div style={{ border: '1px solid #e2e8f0', borderRadius: 8, padding: '1rem 1.25rem', display: 'flex', flexWrap: 'wrap', gap: '.5rem 1rem', alignItems: 'center' }}>
-      <span style={{ fontSize: '.92rem', color: '#334155' }}>Batterij los nodig? Wij hebben alle knoopcellen op voorraad.</span>
+      <span style={{ fontSize: '.92rem', color: '#334155' }}>Batterijen nodig? Wij verkopen knoopcellen per 10 stuks.</span>
       <Link href="/categorie/batterijen" style={{ color: 'var(--shop-accent)', fontWeight: 700, textDecoration: 'none', fontSize: '.92rem' }}>
         Bekijk batterijen →
       </Link>

@@ -50,6 +50,7 @@ export interface FeedItem {
   brand: string | null;
   mpn: string | null;
   identifierExists: 'no' | null;
+  multipack: string | null;
   productType: string | null;
   customLabel0: string | null;
   customLabel1: string | null;
@@ -180,6 +181,8 @@ export function feedItem(p: ShopFeedProduct, ambiguous: Set<string>): FeedItem {
     brand,
     mpn: makerPartNumber(p),
     identifierExists: brand ? null : 'no',
+    // We make the packs ourselves; Google wants the number said.
+    multipack: p.category === 'batterijen' ? p.titleNl.match(/, (\d+) (?:stuks|verpakkingen)$/)?.[1] ?? null : null,
     productType: p.category ? CATEGORY_NAME[p.category] ?? p.category : null,
     customLabel0: p.category,
     customLabel1: p.makes[0] ?? null,
@@ -222,6 +225,7 @@ export function renderItem(i: FeedItem): string {
     tag('availability', 'in_stock'),
     tag('price', i.price),
     tag('condition', 'new'),
+    tag('multipack', i.multipack),
     tag('brand', i.brand),
     tag('mpn', i.mpn),
     tag('identifier_exists', i.identifierExists),
