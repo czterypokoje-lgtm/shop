@@ -55,6 +55,11 @@ export function productAnswer(p: ShopProduct, batteryTitle?: string | null): Pro
       programming = 'U zet de printplaat, de batterij en de transponder van uw oude sleutel over. Omdat u uw eigen elektronica houdt, hoeft de auto de sleutel niet opnieuw te leren.';
       break;
     case 'afstandsbedieningen':
+      if (spec(p, 'Transponder') === 'niet meegeleverd') {
+        what = `Afstandsbediening${knoppen}${forCar}${freq ? `, ${freq}` : ''}, zonder transponderchip.`;
+        programming = 'Er zit geen transponderchip in deze sleutel. Zonder chip start de auto niet: zet de chip uit uw oude sleutel over of laat een nieuwe aanleren. De afstandsbediening zelf moet ook worden gefreesd en ingeleerd.';
+        break;
+      }
       what = `Complete afstandsbediening${knoppen}${forCar}${freq ? `, ${freq}` : ''}${chip ? `, transponder ${chip}` : ''}.`;
       programming = 'Een nieuwe afstandsbediening moet worden gefreesd en met diagnoseapparatuur aan de auto worden ingeleerd. Zonder inleren opent en start hij de auto niet.';
       break;

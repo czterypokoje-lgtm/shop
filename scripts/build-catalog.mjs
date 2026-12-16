@@ -28,6 +28,7 @@ import {
   crossReferences,
   cuttingTools,
   dutchTitle,
+  comesWithoutChip,
   descriptionHtml,
   directAnswer,
   metaDescription,
@@ -239,7 +240,8 @@ const costOf = (price) => {
 
 const SPEC_LABELS = [
   ['Frequentie', (p) => tidyFrequency(p.frequency)],
-  ['Transponder', (p) => chipOf(p)],
+  // "Transponder: ohne" on a remote has to be said: without a chip the car does not start.
+  ['Transponder', (p) => chipOf(p) ?? (comesWithoutChip(p) && ['afstandsbedieningen', 'smart-keys'].includes(classification.filed[p.slug]?.category) ? 'niet meegeleverd' : null)],
   ['Aantal knoppen', (p) => buttonLabel(p.buttons) ?? buttonsOf(p)?.toString() ?? null],
   ['Sleutelbaard', (p) => tidyBlade(p.blade)],
   ['Sleutelrohling', (p) => p.blank],
