@@ -1,4 +1,5 @@
 import { SITE_CONFIG } from '@/config/site.config';
+import { readCompany } from '@/lib/company';
 import { SERVICE_LABEL, SERVICE_NEEDS, type ServiceOption } from '@/lib/services';
 import { renderEmail } from '@/lib/mailHtml';
 
@@ -156,7 +157,10 @@ export function orderConfirmation(order: {
   invoiceNumber?: string | null;
   /** Downloads the pdf (…/factuur/pdf). */
   invoiceUrl?: string | null;
+  /** Only read for the company name; the rest of it is the office's. */
+  internal_note?: string | null;
 }): Mail {
+  const company = readCompany(order.internal_note);
   const lines = order.items
     .map((i) => `  ${i.quantity}× ${i.title}${serviceNote(i)} — ${euro(i.lineTotal)}`)
     .join('\n');
@@ -174,7 +178,8 @@ Totaal betaald: ${euro(order.total_inc)} (incl. btw)
 Waarvan btw (21%): ${euro(order.total_inc - order.total_inc / 1.21)}
 ${order.invoiceNumber ? `\nFactuurnummer: ${order.invoiceNumber}${order.invoiceUrl ? `\nFactuur downloaden (pdf): ${order.invoiceUrl}` : ''}\n` : ''}${order.statusUrl ? `\nUw bestelling volgen: ${order.statusUrl}\n` : ''}
 Bezorgadres:
-${order.name}
+${company ? `${company.name}
+t.a.v. ` : ''}${order.name}
 ${order.street}
 ${order.postcode} ${order.city}
 
@@ -228,7 +233,7 @@ Datum:`;
       order.needs_technician ? 'Monteurbezoek: wij bellen u binnen één werkdag om een tijd af te spreken. Houd uw kenteken en een legitimatiebewijs bij de hand.' : null,
       oldKeyExpected(order.items) ? oldKeyInstructions(order.order_number) : null,
       !order.needs_technician && !oldKeyExpected(order.items) ? 'Uw bestelling is binnen 3 tot 5 werkdagen bij u. U ontvangt een bericht met track & trace zodra het pakket onderweg is.' : null,
-      `Bezorgadres: ${order.name}, ${order.street}, ${order.postcode} ${order.city}`,
+      `Bezorgadres: ${company ? `${company.name}, t.a.v. ` : ''}${order.name}, ${order.street}, ${order.postcode} ${order.city}`,
     ].filter(Boolean).join('\n\n'),
     after: [
       ...(order.invoiceUrl ? [`Uw factuur downloaden (pdf): ${order.invoiceUrl}`] : []),
@@ -261,12 +266,14 @@ export function orderNotification(order: {
   source?: string | null;
 }): Mail {
   const oldKey = oldKeyExpected(order.items);
+  const company = readCompany(order.internal_note);
   const text = `Nieuwe betaalde bestelling: ${order.order_number}
 
 ${order.items.map((i) => `  ${i.quantity}× ${i.title}${serviceNote(i)}${i.supplierCode ? `  → bestellen als ${i.supplierCode}` : ''}`).join('\n')}
 
 Totaal: ${euro(order.total_inc)}
-Klant: ${order.name} — ${order.email}${order.phone ? ` — ${order.phone}` : ''}
+${company ? `Bedrijf: ${company.name} — KvK ${company.kvk}${company.btw ? ` — Btw ${company.btw}` : ''}${company.reference ? ` — Referentie ${company.reference}` : ''}
+` : ''}Klant: ${order.name} — ${order.email}${order.phone ? ` — ${order.phone}` : ''}
 Bezorging: ${order.postcode} ${order.city}${order.kenteken ? `\nKenteken: ${order.kenteken}` : ''}${order.source ? `\nBron: ${order.source}` : ''}
 ${order.needs_technician ? 'MONTEURBEZOEK — bel de klant binnen één werkdag.' : ''}${oldKey ? `\nOUDE SLEUTEL OPSTUREN — ${sendInAddress() ? 'adres staat in de bevestiging aan de klant.' : 'mail de klant binnen één werkdag het verzendadres.'}` : ''}${order.internal_note?.includes('Sleutelcode:') ? '\nSleutelcode opgegeven: zie het CRM.' : ''}
 

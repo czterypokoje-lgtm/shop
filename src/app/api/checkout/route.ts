@@ -22,6 +22,7 @@ import {
 } from '@/lib/services';
 import { inCoreArea } from '@/lib/serviceArea';
 import { isB2B } from '@/lib/b2b';
+import { companyNote, parseCompany } from '@/lib/company';
 import { rateLimit, rateLimitConfigured, getClientIp, tooManyRequests } from '@/lib/rateLimit';
 import { consentColumns } from '@/lib/marketing/consent';
 import { recordOrderConsent } from '@/lib/marketing/store';
@@ -63,7 +64,8 @@ const SERVICES = SERVICE_OPTIONS;
 
 const clean = (v: unknown, max: number): string | null => {
   if (typeof v !== 'string') return null;
-  const t = v.trim();
+  // No line breaks: a key code could otherwise add its own "Zakelijk:" line to the order note.
+  const t = v.replace(/\p{Cc}+/gu, ' ').trim();
   return t ? t.slice(0, max) : null;
 };
 
@@ -136,7 +138,7 @@ export async function POST(request: Request) {
   }
 
   const items: {
-    slug: string; sku: string; supplierCode: string | null; title: string; quantity: number;
+    slug: string; stockSlug: string; sku: string; supplierCode: string | null; title: string; quantity: number;
     service: ServiceOption; unitPrice: number; surcharge: number; discount: number; lineTotal: number;
     /** €5 welcome code, already taken off lineTotal. */
     coupon?: number;
@@ -194,6 +196,8 @@ export async function POST(request: Request) {
 
     items.push({
       slug,
+      // product_overrides, where the counted stock lives, is keyed by the supplier's slug, not by the one in our address.
+      stockSlug: product.supplierSlug ?? product.slug,
       sku: product.id,
       // What the office orders at the supplier; stays in the order record, never shown to the customer.
       supplierCode: product.supplierCode ?? null,
@@ -233,6 +237,8 @@ export async function POST(request: Request) {
   if (!EMAIL.test(email)) {
     return refuse(400, 'bad_email', 'Controleer uw e-mailadres');
   }
+  const company = parseCompany(body.business, country);
+  if (typeof company === 'string') return refuse(400, 'bad_company', company);
 
   /* ── the discount code, then the totals ── */
 
@@ -345,6 +351,7 @@ export async function POST(request: Request) {
           needs_technician: needsTechnician,
           // A key code can cut a key for this car, so it stays in the CRM: never in mail, Slack or the logs.
           internal_note: [
+            company && companyNote(company),
             byAppointment && 'Monteur buiten vast werkgebied: op afspraak. Klant bellen om een datum te plannen.',
             keyCode && `Sleutelcode: ${keyCode}`,
           ].filter(Boolean).join('\n') || null,

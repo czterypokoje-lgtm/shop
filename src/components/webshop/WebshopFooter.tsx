@@ -33,6 +33,7 @@ const Logo = ({ id, label }: { id: string; label: string }) => (
 
 const SERVICE: [string, string][] = [
   ['/bestellen', 'Hoe bestellen'],
+  ['/reparatie', 'Sleutel laten repareren'],
   ['/betaalmethoden', 'Betaalmethoden'],
   ['/verzending-en-retour', 'Verzending & levertijd'],
   ['/bestelling-volgen', 'Bestelling volgen'],

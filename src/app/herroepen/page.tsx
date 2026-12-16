@@ -24,7 +24,7 @@ export default async function WithdrawPage({ searchParams }: { searchParams: Pro
         <div role="status" style={{ background: '#edf7ee', border: '1px solid #b7dfb9', borderRadius: 'var(--shop-radius)', padding: '1rem 1.1rem' }}>
           <p style={{ margin: '0 0 .5rem' }}><strong>Uw herroeping is ontvangen op {okAt}.</strong></p>
           <p style={{ margin: 0 }}>
-            {sp.mail === '0' ? 'De bevestigingsmail kon niet worden verstuurd; wij nemen contact met u op. Bewaar deze pagina als bewijs.' : 'De ontvangstbevestiging is naar uw e-mailadres gestuurd.'}{' '}
+            {sp.mail === 'max' ? 'Wij hebben uw herroeping ontvangen. Naar dit e-mailadres zijn vandaag al meerdere bevestigingen gestuurd, daarom volgt nu geen nieuwe e-mail. Bewaar deze pagina als bewijs.' : sp.mail === '0' ? 'De bevestigingsmail kon niet worden verstuurd; wij nemen contact met u op. Bewaar deze pagina als bewijs.' : 'De ontvangstbevestiging is naar uw e-mailadres gestuurd.'}{' '}
             Stuur het artikel binnen 14 dagen naar {SITE_CONFIG.fullName}, {SITE_CONFIG.address.street}, {SITE_CONFIG.address.postal} {SITE_CONFIG.address.city}, met uw bestelnummer. Wij betalen binnen 14 dagen terug zodra het artikel binnen is.
           </p>
         </div>

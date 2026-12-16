@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { addToCart } from '@/lib/cart';
+import { addToCart, type ServiceOption } from '@/lib/cart';
 
 /**
  * "In winkelmand" straight from a list.
@@ -17,6 +17,8 @@ export default function AddToCartButton({
   price,
   disabled = false,
   variant = 'solid',
+  service = 'product_only',
+  label = 'In winkelmand',
 }: {
   slug: string;
   /** For analytics only: without it GA4 shows the slug where every other event shows the title. */
@@ -25,6 +27,9 @@ export default function AddToCartButton({
   disabled?: boolean;
   /** `solid` is the primary action; `outline` sits next to another button. */
   variant?: 'solid' | 'outline';
+  /** Sold together with the article; the button label must then name it. */
+  service?: ServiceOption;
+  label?: string;
 }) {
   const [added, setAdded] = useState(false);
   // Stays once something was added: the label flips back, the way to the basket should not.
@@ -35,7 +40,7 @@ export default function AddToCartButton({
 
   const handleClick = () => {
     if (disabled) return;
-    addToCart(slug, 'product_only', { name, price });
+    addToCart(slug, service, { name, price });
     setAdded(true);
     setInCart(true);
     timer.current = window.setTimeout(() => setAdded(false), 2200);
@@ -63,7 +68,7 @@ export default function AddToCartButton({
         minHeight: 44,
       }}
     >
-      {disabled ? 'Uitverkocht' : added ? 'Toegevoegd ✓' : 'In winkelmand'}
+      {disabled ? 'Uitverkocht' : added ? 'Toegevoegd ✓' : label}
     </button>
     {inCart && (
       <Link href="/winkelmand" style={{ display: 'block', marginTop: '0.5rem', fontWeight: 700, fontSize: '0.9rem', color: '#15803d', textDecoration: 'underline', textAlign: 'center' }}>

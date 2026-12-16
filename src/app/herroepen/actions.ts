@@ -1,5 +1,6 @@
 'use server';
 
+import { createHash } from 'crypto';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { reviewsDb } from '@/lib/reviews';
@@ -42,7 +43,9 @@ export async function withdraw(formData: FormData) {
   }
 
   const w = { orderNumber, name, email, items, reason, receivedAt, matched };
-  const [ack] = await Promise.all([sendMail(withdrawalReceived(w)), sendMail(withdrawalNotice(w))]);
-  if (!ack) console.error('Withdrawal receipt could not be mailed', orderNumber);
-  redirect(`/herroepen?ok=${encodeURIComponent(receivedAt.toISOString())}${ack ? '' : '&mail=0'}`);
+  // A receipt always goes to the customer of the order. Any other address gets three a day, so this form cannot fill a stranger's inbox.
+  const mayMail = matched || (await rateLimit(`withdraw-mail:${createHash('sha256').update(email.toLowerCase()).digest('hex')}`, 3, 86400)).ok;
+  const [ack] = await Promise.all([mayMail && sendMail(withdrawalReceived(w)), sendMail(withdrawalNotice(w))]);
+  if (mayMail && !ack) console.error('Withdrawal receipt could not be mailed', orderNumber);
+  redirect(`/herroepen?ok=${encodeURIComponent(receivedAt.toISOString())}${ack ? '' : mayMail ? '&mail=0' : '&mail=max'}`);
 }

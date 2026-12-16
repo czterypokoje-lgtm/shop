@@ -28,7 +28,7 @@ export default function BusinessPage() {
       <ol className={s.steps}>
         <li><b>Stuur uw bedrijfsgegevens</b>Bedrijfsnaam, KvK-nummer, contactpersoon en wat u ongeveer bestelt, naar {SITE_CONFIG.email}.</li>
         <li><b>Wij nemen contact op</b>Uw vaste contactpersoon belt of mailt u zo snel mogelijk.</li>
-        <li><b>Bestellen</b>Via de webshop, of stuur uw lijst per e-mail of WhatsApp en ontvang een offerte.</li>
+        <li><b>Bestellen</b>Via de webshop: vink bij het afrekenen “Ik bestel als bedrijf” aan en vul uw bedrijfsnaam en KvK-nummer in. Of stuur uw lijst per e-mail of WhatsApp en ontvang een offerte.</li>
       </ol>
       <p className={s.tip}><strong>Vakhandel: </strong>programmeerapparatuur, frezen, sleutelmachines en werkplaatsbenodigdheden vindt u onder <Link href="/categorie/accessoires">Vakhandel</Link>.</p>
       <p>

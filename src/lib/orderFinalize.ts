@@ -12,6 +12,8 @@ import { SITE_CONFIG } from '@/config/site.config';
 
 export interface OrderLine {
   slug?: string;
+  /** Key of the stock row; orders from before 16 Dec 2026 do not have it. */
+  stockSlug?: string;
   sku?: string;
   title: string;
   quantity: number;
@@ -111,7 +113,7 @@ export async function finalizeOrder(
       .filter((l) => l.slug && l.quantity > 0)
       .map((l) =>
         supabase
-          .rpc('decrement_product_stock', { p_slug: l.slug, p_qty: l.quantity })
+          .rpc('decrement_product_stock', { p_slug: l.stockSlug ?? l.slug, p_qty: l.quantity })
           .then(({ error: rpcError }) => {
             if (rpcError) console.error('Stock decrement failed', l.slug, l.quantity, rpcError);
           })

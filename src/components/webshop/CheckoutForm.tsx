@@ -113,6 +113,7 @@ export default function CheckoutForm({
   // A 409 is about the basket, not the form: the way out is on another page.
   const [basketError, setBasketError] = useState(false);
   const [honeypot, setHoneypot] = useState('');
+  const [business, setBusiness] = useState(false);
   const [postcode, setPostcode] = useState('');
   const [housenumber, setHousenumber] = useState('');
   const [street, setStreet] = useState('');
@@ -162,6 +163,7 @@ export default function CheckoutForm({
         body: JSON.stringify({
           lines,
           company: honeypot,
+          business: business ? { name: fd.get('companyName'), kvk: fd.get('companyKvk'), btw: fd.get('companyBtw'), reference: fd.get('companyReference') } : undefined,
           coupon: couponOn ? applied?.code : undefined,
           // true only when ticked; the server stores consent for nothing else (src/lib/marketing/consent.ts).
           marketingConsent: fd.get('marketingConsent') === 'yes',
@@ -238,6 +240,21 @@ export default function CheckoutForm({
         <label><span className={styles.label}>E-mailadres *</span><input name="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={styles.field} /></label>
         <label><span className={styles.label}>{needsTechnician ? 'Telefoonnummer * (de monteur belt u hierop)' : 'Telefoonnummer'}</span><input name="phone" type="tel" required={needsTechnician} autoComplete="tel" className={styles.field} /></label>
 
+        <label className={styles.consent}>
+          <input type="checkbox" checked={business} onChange={(e) => setBusiness(e.target.checked)} />
+          <span>Ik bestel als bedrijf (factuur op bedrijfsnaam)</span>
+        </label>
+        {business && (
+          <>
+            <label><span className={styles.label}>Bedrijfsnaam *</span><input name="companyName" required maxLength={120} autoComplete="organization" className={styles.field} /></label>
+            <div className={styles.pair}>
+              <label><span className={styles.label}>{country === 'BE' ? 'Ondernemingsnummer *' : 'KvK-nummer *'}</span><input name="companyKvk" required maxLength={20} autoComplete="off" inputMode="numeric" placeholder={country === 'BE' ? '0123.456.789' : '12345678'} className={styles.field} /></label>
+              <label><span className={styles.label}>Btw-nummer</span><input name="companyBtw" maxLength={20} autoComplete="off" autoCapitalize="characters" placeholder={country === 'BE' ? 'BE0123456789' : 'NL123456789B01'} className={styles.field} /></label>
+            </div>
+            <label><span className={styles.label}>Uw referentie (komt op de factuur)</span><input name="companyReference" maxLength={60} autoComplete="off" className={styles.field} /></label>
+          </>
+        )}
+
         <label><span className={styles.label}>Land *</span>
           <select name="country" autoComplete="country" value={country} onChange={(e) => setCountry(e.target.value === 'BE' ? 'BE' : 'NL')} className={styles.field}>
             <option value="NL">Nederland</option>
@@ -297,9 +314,9 @@ export default function CheckoutForm({
           </div>
         )}
 
-        {/* Honeypot — hidden from people, tempting to bots. */}
+        {/* Honeypot — hidden from people, tempting to bots. Not called "company": a browser fills that in by itself and the order would be dropped. */}
         <input
-          type="text" name="company" value={honeypot} tabIndex={-1} autoComplete="off" aria-hidden="true"
+          type="text" name="website" value={honeypot} tabIndex={-1} autoComplete="off" aria-hidden="true"
           onChange={(e) => setHoneypot(e.target.value)}
           className={styles.honeypot}
         />

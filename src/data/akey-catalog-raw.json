@@ -21054,8 +21054,8 @@
    "mpn": null,
    "gtin": null,
    "price": 333.2,
-   "availability": "InStock",
-   "stockLabel": "Knapper Lagerbestand",
+   "availability": "OutOfStock",
+   "stockLabel": "Ausverkauft",
    "breadcrumb": [
     {
      "name": "Codiergeräte",
@@ -38162,8 +38162,8 @@
    "mpn": null,
    "gtin": null,
    "price": 17.73,
-   "availability": "InStock",
-   "stockLabel": "Sofort verfügbar",
+   "availability": "OutOfStock",
+   "stockLabel": "Ausverkauft",
    "breadcrumb": [
     {
      "name": "Autoschlüssel",
@@ -181158,8 +181158,8 @@
    "mpn": null,
    "gtin": null,
    "price": 17.73,
-   "availability": "InStock",
-   "stockLabel": "Sofort verfügbar",
+   "availability": "OutOfStock",
+   "stockLabel": "Ausverkauft",
    "breadcrumb": [
     {
      "name": "Autoschlüssel",
@@ -185918,8 +185918,8 @@
    "mpn": null,
    "gtin": null,
    "price": 1.07,
-   "availability": "InStock",
-   "stockLabel": "Sofort verfügbar",
+   "availability": "OutOfStock",
+   "stockLabel": "Ausverkauft",
    "breadcrumb": [
     {
      "name": "Schlüssel",

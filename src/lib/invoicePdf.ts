@@ -15,7 +15,7 @@ export interface PdfInvoice {
   issueDate: string;
   orderNumber: string;
   biller: { name: string; website: string; street: string; postcode: string; city: string; kvk: string | null; btw: string | null; email: string | null; phone: string | null };
-  client: { name: string; street: string; postcode: string; city: string };
+  client: { name: string; street: string; postcode: string; city: string; kvk?: string | null; btw?: string | null };
   lines: { description: string; quantity: number; unitPrice: number; vatRate: number }[];
   subtotal: number;
   vat: number;
@@ -155,7 +155,7 @@ export function invoicePdf(inv: PdfInvoice): Buffer {
   c.text(M, c.y, 'Factuur aan', { size: 9, color: GREY });
   c.y -= 14;
   for (const s of wrap(inv.client.name, 10.5, true, 240)) { c.text(M, c.y, s, { size: 10.5, bold: true }); c.y -= 13.5; }
-  for (const s of [...wrap(inv.client.street, 10, false, 240), `${inv.client.postcode} ${inv.client.city}`]) { c.text(M, c.y, s); c.y -= 13.5; }
+  for (const s of [...wrap(inv.client.street, 10, false, 240), `${inv.client.postcode} ${inv.client.city}`, ...(inv.client.kvk ? [`KvK ${inv.client.kvk}`] : []), ...(inv.client.btw ? [`Btw-id ${inv.client.btw}`] : [])]) { c.text(M, c.y, s); c.y -= 13.5; }
 
   [['Factuurnummer', inv.invoiceNumber], ['Factuurdatum', date(inv.issueDate)], ['Bestelnummer', inv.orderNumber]].forEach(([k, v], i) => {
     c.text(330, top - i * 15, k, { color: GREY });

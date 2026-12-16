@@ -5,8 +5,9 @@ import { supabaseKnowledge } from '@/lib/chat/knowledge';
 import { GET as kentekenLookup } from '@/app/api/kenteken/route';
 import { callAnthropic } from '@/lib/chat/anthropic';
 import { createChatHandler } from '@/lib/chat/handler';
-import { IP_LIMIT_PER_MINUTE, createIpLimiter, createSpendGuard, monthlyTokenLimit } from '@/lib/chat/guards';
+import { IP_LIMIT_PER_MINUTE, chatEnabled, createIpLimiter, createSpendGuard, monthlyTokenLimit } from '@/lib/chat/guards';
 import type { PlateResult, ToolDeps } from '@/lib/chat/tools';
+import { getClientIp, rateLimit, tooManyRequests } from '@/lib/rateLimit';
 
 /*
  * POST /api/chat: the webshop chat agent, version 1.
@@ -47,7 +48,7 @@ function depsFor(ip: string): ToolDeps {
   };
 }
 
-export const POST = createChatHandler({
+const handle = createChatHandler({
   env: () => process.env,
   ipAllowed: createIpLimiter(IP_LIMIT_PER_MINUTE, 60_000),
   spend: createSpendGuard(monthlyTokenLimit(process.env)),
@@ -58,3 +59,22 @@ export const POST = createChatHandler({
   store: supabaseStore(process.env),
   defer: (work) => after(work),
 });
+
+/*
+ * The limits inside the handler live in the memory of one server instance, so
+ * they start at zero on every new one. These are shared by all instances: per
+ * visitor per hour and per day, and for the whole shop per day, because every
+ * message costs money. One visitor alone can never use up the day of the shop.
+ */
+export async function POST(request: Request): Promise<Response> {
+  if (chatEnabled(process.env)) {
+    const ip = getClientIp(request);
+    if (!(await rateLimit(`chat:${ip}`, 60, 3600)).ok) return tooManyRequests(3600);
+    if (!(await rateLimit(`chat-day:${ip}`, 200, 86400)).ok) return tooManyRequests(86400);
+    if (!(await rateLimit('chat:all', 1500, 86400)).ok) {
+      console.error('Chat stopped for today: 1500 messages');
+      return tooManyRequests(86400);
+    }
+  }
+  return handle(request);
+}

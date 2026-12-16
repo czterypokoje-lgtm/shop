@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { orderTokenValid } from '@/lib/reviewToken';
 import { reviewsDb } from '@/lib/reviews';
 import { createInvoice } from '@/lib/invoice';
+import { splitInvoiceNotes } from '@/lib/company';
 import { SITE_CONFIG } from '@/config/site.config';
 import { BASE } from '@/lib/base';
 
@@ -26,7 +27,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ order:
   if (!db) notFound();
   const { data: o } = await db
     .from('orders')
-    .select('id, order_number, status, name, email, phone, street, postcode, city, items, total_inc, shipping_cost, mollie_payment_id, paid_at, invoice_id')
+    .select('id, order_number, status, name, email, phone, street, postcode, city, items, total_inc, shipping_cost, mollie_payment_id, paid_at, invoice_id, internal_note')
     .eq('id', orderId)
     .maybeSingle();
   if (!o || !PAID.includes(o.status)) notFound();
@@ -39,6 +40,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ order:
     db.from('sales_invoice_lines').select('description, quantity, unit_price, vat_rate').eq('invoice_id', invoiceId).order('line_no'),
   ]);
   if (!inv) notFound();
+  const { kvk, notes } = splitInvoiceNotes(inv.notes);
 
   const th: React.CSSProperties = { textAlign: 'left', borderBottom: '2px solid #0f172a', padding: '.4rem 0', fontSize: '.85em', verticalAlign: 'bottom' };
   const td: React.CSSProperties = { padding: '.45rem 0', borderBottom: '1px solid #e5e7eb', verticalAlign: 'top' };
@@ -64,7 +66,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ order:
           KvK {inv.biller_kvk}{inv.biller_btw ? <><br />Btw-id {inv.biller_btw}</> : null}<br />{inv.biller_email}
         </div>
       </div>
-      <p style={{ fontSize: '.9rem', margin: '0 0 1.5rem' }}><b>Factuur aan</b><br />{inv.client_name}<br />{inv.client_street}<br />{inv.client_postcode} {inv.client_city}</p>
+      <p style={{ fontSize: '.9rem', margin: '0 0 1.5rem' }}><b>Factuur aan</b><br />{inv.client_name}<br />{inv.client_street}<br />{inv.client_postcode} {inv.client_city}{kvk ? <><br />KvK {kvk}</> : null}{inv.client_btw ? <><br />Btw-id {inv.client_btw}</> : null}</p>
       <table className="factuur-regels" style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '1rem' }}>
         <thead><tr><th style={th}>Omschrijving</th><th style={numHead}>Aantal</th><th style={numHead}>Prijs excl. btw</th><th style={numHead}>Btw</th><th style={numHead}>Bedrag excl. btw</th></tr></thead>
         <tbody>
@@ -81,7 +83,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ order:
         </tbody>
       </table>
       <p style={{ marginTop: '1.5rem', fontSize: '.9rem' }}><b>Voldaan</b>{inv.paid_at ? ` op ${DATE.format(new Date(inv.paid_at))}` : ''} via {SITE_CONFIG.name} webshop (Mollie). Er hoeft niets meer betaald te worden.</p>
-      <p style={{ fontSize: '.8rem', color: '#64748b' }}>{inv.notes}</p>
+      <p style={{ fontSize: '.8rem', color: '#64748b' }}>{notes}</p>
     </div>
   );
 }

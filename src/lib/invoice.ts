@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { SITE_CONFIG } from '@/config/site.config';
 import { VAT_RATE } from '@/lib/money';
+import { invoiceNote, readCompany } from '@/lib/company';
 import { SERVICE_LABEL, type ServiceOption } from '@/lib/services';
 
 /**
@@ -81,6 +82,8 @@ export interface InvoiceOrder {
   items: InvoiceItem[];
   total_inc: number;
   shipping_cost: number;
+  /** Holds the company details of a business order (src/lib/company.ts). */
+  internal_note?: string | null;
   mollie_payment_id?: string | null;
   paid_at?: string | null;
 }
@@ -97,6 +100,7 @@ export async function createInvoice(
 ): Promise<{ id: string; invoice_number: string } | null> {
   const lines = invoiceLines(order.items, Number(order.shipping_cost));
   const totals = invoiceTotals(lines, Number(order.total_inc));
+  const company = readCompany(order.internal_note);
   const paidAt = order.paid_at ?? new Date().toISOString();
 
   const { data: invoice, error } = await supabase
@@ -110,13 +114,14 @@ export async function createInvoice(
       biller_phone: SITE_CONFIG.phone,
       biller_kvk: SITE_CONFIG.kvk,
       biller_btw: SITE_CONFIG.btw || null,
-      client_name: order.name,
+      client_name: company?.name ?? order.name,
+      ...(company?.btw ? { client_btw: company.btw } : {}),
       client_street: order.street,
       client_postcode: order.postcode,
       client_city: order.city,
       client_email: order.email,
       client_phone: order.phone ?? null,
-      notes: `Webshopbestelling ${order.order_number}. Voldaan via Mollie${order.mollie_payment_id ? ` (${order.mollie_payment_id})` : ''}.`,
+      notes: `${company ? invoiceNote(company) : ''}Webshopbestelling ${order.order_number}. Voldaan via Mollie${order.mollie_payment_id ? ` (${order.mollie_payment_id})` : ''}.`,
       ...totals,
       status: 'betaald',
       paid_at: paidAt,

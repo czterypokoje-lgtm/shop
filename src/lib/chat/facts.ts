@@ -163,6 +163,7 @@ export function shopFacts(topic?: ShopFactTopic) {
     },
     payment: {
       methods: PAYMENT_METHOD_NAMES,
+      company: 'Bestellen als bedrijf kan: vink bij het afrekenen "Ik bestel als bedrijf" aan en vul bedrijfsnaam en KvK-nummer in (btw-nummer en eigen referentie mogen). De factuur komt op bedrijfsnaam.',
       provider: 'Mollie',
       notOffered: 'Klarna',
       vat: 'Alle prijzen in de webshop zijn inclusief 21% btw.',

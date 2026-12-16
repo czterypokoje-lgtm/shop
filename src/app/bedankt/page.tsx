@@ -10,7 +10,6 @@ import { formatPrice } from '@/lib/catalog';
 import { SERVICE_NEEDS, type ServiceOption } from '@/lib/services';
 import PaidEffects from './PaidEffects';
 import TrackView from '@/components/webshop/TrackView';
-import { orderToken } from '@/lib/reviewToken';
 import styles from './page.module.css';
 
 export const metadata: Metadata = {
@@ -47,8 +46,9 @@ function nextSteps(items: Line[]): string[] {
 /**
  * Mollie redirects here for every outcome. The status shown is read back from
  * Mollie itself, for display only — the order row is moved by the webhook.
- * The order number is random, so it does not let anyone page through orders;
- * nothing personal is shown.
+ * The order number is all this page asks for, and people share it (WhatsApp, a
+ * parcel label). So nothing personal is shown and there is no signed link to the
+ * order page with the address and the invoice: that link is in the e-mail.
  */
 async function lookup(orderNumber: string) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.storage_SUPABASE_URL;
@@ -140,7 +140,7 @@ export default async function ThankYouPage({
             {nextSteps(order.items).map((t) => <li key={t}>{t}</li>)}
           </ol>
           <p className={styles.text}>
-            {orderToken(order.id) && <><Link href={`/bestelling/${order.id}/${orderToken(order.id)}`}>Volg uw bestelling en download uw factuur</Link> · </>}
+            De link naar uw bestelling en factuur staat in de bevestigingsmail. Niet ontvangen? <Link href="/bestelling-volgen">Volg uw bestelling</Link> met uw bestelnummer en postcode.{' '}
             Vragen? <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">Stuur een WhatsApp</a>.
           </p>
           <PaidEffects
