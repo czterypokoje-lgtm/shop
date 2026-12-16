@@ -21314,8 +21314,8 @@
    "mpn": null,
    "gtin": null,
    "price": 70.21,
-   "availability": "InStock",
-   "stockLabel": "Knapper Lagerbestand",
+   "availability": "OutOfStock",
+   "stockLabel": "Ausverkauft",
    "breadcrumb": [
     {
      "name": "Autoschlüssel",
