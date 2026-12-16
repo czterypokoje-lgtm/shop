@@ -25,7 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...modelPages(products).map((m) => ({ url: `${base}/merk/${m.makeSlug}/${m.modelSlug}`, priority: 0.75 })),
     ...products.map((p) => ({
       url: `${base}/product/${p.urlSlug}`,
-      images: p.image ? [`${SITE_CONFIG.origin}${p.image}`] : undefined,
+      images: p.image ? [new URL(p.image, SITE_CONFIG.origin).href] : undefined,
       priority: 0.7,
     })),
   ];
