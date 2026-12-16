@@ -48,9 +48,11 @@
 
 button.primary, button.secondary { width: 100%; border: 0; font-family: inherit; font-size: 1rem; cursor: pointer; }
 button.secondary { background: none; min-height: 44px; font-size: .9rem; text-decoration: underline; }
-/* In the buy panel: one column, whatever the width of the screen behind it. */
-:global(.buy-panel) .grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-:global(.buy-panel) .summary { position: static; border: 0; padding: 0; }
+/* In the buy panel: one column, whatever the width of the screen behind it. The summary has no box of its own there:
+   a sticky button cannot leave its box, and with two articles in the basket it hung half below the screen. */
+:global(.buy-panel) .grid { display: block; }
+:global(.buy-panel) .lines { margin-bottom: 1rem; }
+:global(.buy-panel) .summary { display: contents; }
 :global(.buy-panel) .line { flex-wrap: wrap; }
 :global(.buy-panel) .lineTotal { width: 100%; text-align: right; }
 /* The way to the payment stays in reach while the basket above it is longer than the screen. */
