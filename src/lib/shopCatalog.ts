@@ -4,6 +4,7 @@ import { publicImage } from '@/lib/publicImage';
 import { withBase } from '@/lib/base';
 import { cache } from 'react';
 import { customerTitle } from '@/lib/keyType';
+import { replacesNumber } from '@/lib/partNumbers';
 import { createClient } from '@supabase/supabase-js';
 import {
   getProducts,
@@ -140,6 +141,8 @@ function merge(product: CatalogProduct, override: OverrideRow | undefined): Shop
   const tracked = override?.track_stock === true;
   const quantity = tracked ? Number(override!.stock_quantity) : null;
 
+  const original = replacesNumber(product);
+
   // The office's own title wins; otherwise the search words, then the feed's.
   const title = override?.title_override ?? customerTitle(product) ?? product.titleNl;
 
@@ -166,7 +169,8 @@ function merge(product: CatalogProduct, override: OverrideRow | undefined): Shop
     metaTitle: override?.meta_title_override ?? title,
     // Shown paths carry the base (/webshop) once the shop lives under the main site.
     image: ((u) => (u ? withBase(u) : null))(publicImage(override?.image_override) ?? product.image),
-    specs: product.specs ?? [],
+    // The Google feed names this number, so the page it links to does too.
+    specs: [...(product.specs ?? []), ...(original ? [['Vervangt onderdeelnummer', original] as [string, string]] : [])],
     /*
      * Gallery photos the office uploads come after the catalogue's own, never
      * instead of them: the first upload used to hide every catalogue photo.

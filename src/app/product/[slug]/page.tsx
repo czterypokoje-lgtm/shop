@@ -27,6 +27,7 @@ import { SITE_CONFIG } from '@/config/site.config';
 import { getShopProductBySlug } from '@/lib/shopCatalog';
 import { productAnswer } from '@/lib/answers';
 import { isConsumerProduct } from '@/lib/focus';
+import { makerPartNumber } from '@/lib/partNumbers';
 import ProductAnswers from '@/components/webshop/ProductAnswers';
 import { VideoSection, videoForCategory } from '@/components/webshop/ExplainerVideo';
 import { facetLabel, formatPrice, shippingFor } from '@/lib/catalog';
@@ -149,8 +150,8 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
     brand: entry.manufacturer
       ? { '@type': 'Brand', name: entry.manufacturer }
       : undefined,
-    // The supplier's article number, which is what a customer searches for.
-    mpn: entry.articleCode ?? undefined,
+    // The maker's own number only, the same as in the Google feed: our article code is the sku, not an mpn.
+    mpn: makerPartNumber(entry) ?? undefined,
     /*
      * What the part fits, as structured data rather than prose. No
      * vehicleModelDate: A-Key publishes no year ranges, and "0/9999" is not a

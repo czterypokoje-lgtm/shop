@@ -2,6 +2,7 @@ import { SITE_CONFIG } from '@/config/site.config';
 import { getProducts, type CatalogProduct } from '@/lib/catalog';
 import { isConsumerProduct } from '@/lib/focus';
 import { shippingFor } from '@/lib/money';
+import { bladeProfile, makerPartNumber, replacesNumber } from '@/lib/partNumbers';
 import type { ShopProduct } from '@/lib/shopCatalog';
 
 /*
@@ -20,9 +21,12 @@ import type { ShopProduct } from '@/lib/shopCatalog';
  *    (that is only allowed for a shop that makes the product or sells it as its
  *    own private label, and we do neither). A part with no known maker gets no
  *    brand at all: Google says "when in doubt don't provide a brand".
- *  - gtin / mpn: never sent. These parts have no GTIN, and our article number
- *    is the supplier's own code, not a manufacturer-assigned part number, which
- *    is the only thing Google accepts as mpn ("don't use a value you've created").
+ *  - gtin: never sent, these parts have none.
+ *  - mpn: only the maker's own model number (Xhorse XKHO02EN). Our article number
+ *    is not a manufacturer-assigned one ("don't use a value you've created"), and
+ *    the car maker's number belongs to the original part, not to ours.
+ *  - title / description: the number the part replaces and the blade profile, because
+ *    people search on them and Google matches on the title.
  *  - identifier_exists: "no" only for parts with no brand and no identifier, where we
  *    are certain there is nothing to submit. For a part with a known maker we do not
  *    claim that: the maker probably has a part number we simply do not hold, so the
@@ -32,7 +36,7 @@ import type { ShopProduct } from '@/lib/shopCatalog';
 export type ShopFeedProduct = Pick<
   ShopProduct,
   | 'id' | 'slug' | 'urlSlug' | 'titleNl' | 'descriptionNl' | 'category' | 'makes' | 'manufacturer'
-  | 'price' | 'image' | 'images' | 'cleanPhoto'
+  | 'price' | 'image' | 'images' | 'cleanPhoto' | 'articleCode' | 'supplierCode' | 'blade'
 >;
 
 export interface FeedItem {
@@ -44,6 +48,7 @@ export interface FeedItem {
   additionalImageLinks: string[];
   price: string;
   brand: string | null;
+  mpn: string | null;
   identifierExists: 'no' | null;
   productType: string | null;
   customLabel0: string | null;
@@ -129,18 +134,51 @@ export function skipReason(p: ShopFeedProduct): SkipReason | null {
   return null;
 }
 
+/**
+ * "… – 434 MHz (14R1VV)" → "… – 434 MHz – vervangt 1J0959753AH – HU66 (14R1VV)".
+ * At 150 characters something has to go: the replaced number is worth more to a searcher than
+ * the frequency and chip (both are in the description), the blade is left off when it does not fit.
+ */
+function feedTitle(p: ShopFeedProduct): string {
+  const code = p.titleNl.match(/\s*\([^()]*\)$/)?.[0] ?? '';
+  let title = p.titleNl.slice(0, p.titleNl.length - code.length);
+  const fits = (extra: string) => title.length + extra.length + code.length <= 150;
+
+  const original = replacesNumber(p);
+  if (original && !title.includes(original)) {
+    const extra = ` – vervangt ${original}`;
+    if (!fits(extra)) title = title.replace(/( – (\d+ MHz|ID\w+))+$/, '');
+    if (fits(extra)) title += extra;
+  }
+  const blade = bladeProfile(p);
+  if (blade && !title.includes(blade) && fits(` – ${blade}`)) title += ` – ${blade}`;
+  return `${title}${code}`.slice(0, 150);
+}
+
+function feedDescription(p: ShopFeedProduct): string {
+  const text = plain(p.descriptionNl);
+  const original = replacesNumber(p);
+  const blade = bladeProfile(p);
+  return [
+    original && `Vervangt onderdeelnummer ${original}. Dit is geen origineel onderdeel van de autofabrikant.`,
+    blade && !text.includes(blade) && `Sleutelbaard: ${blade}.`,
+    text,
+  ].filter(Boolean).join(' ').slice(0, 5000);
+}
+
 export function feedItem(p: ShopFeedProduct, ambiguous: Set<string>): FeedItem {
   const price = p.price!;
   const brand = p.manufacturer?.trim() || null;
   return {
     id: feedId(p, ambiguous),
-    title: p.titleNl.slice(0, 150),
-    description: plain(p.descriptionNl).slice(0, 5000),
+    title: feedTitle(p),
+    description: feedDescription(p),
     link: `${SITE_CONFIG.domain}/product/${p.urlSlug}`,
     imageLink: abs(p.image!),
     additionalImageLinks: p.images.filter((u) => u !== p.image).slice(0, 10).map(abs),
     price: `${price.toFixed(2)} EUR`,
     brand,
+    mpn: makerPartNumber(p),
     identifierExists: brand ? null : 'no',
     productType: p.category ? CATEGORY_NAME[p.category] ?? p.category : null,
     customLabel0: p.category,
@@ -185,6 +223,7 @@ export function renderItem(i: FeedItem): string {
     tag('price', i.price),
     tag('condition', 'new'),
     tag('brand', i.brand),
+    tag('mpn', i.mpn),
     tag('identifier_exists', i.identifierExists),
     tag('product_type', i.productType),
     tag('custom_label_0', i.customLabel0),

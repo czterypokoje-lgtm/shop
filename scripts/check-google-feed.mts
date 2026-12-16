@@ -32,6 +32,7 @@ const feed = await import('../src/lib/googleFeed.ts');
 const { getShopProducts } = await import('../src/lib/shopCatalog.ts');
 const { getProducts } = await import('../src/lib/catalog.ts');
 const { isConsumerProduct } = await import('../src/lib/focus.ts');
+const { replacesNumber } = await import('../src/lib/partNumbers.ts');
 const { SITE_CONFIG } = await import('../src/config/site.config.ts');
 
 let passed = 0;
@@ -132,6 +133,40 @@ check('no gtin and no mpn is ever invented: our article number is not a manufact
     const xml = xmlOf(product({ manufacturer }));
     assert.ok(!xml.includes('<g:gtin>') && !xml.includes('<g:mpn>'));
   }
+});
+
+check('mpn is the maker\'s own model number, and only that', () => {
+  assert.ok(xmlOf(product({ manufacturer: 'Xhorse', articleCode: 'XKHO02EN' })).includes('<g:mpn>XKHO02EN</g:mpn>'));
+  // our swapped code on the page, Xhorse's own number in the office field
+  assert.ok(xmlOf(product({ manufacturer: 'Xhorse', articleCode: 'ENB503XK', supplierCode: 'XKB503EN' })).includes('<g:mpn>XKB503EN</g:mpn>'));
+  // a supplier number, an unsure model, a part without a maker
+  assert.ok(!xmlOf(product({ manufacturer: 'KeyDIY', articleCode: '19RC1HY', supplierCode: 'HYRC119' })).includes('<g:mpn>'));
+  assert.ok(!xmlOf(product({ manufacturer: 'Xhorse', articleCode: 'XKHY22EN' })).includes('<g:mpn>'));
+  assert.ok(!xmlOf(product({ articleCode: '13R1VV' })).includes('<g:mpn>'));
+});
+
+/* ── the numbers people search on ─────────────────────────────────────── */
+
+check('the replaced number and the blade stand before our code, and the text says it is not original', () => {
+  const i = feed.feedItem(product({ titleNl: 'Klapsleutel geschikt voor Volkswagen (13R1VV)', articleCode: '13R1VV', blade: 'HU66' }), none);
+  assert.equal(i.title, 'Klapsleutel geschikt voor Volkswagen – vervangt 1J0959753DA – HU66 (13R1VV)');
+  assert.match(i.description, /^Vervangt onderdeelnummer 1J0959753DA\. Dit is geen origineel onderdeel/);
+  assert.equal(i.brand, null);
+  assert.equal(i.mpn, null);
+});
+
+check('a supplier remark in the blade field is not a profile; a profile already named is not repeated', () => {
+  for (const blade of ['met noodsleutel', 'naar keuze', 'Anzahl der Tasten: 3', 'Notschlüssel TOY48', null]) {
+    assert.equal(feed.feedItem(product({ blade }), none).title, product().titleNl, String(blade));
+  }
+  assert.equal(feed.feedItem(product({ titleNl: 'Sleutelbaard HU66 D', blade: 'HU66' }), none).title, 'Sleutelbaard HU66 D');
+});
+
+check('a long title gives up frequency and chip for the replaced number, and always keeps our code whole', () => {
+  const titleNl = `${'T'.repeat(110)} – 434 MHz – ID48 (13R1VV)`;
+  const i = feed.feedItem(product({ titleNl, articleCode: '13R1VV', blade: 'HU66' }), none);
+  assert.equal(i.title, `${'T'.repeat(110)} – vervangt 1J0959753DA (13R1VV)`);
+  assert.equal(feed.feedItem(product({ titleNl: `${'T'.repeat(141)} (13R1VV)`, articleCode: '13R1VV', blade: 'HU66' }), none).title, `${'T'.repeat(141)} (13R1VV)`);
 });
 
 /* ── who is in the feed ───────────────────────────────────────────────── */
@@ -261,8 +296,32 @@ check('REAL: identifier_exists "no" appears only on items without a brand', () =
   }
 });
 
-check('REAL: no gtin and no mpn anywhere in the XML', () => {
-  assert.ok(!/<g:(gtin|mpn)>/.test(xml));
+check('REAL: no gtin anywhere, and an mpn only next to the brand it belongs to', () => {
+  assert.ok(!xml.includes('<g:gtin>'));
+  assert.ok(items.some((i) => i.mpn));
+  for (const i of items) if (i.mpn) assert.ok(i.brand === 'Xhorse' || i.brand === 'Lonsdor', i.id);
+});
+
+check('REAL: no office-only supplier number is added to a title', () => {
+  const byLink = new Map(shop.map((p) => [`${SITE_CONFIG.domain}/product/${p.urlSlug}`, p]));
+  for (const i of items) {
+    const p = byLink.get(i.link);
+    if (!p.supplierCode || i.mpn === p.supplierCode || p.titleNl.includes(p.supplierCode)) continue;
+    assert.ok(!i.title.includes(p.supplierCode), i.id);
+  }
+});
+
+check('REAL: a title only gains words (frequency and chip may make room); every replaced number is in', () => {
+  const byLink = new Map(shop.map((p) => [`${SITE_CONFIG.domain}/product/${p.urlSlug}`, p]));
+  for (const i of items) {
+    const title = byLink.get(i.link).titleNl.slice(0, 150);
+    const head = title.replace(/\s*\([^()]*\)$/, '');
+    assert.ok(i.title.length <= 150 && i.title.startsWith(i.title.includes('vervangt') ? head.replace(/( – (\d+ MHz|ID\w+))+$/, '') : head), i.id);
+  }
+  for (const p of shop) {
+    const original = replacesNumber(p);
+    if (original) assert.ok(items.some((i) => i.title.includes(`vervangt ${original}`) && i.title.endsWith(`(${p.articleCode})`)), p.articleCode);
+  }
 });
 
 check('REAL: every item is a car owner product with a price and a clean photo', () => {

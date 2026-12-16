@@ -465,7 +465,11 @@ const MANUFACTURERS = [
   ['A-Key', /\ba[\s-]?key\b/i],
 ];
 
-const manufacturerOf = (text) => MANUFACTURERS.find(([, re]) => re.test(text))?.[0] ?? null;
+// Blank pages list the same profile at every maker ("Silca HU83TE, Errebi …"): there the name is a
+// cross-reference, not who made this key. These count only when the title names them.
+const BLANK_MAKERS = new Set(['Silca', 'Keyline', 'JMA', 'Börkey']);
+const manufacturerOf = (text, title) =>
+  MANUFACTURERS.find(([name, re]) => re.test(BLANK_MAKERS.has(name) ? title : text))?.[0] ?? null;
 
 /* ── audience ────────────────────────────────────────────────────────── */
 
@@ -624,7 +628,7 @@ for (const [slug, filed] of Object.entries(classification.filed)) {
         ? 'trade'
         : 'public',
     makes,
-    manufacturer: manufacturerOf(text),
+    manufacturer: manufacturerOf(text, product.title),
     condition: 'aftermarket',
     buttons: buttonsOf(product),
     frequency: tidyFrequency(product.frequency),
@@ -644,7 +648,7 @@ for (const [slug, filed] of Object.entries(classification.filed)) {
     excerpt: (product.description ?? []).join(' ').slice(0, 400),
 
     titleNl: ((t) => (/^[A-Z][a-z]+\s*\([^)]*\)$/.test(t) && namedTitle(slug.toLowerCase(), t, [...new Set(allFitment.map((f) => f.make).filter(Boolean))])) || t)(
-      dutchify(dutchTitle(product, filed, titleFitment, manufacturerOf(text)))),
+      dutchify(dutchTitle(product, filed, titleFitment, manufacturerOf(text, product.title)))),
     descriptionNl: dropGerman(dutchify(descriptionHtml(product, filed, { fitment: allFitment, xrefs: xrefs.filter((x) => !IS_SUPPLIER(x.brand)), tools }))),
     directAnswer: sentenceSafe(dutchify(directAnswer(product, filed, allFitment)) ?? '') || null,
     metaDescriptionNl: sentenceSafe(dutchify(metaDescription(product, filed, titleFitment, cost)) ?? '') || null,
