@@ -36,7 +36,8 @@ const fmt = (d: Date) => `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth
  * yesterday's promise. Until it mounts it renders the original sentence, so
  * there is no layout shift and nothing blank.
  */
-export default function DeliveryPromise({ inStock }: { inStock: boolean }) {
+/** `oldKey`: the customer posts the old key first, so no date can be counted from today. */
+export default function DeliveryPromise({ inStock, oldKey = false }: { inStock: boolean; oldKey?: boolean }) {
   const [range, setRange] = useState<string | null>(null);
 
   useEffect(() => {
@@ -52,6 +53,7 @@ export default function DeliveryPromise({ inStock }: { inStock: boolean }) {
   }, [inStock]);
 
   if (!inStock) return <>Uitverkocht</>;
+  if (oldKey) return <>Op voorraad · wij sturen alles binnen twee werkdagen na ontvangst van uw sleutel terug</>;
   if (!range) return <>Op voorraad · levertijd 3–5 werkdagen</>;
   return <>Op voorraad · bezorgd tussen {range}</>;
 }

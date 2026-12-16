@@ -403,7 +403,7 @@ export default function CheckoutForm({
           {ASSURANCES.map(([label, path]) => (
             <li key={label}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d={path} /></svg>
-              {label.startsWith('Levertijd') && !needsTechnician ? <DeliveryPromise inStock={soldOut.length === 0} /> : label}
+              {label.startsWith('Levertijd') && !needsTechnician ? <DeliveryPromise inStock={soldOut.length === 0} oldKey={needsOldKey} /> : label}
             </li>
           ))}
         </ul>

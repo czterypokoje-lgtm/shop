@@ -4,6 +4,7 @@ import React, { useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import styles from './CartView.module.css';
 import DeliveryPromise from './DeliveryPromise';
+import { SERVICE_NEEDS } from '@/lib/services';
 import {
   pruneCart, clampCart, setQuantity, removeLine, priceCart,
   SERVICE_LABEL, SECOND_KEY_PERCENT, type ServiceOption,
@@ -149,7 +150,7 @@ export default function CartView({ products, onCheckout, onContinue }: {
           <div className={styles.vat}><dt>waarvan btw (21%)</dt><dd>{formatPrice(totals.totalVat)}</dd></div>
         </dl>
         {/* The delivery date, where the customer decides whether to go on. The same calculation as on the product page. */}
-        <p className={styles.delivery}><DeliveryPromise inStock={!blocked} /></p>
+        <p className={styles.delivery}><DeliveryPromise inStock={!blocked} oldKey={totals.lines.some((l) => SERVICE_NEEDS[l.service].oldKey)} /></p>
 
         {blocked
           ? <p role="alert">Verwijder het artikel dat niet meer op voorraad is om af te rekenen.</p>
