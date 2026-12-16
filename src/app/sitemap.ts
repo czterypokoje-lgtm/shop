@@ -6,6 +6,7 @@ import { slugify } from '@/lib/utils';
 import { modelPages } from '@/lib/models';
 import { ADVIES } from '@/content/advies';
 import { isConsumerProduct, isProCategory } from '@/lib/focus';
+import { MAKE_CATEGORIES, makePages } from '@/lib/makeCategory';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = SITE_CONFIG.domain;
@@ -19,6 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...pages.map((p) => ({ url: `${base}${p}`, priority: p === '' ? 1 : 0.6 })),
     ...shownCategories.map((c) => ({ url: `${base}/categorie/${c}`, priority: 0.8 })),
     ...(brands as { make: string }[]).map((b) => ({ url: `${base}/merk/${slugify(b.make)}`, priority: 0.8 })),
+    ...MAKE_CATEGORIES.flatMap((c) => makePages(products, c).map((m) => ({ url: `${base}/merk/${m.makeSlug}/${c}`, priority: 0.8 }))),
     ...ADVIES.map((a) => ({ url: `${base}/advies/${a.slug}`, lastModified: a.updated, priority: 0.6 })),
     ...modelPages(products).map((m) => ({ url: `${base}/merk/${m.makeSlug}/${m.modelSlug}`, priority: 0.75 })),
     ...products.map((p) => ({

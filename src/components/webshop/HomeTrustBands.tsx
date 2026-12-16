@@ -37,7 +37,7 @@ export function HomeWhyBand() {
 export function HomeReviewsBand() {
   const rating = SITE_CONFIG.rating.replace('.', ',');
   return (
-    <section className={s.reviews}>
+    <section id="reviews" className={s.reviews}>
       <div className={s.wrap}>
         <h2 className={s.title}>Wat klanten zeggen</h2>
         <p className={s.score}>

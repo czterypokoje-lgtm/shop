@@ -925,9 +925,30 @@ writeFileSync(
 );
 writeFileSync(path.join(process.cwd(), 'reports/photo-sources.json'), `${JSON.stringify(PHOTO_SOURCES)}\n`);
 writeFileSync(BRANDS_OUT, `${JSON.stringify(brands, null, 1)}\n`);
+// The makes and button counts behind the two big ranges: the menu links straight to those filters.
+const tally = (category, values) => {
+  const out = {};
+  for (const p of products) if (p.category === category) for (const v of values(p)) out[v] = (out[v] ?? 0) + 1;
+  return out;
+};
+// One of our own photos per make, so the menu shows the key the customer is holding.
+const photoPerMake = (category) => {
+  const out = {};
+  // Whole keys with buttons only; the make's own article first, one that also fits it second.
+  const usable = products.filter((p) => p.category === category && p.inStock && p.cleanPhoto && p.image && p.buttons >= 2);
+  for (const p of usable) if (p.makes?.[0]) out[p.makes[0]] ??= p.image;
+  for (const p of usable) for (const make of p.makes ?? []) out[make] ??= p.image;
+  return out;
+};
 writeFileSync(
   NAV_OUT,
-  `${JSON.stringify({ categories: facetCount('category'), subcategories: facetCount('subcategory') }, null, 1)}\n`
+  `${JSON.stringify({
+    categories: facetCount('category'),
+    subcategories: facetCount('subcategory'),
+    makes: Object.fromEntries(['afstandsbedieningen', 'behuizingen'].map((c) => [c, tally(c, (p) => p.makes ?? [])])),
+    photos: Object.fromEntries(['afstandsbedieningen', 'behuizingen'].map((c) => [c, photoPerMake(c)])),
+    buttons: { behuizingen: tally('behuizingen', (p) => (p.buttons ? [p.buttons] : [])) },
+  }, null, 1)}\n`
 );
 writeFileSync(VEHICLES_OUT, `${JSON.stringify(vehicles, null, 1)}\n`);
 

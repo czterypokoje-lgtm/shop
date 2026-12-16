@@ -1,5 +1,6 @@
 import counts from '@/lib/navCounts.json';
 import brands from '@/lib/brands.json';
+import { slugify } from '@/lib/utils';
 
 /**
  * The shop menu, in one place.
@@ -27,7 +28,10 @@ const SUBCATEGORY_COUNTS = (counts as { subcategories: Record<string, number> })
 export interface MenuLink {
   label: string;
   href: string;
-  count: number;
+  /** Left out where the live number can differ from the build's. */
+  count?: number;
+  /** A real photo of one article behind the link. */
+  image?: string;
   /** One line under the label, in the wider panels. */
   note?: string;
 }
@@ -49,7 +53,8 @@ export interface MenuGroup {
   href: string;
   /** Rendered as a brand grid rather than a list of links. */
   variant?: 'brands';
-  columns: { title?: string; links: MenuLink[] }[];
+  /** `wide`: brand tiles, three abreast. `pills`: one-word choices side by side. */
+  columns: { title?: string; look?: 'wide' | 'pills'; links: MenuLink[] }[];
 }
 
 const byCategory = (label: string, slug: string, note?: string): MenuLink | null => {
@@ -66,6 +71,24 @@ const bySubcategory = (label: string, name: string, note?: string): MenuLink | n
 
 const keep = (...links: (MenuLink | null)[]): MenuLink[] => links.filter((l): l is MenuLink => Boolean(l));
 
+/** The makes with the most articles in a range, alphabetically: a customer looks for their own car. */
+const byMake = (slug: 'afstandsbedieningen' | 'behuizingen'): MenuLink[] =>
+  Object.entries(counts.makes[slug] as Record<string, number>)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 15)
+    .map(([make]) => ({
+      label: make,
+      href: `/merk/${slugify(make)}/${slug}`,
+      image: (counts.photos[slug] as Record<string, string>)[make],
+    }))
+    .sort((a, b) => a.label.localeCompare(b.label, 'nl'));
+
+const byButtons = (slug: 'behuizingen'): MenuLink[] =>
+  Object.keys(counts.buttons[slug]).map((n) => ({
+    label: n === '1' ? '1 knop' : `${n} knoppen`,
+    href: `/categorie/${slug}?buttons=${n}`,
+  }));
+
 export const MENU: MenuGroup[] = [
   {
     label: 'Autosleutels',
@@ -77,8 +100,6 @@ export const MENU: MenuGroup[] = [
         links: keep(
           byCategory('Autosleutels met afstandsbediening', 'afstandsbedieningen', 'Complete sleutel: behuizing, elektronica en baard'),
           bySubcategory('Smart keys / keyless', 'smart key', 'Instappen zonder de sleutel te pakken'),
-          bySubcategory('Transpondersleutels', 'transpondersleutel', 'Sleutel met chip, zonder afstandsbediening'),
-          bySubcategory('Zonder startonderbreker', 'sleutel zonder startonderbreker'),
           byCategory('Transpondersleutels', 'transpondersleutels', 'Sleutel met chip, zonder afstandsbediening'),
           byCategory('Zonder startonderbreker', 'sleutels-zonder-chip', 'Alleen frezen, geen programmering'),
           byCategory('Noodsleutels', 'noodsleutels', 'Opent het portier, start de auto niet'),
@@ -86,6 +107,7 @@ export const MENU: MenuGroup[] = [
           byCategory('Overige sleutels', 'overige-sleutels')
         ),
       },
+      { title: 'Met afstandsbediening, per merk', look: 'wide', links: byMake('afstandsbedieningen') },
     ],
   },
   {
@@ -93,13 +115,16 @@ export const MENU: MenuGroup[] = [
     image: '/images/products/p-df1b6316315e.webp',
     href: '/categorie/behuizingen',
     columns: [
+      { title: 'Kies uw merk', look: 'wide', links: byMake('behuizingen') },
       {
-        // Named by what they are, not by who supplies them.
-        title: 'Sleutelbehuizingen',
+        title: 'Direct naar',
         links: keep(
-          byCategory('Alle behuizingen', 'behuizingen')
+          byCategory('Alle behuizingen', 'behuizingen', 'Voor alle merken'),
+          { label: 'Sleutel laten repareren', href: '/reparatie', note: 'Liever niet zelf overzetten? Wij doen het voor u' },
+          byCategory('Batterijen', 'batterijen', 'Meteen een nieuwe erbij')
         ),
       },
+      { title: 'Aantal knoppen', look: 'pills', links: byButtons('behuizingen') },
     ],
   },
   {
