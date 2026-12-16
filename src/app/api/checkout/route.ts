@@ -3,7 +3,9 @@ import { mollieKey as getMollieKey } from '@/lib/mollieKey';
 import { createClient } from '@supabase/supabase-js';
 import { SITE_CONFIG } from '@/config/site.config';
 import { shippingFor, VAT_RATE } from '@/lib/catalog';
-import type { ShipCountry } from '@/lib/money';
+import { COUPON_AMOUNT, COUPON_FROM, couponApplies } from '@/lib/coupon';
+import { COUPON_REFUSAL, couponRefusal } from '@/lib/couponCode';
+import { formatPrice, type ShipCountry } from '@/lib/money';
 import { getShopProductBySlug, overridesHealthy } from '@/lib/shopCatalog';
 /*
  * From lib/services, not lib/cart: cart.ts is a client module, and a server
@@ -136,6 +138,8 @@ export async function POST(request: Request) {
   const items: {
     slug: string; sku: string; supplierCode: string | null; title: string; quantity: number;
     service: ServiceOption; unitPrice: number; surcharge: number; discount: number; lineTotal: number;
+    /** €5 welcome code, already taken off lineTotal. */
+    coupon?: number;
   }[] = [];
 
   // What the customer had in the basket but cannot buy now — said out loud,
@@ -210,11 +214,8 @@ export async function POST(request: Request) {
     return refuse(400, 'no_valid_products', 'Geen geldige producten');
   }
 
-  const subtotal = Math.round(items.reduce((s, i) => s + i.lineTotal, 0) * 100) / 100;
+  const articles = Math.round(items.reduce((s, i) => s + i.lineTotal, 0) * 100) / 100;
   const country: ShipCountry = body.country === 'BE' ? 'BE' : 'NL';
-  const shipping = shippingFor(subtotal, country);
-  const totalInc = Math.round((subtotal + shipping) * 100) / 100;
-  const totalExVat = Math.round((totalInc / (1 + VAT_RATE)) * 100) / 100;
 
   /* ── customer details ── */
 
@@ -232,6 +233,25 @@ export async function POST(request: Request) {
   if (!EMAIL.test(email)) {
     return refuse(400, 'bad_email', 'Controleer uw e-mailadres');
   }
+
+  /* ── the discount code, then the totals ── */
+
+  // The browser only sends a code it has shown as applied, so a code that does not hold stops the order: never charge more than was on screen.
+  const code = clean(body.coupon, 40);
+  if (code) {
+    if (!couponApplies(articles)) return refuse(400, 'coupon_minimum', `De kortingscode geldt bij een bestelling vanaf ${formatPrice(COUPON_FROM)}.`);
+    const why = await couponRefusal(email, code);
+    if (why) return refuse(why === 'unavailable' ? 503 : 400, `coupon_${why}`, `${COUPON_REFUSAL[why]} Verwijder de code om zonder korting te bestellen.`);
+    // Booked on the line worth most, so the confirmation, the invoice and the order in the CRM all add up without a negative line.
+    const on = items.reduce((m, i) => (i.unitPrice * i.quantity > m.unitPrice * m.quantity ? i : m));
+    on.coupon = COUPON_AMOUNT;
+    on.lineTotal = Math.round((on.lineTotal - COUPON_AMOUNT) * 100) / 100;
+  }
+  const subtotal = Math.round((articles - (code ? COUPON_AMOUNT : 0)) * 100) / 100;
+  // On the amount before the code: €5 off must not cost somebody the free shipping.
+  const shipping = shippingFor(articles, country);
+  const totalInc = Math.round((subtotal + shipping) * 100) / 100;
+  const totalExVat = Math.round((totalInc / (1 + VAT_RATE)) * 100) / 100;
   // The country is the customer's choice, never guessed from the postcode: "1011" may be a Dutch one that is not finished.
   if (country === 'BE') {
     if (!POSTCODE_BE.test(postcode)) {

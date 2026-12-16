@@ -108,7 +108,7 @@ export async function loadSnapshot(now = new Date()): Promise<Snapshot> {
 
   const leads = await db
     .from('leads')
-    .select('id, created_at, name, email, brand, model, status, quoted_price, retracted_at, consent_marketing, consent_at')
+    .select('id, created_at, name, email, brand, model, status, source, quoted_price, retracted_at, consent_marketing, consent_at')
     .gte('created_at', since(30))
     .not('email', 'is', null);
   if (leads.error) console.error('Leads unreadable, lead follow-up skipped', leads.error.code);

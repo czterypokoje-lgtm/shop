@@ -12,7 +12,7 @@ import { BASE } from '@/lib/base';
 export const metadata: Metadata = { title: { absolute: 'Uw bestelling | Autosleutel24' }, robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
 
-type Line = { title: string; quantity: number; lineTotal: number; service?: ServiceOption };
+type Line = { title: string; quantity: number; lineTotal: number; service?: ServiceOption; coupon?: number };
 
 const when = (iso: string | null | undefined) =>
   iso ? new Intl.DateTimeFormat('nl-NL', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Amsterdam' }).format(new Date(iso)) : null;
@@ -81,7 +81,7 @@ export default async function OrderStatusPage({ params }: { params: Promise<{ or
         <ul style={{ listStyle: 'none', padding: 0, margin: '.5rem 0 0', display: 'grid', gap: '.4rem' }}>
           {items.map((l, i) => (
             <li key={i} style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem' }}>
-              <span>{l.quantity}× {l.title}{l.service && l.service !== 'product_only' ? <span style={{ display: 'block', fontSize: '.8rem', color: '#64748b' }}>{SERVICE_LABEL[l.service]}</span> : null}</span>
+              <span>{l.quantity}× {l.title}{l.service && l.service !== 'product_only' ? <span style={{ display: 'block', fontSize: '.8rem', color: '#64748b' }}>{SERVICE_LABEL[l.service]}</span> : null}{l.coupon ? <span style={{ display: 'block', fontSize: '.8rem', color: '#64748b' }}>Kortingscode −{formatPrice(l.coupon)}</span> : null}</span>
               <span>{formatPrice(l.lineTotal)}</span>
             </li>
           ))}

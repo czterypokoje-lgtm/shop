@@ -10,6 +10,8 @@ import ProductRelatedSearches from '@/components/webshop/ProductRelatedSearches'
 import { KEY_POUCH } from '@/lib/ownProducts';
 import BuyPanel from '@/components/webshop/BuyPanel';
 import BatteryLink from '@/components/webshop/BatteryLink';
+import CouponSignup from '@/components/webshop/CouponSignup';
+import { couponReady } from '@/lib/couponCode';
 import ProductBuyBox from '@/components/webshop/ProductBuyBox';
 import VehicleFitmentWidget from '@/components/webshop/VehicleFitmentWidget';
 import ProductAccordions from '@/components/webshop/ProductAccordions';
@@ -319,6 +321,7 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
           </div>
 
           <div className="shop-product-extra">
+            {couponReady() && <CouponSignup />}
             {/* A known battery is a choice in the buy panel; otherwise the category is one tap away. */}
             {!batteryData && NEEDS_PROGRAMMING_CATEGORIES.has(entry.category ?? '') && <BatteryLink />}
             {/* What a customer can pay with, and who brings it. */}

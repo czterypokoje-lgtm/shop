@@ -19,6 +19,7 @@ export interface OrderLine {
   service?: ServiceOption;
   unitPrice?: number;
   discount?: number;
+  coupon?: number;
   image?: string | null;
 }
 
@@ -166,7 +167,7 @@ export async function finalizeOrder(
       items: items.map((i) => ({
         item_id: i.slug ?? i.title,
         item_name: i.title,
-        price: i.unitPrice != null ? i.unitPrice - (i.discount ?? 0) / i.quantity : i.lineTotal / i.quantity,
+        price: i.unitPrice != null ? i.unitPrice - ((i.discount ?? 0) + (i.coupon ?? 0)) / i.quantity : i.lineTotal / i.quantity,
         quantity: i.quantity,
       })),
     }),

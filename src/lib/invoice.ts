@@ -22,6 +22,8 @@ export interface InvoiceItem {
   surcharge?: number;
   /** Taken off the second key, incl. btw (src/lib/services.ts secondKeyDiscount). */
   discount?: number;
+  /** Discount code, incl. btw, already taken off lineTotal (src/lib/coupon.ts). */
+  coupon?: number;
   service?: ServiceOption;
 }
 
@@ -40,7 +42,17 @@ export function invoiceLines(items: InvoiceItem[], shipping: number): InvoiceLin
     const unitInc = i.unitPrice ?? (i.lineTotal - surcharge) / qty;
     // The discounted keys get a line of their own with their real price: a negative line would be a credit in the office's books.
     const cheaper = i.discount ? Math.floor(qty / 2) : 0;
-    lines.push({ description: i.title, quantity: qty - cheaper, unit_price: exVat(unitInc), vat_rate: VAT_RATE * 100 });
+    const full = qty - cheaper;
+    if (i.coupon && unitInc > i.coupon) {
+      // The code comes off one piece, which then gets its own line for the same reason.
+      if (full > 1) lines.push({ description: i.title, quantity: full - 1, unit_price: exVat(unitInc), vat_rate: VAT_RATE * 100 });
+      lines.push({ description: `${i.title} (met kortingscode)`, quantity: 1, unit_price: exVat(unitInc - i.coupon), vat_rate: VAT_RATE * 100 });
+    } else if (i.coupon) {
+      // Many pieces that each cost less than the code: one line for all of them.
+      lines.push({ description: `${full}× ${i.title} (met kortingscode)`, quantity: 1, unit_price: exVat(unitInc * full - i.coupon), vat_rate: VAT_RATE * 100 });
+    } else {
+      lines.push({ description: i.title, quantity: full, unit_price: exVat(unitInc), vat_rate: VAT_RATE * 100 });
+    }
     if (cheaper) {
       lines.push({ description: `${i.title} (tweede sleutel, met korting)`, quantity: cheaper, unit_price: exVat(unitInc - i.discount! / cheaper), vat_rate: VAT_RATE * 100 });
     }

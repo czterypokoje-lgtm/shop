@@ -1,7 +1,7 @@
 'use client';
 import { withBase } from '@/lib/base';
 
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import styles from './CheckoutForm.module.css';
 import {
@@ -13,6 +13,7 @@ import {
 } from '@/lib/cart';
 import { useCart } from '@/lib/useCart';
 import type { CartProduct } from '@/lib/shopCatalog';
+import { COUPON_AMOUNT, COUPON_FROM, couponApplies, couponEmailSnapshot, subscribeCoupon } from '@/lib/coupon';
 import { formatPrice, type ShipCountry } from '@/lib/money';
 import { inCoreArea, BY_APPOINTMENT_TEXT } from '@/lib/serviceArea';
 import { track, tagSession } from '@/lib/track';
@@ -54,7 +55,39 @@ export default function CheckoutForm({
     [products]
   );
   const [country, setCountry] = useState<ShipCountry>('NL');
-  const totals = priceCart(lines, lookup, country);
+  /*
+   * The discount code. It belongs to one e-mail address, so it is checked with
+   * the address in the form, and changing that address takes it off again.
+   * Someone who asked for the code in this browser finds the address filled in.
+   */
+  const sentTo = useSyncExternalStore(subscribeCoupon, couponEmailSnapshot, () => null);
+  const [typedEmail, setEmail] = useState<string | null>(null);
+  const [code, setCode] = useState('');
+  const email = typedEmail ?? sentTo ?? '';
+  const [applied, setApplied] = useState<{ email: string; code: string } | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [codeError, setCodeError] = useState<string | null>(null);
+
+  const before = priceCart(lines, lookup, country);
+  const enough = couponApplies(before.subtotalInc);
+  const couponOn = enough && !!applied && applied.email === email.trim().toLowerCase();
+  const totals = couponOn ? priceCart(lines, lookup, country, COUPON_AMOUNT) : before;
+
+  async function applyCode(mail: string, value: string) {
+    if (!mail.trim()) { setCodeError('Vul eerst hierboven uw e-mailadres in: de code hoort bij dat adres.'); return; }
+    setChecking(true);
+    setCodeError(null);
+    try {
+      const res = await fetch(withBase('/api/korting/controle'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: mail, code: value }) });
+      if (res.ok) setApplied({ email: mail.trim().toLowerCase(), code: value });
+      else setCodeError((await res.json()).error ?? 'De code kon niet worden gecontroleerd.');
+    } catch {
+      setCodeError('De code kon niet worden gecontroleerd. Probeer het opnieuw.');
+    } finally {
+      setChecking(false);
+    }
+  }
+
   const needsTechnician = totals.lines.some((l) => l.service === 'mobile_tech');
   /*
    * Cutting a blade and programming a key both need the vehicle, and both are
@@ -109,6 +142,13 @@ export default function CheckoutForm({
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    // A code that is filled in but not taken off would be paid for by somebody who thinks he has it.
+    if (code.trim() && !couponOn) {
+      setError(enough
+        ? 'Uw kortingscode is nog niet toegepast. Klik op "Toepassen" of maak het veld leeg.'
+        : `Uw kortingscode geldt bij een bestelling vanaf ${formatPrice(COUPON_FROM)}. Maak het veld leeg om zonder korting te bestellen.`);
+      return;
+    }
     setBusy(true);
     setError(null);
     setBasketError(false);
@@ -122,6 +162,7 @@ export default function CheckoutForm({
         body: JSON.stringify({
           lines,
           company: honeypot,
+          coupon: couponOn ? applied?.code : undefined,
           // true only when ticked; the server stores consent for nothing else (src/lib/marketing/consent.ts).
           marketingConsent: fd.get('marketingConsent') === 'yes',
           name: fd.get('name'),
@@ -194,7 +235,7 @@ export default function CheckoutForm({
         <h2 className={styles.h2}>Uw gegevens</h2>
 
         <label><span className={styles.label}>Naam *</span><input name="name" required autoComplete="name" className={styles.field} /></label>
-        <label><span className={styles.label}>E-mailadres *</span><input name="email" type="email" required autoComplete="email" className={styles.field} /></label>
+        <label><span className={styles.label}>E-mailadres *</span><input name="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={styles.field} /></label>
         <label><span className={styles.label}>{needsTechnician ? 'Telefoonnummer * (de monteur belt u hierop)' : 'Telefoonnummer'}</span><input name="phone" type="tel" required={needsTechnician} autoComplete="tel" className={styles.field} /></label>
 
         <label><span className={styles.label}>Land *</span>
@@ -296,11 +337,35 @@ export default function CheckoutForm({
           ))}
         </ul>
 
+        <div className={styles.coupon}>
+          <label htmlFor="checkout-coupon" className={styles.label}>Kortingscode</label>
+          {couponOn ? (
+            <p className={styles.couponOn} role="status">
+              <span><b>{applied?.code}</b> toegepast</span>
+              <button type="button" onClick={() => { setApplied(null); setCode(''); }}>Verwijderen</button>
+            </p>
+          ) : (
+            <>
+              <span className={styles.couponRow}>
+                {/* Enter in this field must check the code, not order and pay. */}
+                <input id="checkout-coupon" value={code} maxLength={40} autoComplete="off" autoCapitalize="characters" className={styles.field}
+                  onChange={(e) => { setCode(e.target.value); setCodeError(null); }}
+                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (code.trim() && enough) void applyCode(email, code); } }} />
+                <button type="button" disabled={checking || !enough || !code.trim()} onClick={() => void applyCode(email, code)}>{checking ? 'Bezig…' : 'Toepassen'}</button>
+              </span>
+              {!enough && (code.trim() || sentTo) && <p className={styles.couponNote}>Geldig vanaf {formatPrice(COUPON_FROM)}: nog {formatPrice(COUPON_FROM - before.subtotalInc)} te gaan.</p>}
+              {enough && sentTo && !code && <p className={styles.couponNote}>Uw code staat in de e-mail die wij u stuurden.</p>}
+              {codeError && <p role="alert" className={styles.couponError}>{codeError}</p>}
+            </>
+          )}
+        </div>
+
         <dl className={styles.totals}>
           <div><dt>Subtotaal</dt><dd>{formatPrice(totals.subtotalInc)}</dd></div>
           <div><dt>Verzending</dt><dd>{totals.shipping === 0 ? 'Gratis' : formatPrice(totals.shipping)}</dd></div>
+          {couponOn && <div className={styles.saved}><dt>Kortingscode</dt><dd>− {formatPrice(COUPON_AMOUNT)}</dd></div>}
           <div className={styles.grand}><dt>Totaal</dt><dd>{formatPrice(totals.totalInc)}</dd></div>
-          {totals.discountInc > 0 && <div className={styles.saved}><dt>U bespaart</dt><dd>{formatPrice(totals.discountInc)}</dd></div>}
+          {(totals.discountInc > 0 || couponOn) && <div className={styles.saved}><dt>U bespaart</dt><dd>{formatPrice(totals.discountInc + (couponOn ? COUPON_AMOUNT : 0))}</dd></div>}
           <div className={styles.vat}><dt>waarvan btw (21%)</dt><dd>{formatPrice(totals.totalVat)}</dd></div>
         </dl>
 

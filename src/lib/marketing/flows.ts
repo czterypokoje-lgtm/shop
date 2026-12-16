@@ -1,6 +1,8 @@
 import { SITE_CONFIG } from '@/config/site.config';
 import { formatRef, normalEmail, unsubscribeToken, type Ref } from './unsubscribeToken';
 import { renderEmail } from '@/lib/mailHtml';
+import { COUPON_SOURCE } from '@/lib/coupon';
+import { couponMail } from './couponMail';
 
 /**
  * The three automatic marketing mails, as one pure planner.
@@ -27,11 +29,12 @@ import { renderEmail } from '@/lib/mailHtml';
  *     leads that became due in the last days are mailed, not two years of them.
  *
  * Texts: no price, discount, delivery time or guarantee — none is confirmed.
+ * The one exception is coupon_reminder: the customer asked for that code (src/lib/coupon.ts).
  * Turkish translations for the owner are in docs/email-marketing.md.
  */
 
-export type FlowId = 'abandoned_checkout' | 'program_help' | 'review_request' | 'spare_key' | 'battery' | 'lead_followup';
-export const FLOW_IDS: FlowId[] = ['abandoned_checkout', 'program_help', 'review_request', 'lead_followup', 'spare_key', 'battery'];
+export type FlowId = 'abandoned_checkout' | 'program_help' | 'review_request' | 'spare_key' | 'battery' | 'lead_followup' | 'coupon_reminder';
+export const FLOW_IDS: FlowId[] = ['abandoned_checkout', 'program_help', 'review_request', 'lead_followup', 'coupon_reminder', 'spare_key', 'battery'];
 
 export interface OrderLine { slug?: string; title: string; quantity?: number; image?: string | null; service?: string }
 
@@ -61,6 +64,8 @@ export interface LeadRow {
   brand?: string | null;
   model?: string | null;
   status?: string | null;
+  /** COUPON_SOURCE: asked for the discount code, never for a price. */
+  source?: string | null;
   quoted_price?: number | string | null;
   retracted_at?: string | null;
   consent_marketing?: boolean | null;
@@ -86,6 +91,8 @@ export interface PlanOptions {
   resumeUrl?: (orderId: string) => string | null;
   /** Catalogue category of a product slug (src/lib/catalog.ts), null when unknown. */
   categoryOf: (slug: string) => string | null;
+  /** The discount code that belongs to an address (src/lib/couponCode.ts); without it no reminder is sent. */
+  couponCode?: (email: string) => string | null;
   /** MARKETING_LINK_SECRET; empty = no unsubscribe link = nothing is sent. */
   linkSecret: string;
   /** The personal review page for an order (/review/<id>/<token>), null without REVIEW_SECRET. */
@@ -119,12 +126,14 @@ export const TIMING = {
   batteryAfter: 330,
   /** Lead: 2 days after the request, if nothing came of it (playbook 1.2: one follow-up). */
   leadAfter: 2,
+  /** Discount code asked for but not used: one reminder after 3 days. */
+  couponAfter: 3,
   /** Unfinished checkout: 2 hours after the order was created and never paid. One mail, no discount. */
   abandonedAfterHours: 2,
   /** Help with the key: 3 days after it arrived, for a key or housing bought without one of our services. */
   programHelpAfter: 3,
   /** How long after becoming due a mail may still go out. Older ones are let go. */
-  window: { abandoned_checkout: 3, program_help: 7, review_request: 10, spare_key: 14, battery: 30, lead_followup: 5 } as Record<FlowId, number>,
+  window: { abandoned_checkout: 3, program_help: 7, review_request: 10, spare_key: 14, battery: 30, lead_followup: 5, coupon_reminder: 5 } as Record<FlowId, number>,
   /** One marketing mail per address per this many days. */
   minGapDays: 14,
 };
@@ -448,12 +457,24 @@ function orderCandidates(s: Snapshot, o: OrderRow, opts: PlanOptions): Candidate
   return out;
 }
 
-function leadCandidate(s: Snapshot, l: LeadRow): Candidate | null {
+function leadCandidate(s: Snapshot, l: LeadRow, opts: PlanOptions): Candidate | null {
   const email = normalEmail(l.email ?? '');
   if (!email) return null;
   const boughtInShop = s.orders.some(
     (o) => normalEmail(o.email ?? '') === email && PAID.includes(o.status) && time(o.created_at) > time(l.created_at)
   );
+  // This contact asked for a discount code, not for a price: "uw vraag over de prijs" would be nonsense.
+  if (l.source === COUPON_SOURCE) {
+    const code = opts.couponCode?.(email) ?? null;
+    return {
+      flow: 'coupon_reminder',
+      ref: { kind: 'l', id: l.id },
+      email,
+      dueAt: time(l.consent_at ?? l.created_at) + TIMING.couponAfter * DAY,
+      stop: l.consent_marketing !== true ? 'no_consent' : boughtInShop ? 'bought_again' : !code ? 'no_coupon_code' : null,
+      build: (u) => couponMail(code!, u, { campaign: 'coupon_reminder' }),
+    };
+  }
   return {
     flow: 'lead_followup',
     ref: { kind: 'l', id: l.id },
@@ -494,7 +515,7 @@ export function planMarketing(s: Snapshot, opts: PlanOptions): Decision[] {
 
   const candidates: Candidate[] = [
     ...s.orders.flatMap((o) => orderCandidates(s, o, opts)),
-    ...s.leads.map((l) => leadCandidate(s, l)).filter((c): c is Candidate => c !== null),
+    ...s.leads.map((l) => leadCandidate(s, l, opts)).filter((c): c is Candidate => c !== null),
   ];
   // Fixed order: flow priority, then oldest due first. The cap and the 14-day gap then pick deterministically.
   candidates.sort((a, b) => FLOW_IDS.indexOf(a.flow) - FLOW_IDS.indexOf(b.flow) || a.dueAt - b.dueAt);

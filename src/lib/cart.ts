@@ -214,9 +214,10 @@ const PROGRAMMED_CATEGORIES = new Set([
 
 /**
  * Prices the basket. Pure, and used by both the cart page and the order API so
- * the number the customer sees is the number the server charges.
+ * the number the customer sees is the number the server charges. `coupon` is
+ * taken off at the end: free shipping is decided on the amount before it.
  */
-export function priceCart(lines: CartLine[], lookup: Lookup, country: ShipCountry = 'NL'): CartTotals {
+export function priceCart(lines: CartLine[], lookup: Lookup, country: ShipCountry = 'NL', coupon = 0): CartTotals {
   const priced: PricedLine[] = [];
 
   for (const line of lines) {
@@ -243,7 +244,7 @@ export function priceCart(lines: CartLine[], lookup: Lookup, country: ShipCountr
 
   const subtotalInc = Math.round(priced.reduce((s, l) => s + l.lineTotal, 0) * 100) / 100;
   const shipping = priced.length ? shippingFor(subtotalInc, country) : 0;
-  const totalInc = Math.round((subtotalInc + shipping) * 100) / 100;
+  const totalInc = Math.round((subtotalInc + shipping - coupon) * 100) / 100;
   const totalExVat = Math.round((totalInc / (1 + VAT_RATE)) * 100) / 100;
 
   return {

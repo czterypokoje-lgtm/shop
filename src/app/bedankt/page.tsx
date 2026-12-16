@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 export const dynamic = 'force-dynamic';
 
-type Line = { slug?: string; sku?: string; service?: ServiceOption; title: string; quantity: number; unitPrice?: number; discount?: number; lineTotal: number };
+type Line = { slug?: string; sku?: string; service?: ServiceOption; title: string; quantity: number; unitPrice?: number; discount?: number; coupon?: number; lineTotal: number };
 
 const CONFIRM = 'U ontvangt een bevestiging per e-mail.';
 const SHIP = 'Wij verzenden uw bestelling binnen 3–5 werkdagen.';
@@ -131,7 +131,7 @@ export default async function ThankYouPage({
           </p>
           <ul className={styles.lines}>
             {order.items.map((l, i) => (
-              <li key={i}><span>{l.quantity}× {l.title}</span><span>{formatPrice(l.lineTotal)}</span></li>
+              <li key={i}><span>{l.quantity}× {l.title}{l.coupon ? ` (kortingscode −${formatPrice(l.coupon)})` : ''}</span><span>{formatPrice(l.lineTotal)}</span></li>
             ))}
             <li className={styles.total}><span>Totaal incl. btw</span><span>{formatPrice(Number(order.total_inc))}</span></li>
           </ul>
@@ -149,7 +149,7 @@ export default async function ThankYouPage({
             items={order.items.map((l) => ({
               item_id: l.slug ?? l.sku ?? l.title,
               item_name: l.title,
-              price: l.unitPrice != null ? l.unitPrice - (l.discount ?? 0) / l.quantity : l.lineTotal / l.quantity,
+              price: l.unitPrice != null ? l.unitPrice - ((l.discount ?? 0) + (l.coupon ?? 0)) / l.quantity : l.lineTotal / l.quantity,
               quantity: l.quantity,
             }))}
           />

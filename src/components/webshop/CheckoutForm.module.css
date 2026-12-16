@@ -58,3 +58,13 @@
 :global(.buy-panel) .recap { display: flex; }
 
 .saved { color: var(--shop-buy); font-weight: 700; font-size: .88rem; }
+
+.coupon { border-top: 1px solid #e5e7eb; padding: .8rem 0; }
+.couponRow { display: flex; gap: .5rem; }
+.couponRow .field { flex: 1; min-width: 0; text-transform: uppercase; }
+.couponRow button { flex: none; min-height: 44px; padding: 0 1rem; font: inherit; font-size: .9rem; font-weight: 700; color: var(--shop-ink); background: #fff; border: 1.5px solid var(--shop-ink-2); border-radius: var(--shop-radius); cursor: pointer; }
+.couponRow button:disabled { opacity: .5; cursor: default; }
+.couponOn { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .25rem .75rem; margin: 0; font-size: .88rem; color: var(--shop-buy); }
+.couponOn button { min-height: 44px; padding: 0; font: inherit; color: var(--shop-muted); text-decoration: underline; background: none; border: 0; cursor: pointer; }
+.couponNote, .couponError { margin: .4rem 0 0; font-size: .82rem; line-height: 1.5; color: var(--shop-muted); }
+.couponError { color: #a01f16; font-weight: 600; }

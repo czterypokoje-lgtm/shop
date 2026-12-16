@@ -105,6 +105,8 @@ interface OrderLine {
   /** Supplier's article number; office mail only. */
   supplierCode?: string | null;
   service?: ServiceOption;
+  /** Discount code, already taken off lineTotal. */
+  coupon?: number;
   /** Product photo (path under the shop or absolute), for the HTML part only. */
   image?: string | null;
 }
@@ -112,8 +114,9 @@ interface OrderLine {
 const euro = (value: number) => `€${value.toFixed(2).replace('.', ',')}`;
 
 /** What we do with this line, for orders placed with a service. */
-const serviceNote = (i: OrderLine) =>
-  i.service && i.service !== 'product_only' ? ` (${SERVICE_LABEL[i.service]})` : '';
+const lineMeta = (i: OrderLine) =>
+  [i.service && i.service !== 'product_only' ? SERVICE_LABEL[i.service] : null, i.coupon ? `kortingscode −${euro(i.coupon)}` : null].filter(Boolean).join(', ') || null;
+const serviceNote = (i: OrderLine) => (lineMeta(i) ? ` (${lineMeta(i)})` : '');
 
 const oldKeyExpected = (items: OrderLine[]) =>
   items.some((i) => i.service && SERVICE_NEEDS[i.service].oldKey);
@@ -213,7 +216,7 @@ Datum:`;
     campaign: 'order_confirmation',
     greeting: `Beste ${order.name},`,
     paragraphs: [`Wij hebben uw betaling ontvangen. Uw bestelnummer is ${order.order_number}.`],
-    items: order.items.map((i) => ({ title: i.title, qty: i.quantity, price: euro(i.lineTotal), meta: i.service && i.service !== 'product_only' ? SERVICE_LABEL[i.service] : null, image: i.image ?? null })),
+    items: order.items.map((i) => ({ title: i.title, qty: i.quantity, price: euro(i.lineTotal), meta: lineMeta(i), image: i.image ?? null })),
     totals: [
       ['Verzendkosten', order.shipping_cost === 0 ? 'Gratis' : euro(order.shipping_cost)],
       ['Totaal betaald (incl. btw)', euro(order.total_inc), true],
