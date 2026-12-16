@@ -12,8 +12,8 @@ import styles from './KeyChooser.module.css';
  * one beside it. Nothing that costs money is ever chosen in advance (BW
  * 6:230j). Choosing the technician removes the questions he answers himself.
  */
-export interface Choice { second: boolean; tech: boolean; cut: boolean; send: boolean; repair: boolean; battery: boolean; pouch: boolean }
-export const NO_CHOICE: Choice = { second: false, tech: false, cut: false, send: false, repair: false, battery: false, pouch: false };
+export interface Choice { second: boolean; tech: boolean; cut: boolean; send: boolean; repair: boolean; /** 0 none, 1 one cell, 2 the pack of ten. */ battery: 0 | 1 | 2; pouch: boolean }
+export const NO_CHOICE: Choice = { second: false, tech: false, cut: false, send: false, repair: false, battery: 0, pouch: false };
 
 export const serviceOf = (c: Choice): ServiceOption =>
   c.tech ? 'mobile_tech' : c.repair ? (c.cut ? 'repair_and_cut' : 'repair') : c.cut && c.send ? 'cut_and_send' : c.cut ? 'cut_only' : c.send ? 'send_in' : 'product_only';
@@ -65,9 +65,10 @@ function Step({ title, question, options, value, onChange, info }: {
   );
 }
 
-export default function KeyChooser({ services, battery, pouch, secondPrice, secondSaved, choice, onChange, techNote }: {
+export default function KeyChooser({ services, battery, loose, pouch, secondPrice, secondSaved, choice, onChange, techNote }: {
   services: ServiceOption[];
   battery: Extra | null;
+  loose: Extra | null;
   pouch: Extra | null;
   /** What a second key costs after the discount; null when it is not offered. */
   secondPrice: number | null;
@@ -128,16 +129,18 @@ export default function KeyChooser({ services, battery, pouch, secondPrice, seco
       )}
       {battery && (
         <Step
-          title="Batterijen"
-          question="De juiste batterijen erbij?"
+          title="Batterij"
+          question="De juiste batterij erbij?"
           options={[
-            { label: 'Zonder batterijen', icon: icons.none },
+            { label: 'Zonder batterij', icon: icons.none },
             // eslint-disable-next-line @next/next/no-img-element
-            { label: 'Met 10 batterijen', icon: <img src={battery.image} alt="" width={40} height={40} />, fee: battery.price },
+            ...(loose ? [{ label: '1 batterij', icon: <img src={loose.image} alt="" width={40} height={40} />, fee: loose.price }] : []),
+            // eslint-disable-next-line @next/next/no-img-element
+            { label: '10 batterijen', icon: <img src={battery.image} alt="" width={40} height={40} />, fee: battery.price },
           ]}
-          value={choice.battery}
-          onChange={(b) => set({ battery: b })}
-          info={choice.battery ? battery.title : null}
+          value={loose ? choice.battery : choice.battery === 2}
+          onChange={(_, card) => set({ battery: card === 0 ? 0 : card === 1 && loose ? 1 : 2 })}
+          info={choice.battery === 1 ? loose?.title : choice.battery ? battery.title : null}
         />
       )}
       {pouch && (

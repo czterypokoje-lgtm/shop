@@ -146,6 +146,14 @@ export const sellsSecondKey = (category: string | null | undefined) => SECOND_KE
 export const SECOND_KEY_PERCENT = 10;
 
 /** What comes off a line, incl. btw. Used by the basket and by the order API, so both charge the same. */
+/**
+ * One loose cell out of a pack of ten (`<slug>--los`), offered beside a key.
+ * Alone it does not pay for its own parcel, so a basket needs something else in it.
+ */
+export const LOOSE = '--los';
+export const onlyLoose = (lines: { slug: string }[]) => lines.length > 0 && lines.every((l) => l.slug.endsWith(LOOSE));
+export const LOOSE_REFUSAL = 'Een losse batterij verzenden wij alleen samen met een ander artikel. Voeg een sleutel toe of kies een verpakking van 10 stuks.';
+
 export const secondKeyDiscount = (category: string | null | undefined, unitPrice: number, quantity: number) =>
   sellsSecondKey(category) ? (Math.round(unitPrice * SECOND_KEY_PERCENT) / 100) * Math.floor(quantity / 2) : 0;
 

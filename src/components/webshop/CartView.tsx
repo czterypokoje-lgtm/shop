@@ -7,7 +7,7 @@ import DeliveryPromise from './DeliveryPromise';
 import { SERVICE_NEEDS } from '@/lib/services';
 import {
   pruneCart, clampCart, setQuantity, removeLine, priceCart,
-  SERVICE_LABEL, SECOND_KEY_PERCENT, type ServiceOption,
+  SERVICE_LABEL, SECOND_KEY_PERCENT, onlyLoose, LOOSE_REFUSAL, type ServiceOption,
 } from '@/lib/cart';
 import { useCart } from '@/lib/useCart';
 import type { CartProduct } from '@/lib/shopCatalog';
@@ -70,7 +70,8 @@ export default function CartView({ products, onCheckout, onContinue }: {
     const others = totals.lines.filter((x) => x.slug === slug && x.service !== service).reduce((n, x) => n + x.quantity, 0);
     return Math.max(quantity, Math.min(10, stock - others));
   };
-  const blocked = totals.lines.some((l) => soldOut(l.slug));
+  const looseAlone = onlyLoose(totals.lines);
+  const blocked = looseAlone || totals.lines.some((l) => soldOut(l.slug));
 
   const toGo = Math.max(0, FREE_SHIPPING_FROM - totals.subtotalInc);
   const progress = Math.min(100, Math.round((totals.subtotalInc / FREE_SHIPPING_FROM) * 100));
@@ -153,7 +154,7 @@ export default function CartView({ products, onCheckout, onContinue }: {
         <p className={styles.delivery}><DeliveryPromise inStock={!blocked} oldKey={totals.lines.some((l) => SERVICE_NEEDS[l.service].oldKey)} /></p>
 
         {blocked
-          ? <p role="alert">Verwijder het artikel dat niet meer op voorraad is om af te rekenen.</p>
+          ? <p role="alert">{looseAlone ? LOOSE_REFUSAL : 'Verwijder het artikel dat niet meer op voorraad is om af te rekenen.'}</p>
           : onCheckout
             ? <button type="button" className={styles.primary} onClick={onCheckout}>Afrekenen</button>
             : <Link href="/afrekenen" className={styles.primary}>Afrekenen</Link>}

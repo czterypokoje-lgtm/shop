@@ -4,6 +4,7 @@ import { publicImage } from '@/lib/publicImage';
 import { withBase } from '@/lib/base';
 import { cache } from 'react';
 import { customerTitle } from '@/lib/keyType';
+import { LOOSE } from '@/lib/services';
 import { replacesNumber } from '@/lib/partNumbers';
 import { createClient } from '@supabase/supabase-js';
 import {
@@ -204,6 +205,10 @@ export async function getShopProducts(
  * 404 rather than a page that quietly still sells.
  */
 export async function getShopProductBySlug(slug: string, internal = false): Promise<ShopProduct | null> {
+  if (slug.endsWith(LOOSE)) {
+    const pack = await getShopProductBySlug(slug.slice(0, -LOOSE.length), internal);
+    return pack && looseOf(pack);
+  }
   const base = getProductBySlug(slug, internal);
   if (!base) return null;
 
@@ -213,6 +218,17 @@ export async function getShopProductBySlug(slug: string, internal = false): Prom
   const product = merge(base, override);
   return product.inStock ? product : null;
 }
+
+const PACK = /, 10 stuks$/;
+/** One cell of a pack of ten, at a tenth of its price; null for anything else. */
+export const looseOf = (p: ShopProduct): ShopProduct | null =>
+  p.category === 'batterijen' && PACK.test(p.titleNl) && p.price != null
+    ? { ...p, slug: p.slug + LOOSE, titleNl: p.titleNl.replace(PACK, ', 1 stuk'), price: Math.round(p.price * 10) / 100, costPrice: p.costPrice == null ? null : p.costPrice / 10 }
+    : null;
+
+/** Everything a basket can hold: what is for sale, plus the loose cells. */
+export const getCartProducts = async (audience: Audience | 'all') =>
+  (await getShopProducts(audience)).flatMap((p) => [p, looseOf(p)]).filter((p) => p !== null).map(toCartProduct);
 
 /** The fields the basket and the checkout need; the full record stays on the server. */
 export const toCartProduct = (p: ShopProduct) => ({

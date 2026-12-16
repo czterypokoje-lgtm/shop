@@ -14,6 +14,8 @@ import { getShopProductBySlug, overridesHealthy } from '@/lib/shopCatalog';
  */
 import {
   secondKeyDiscount,
+  onlyLoose,
+  LOOSE_REFUSAL,
   serviceTotal,
   SERVICE_LABEL,
   SERVICE_NEEDS,
@@ -221,6 +223,7 @@ export async function POST(request: Request) {
   if (!items.length) {
     return refuse(400, 'no_valid_products', 'Geen geldige producten');
   }
+  if (onlyLoose(items)) return refuse(400, 'loose_battery_alone', LOOSE_REFUSAL);
 
   const articles = Math.round(items.reduce((s, i) => s + i.lineTotal, 0) * 100) / 100;
   const country: ShipCountry = body.country === 'BE' ? 'BE' : 'NL';
