@@ -38,20 +38,6 @@
   ],
   "verified": "visual side-by-side, 2026-10-11"
  },
- "funkschluessel-gehaeuse-kompatibel-fuer-opel-oprc108": {
-  "code": "OPE104C",
-  "source": "https://www.autosleutels.info/automerken/opel-sleutels-en-behuizingen/sleutelbehuizingen-340691573?product_id=5973",
-  "fitment": [
-   {
-    "make": "Opel",
-    "model": "Astra K",
-    "from": 2017,
-    "to": null
-   }
-  ],
-  "verified": "visual side-by-side, 2026-10-11",
-  "image": "/images/products/asi_ope104c.webp"
- },
  "funkschluessel-gehaeuse-kompatibel-fuer-mitsubishi-mitrc101": {
   "code": "MIT118",
   "source": "https://www.autosleutels.info/automerken/mitsubishi-nl/sleutelbehuizingen-1280894092?product_id=5727",

@@ -74,7 +74,8 @@ export async function generateMetadata(
       title: entry.titleNl,
       description,
       url,
-      images: entry.image ? [{ url: entry.image }] : undefined,
+      // Absolute: metadataBase ends in /webshop and would add that path a second time.
+      images: entry.image ? [{ url: new URL(entry.image, SITE_CONFIG.origin).href }] : undefined,
     },
   };
 }
