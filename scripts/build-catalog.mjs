@@ -732,6 +732,13 @@ for (const p of products) {
   for (const k of ['titleNl', 'descriptionNl', 'metaDescriptionNl', 'directAnswer', 'supplierNote']) if (typeof p[k] === 'string') p[k] = p[k].replace(SUPPLIER_NAME, ' ').replace(/ {2,}/g, ' ').trim();
 }
 
+// A-Key sells these under another code now: the order names that code and the blade. Our own numbers stay.
+const AKEY_LINKS = JSON.parse(readFileSync(path.join(process.cwd(), 'src/data/akey-links.json'), 'utf8')).products;
+for (const p of products) {
+  const link = AKEY_LINKS[p.slug];
+  if (link) p.supplierCode = `${link.code} (sleutelbaard ${link.blade})`;
+}
+
 /*
  * The public URL: Dutch and descriptive, the way a customer searches —
  * "toyota-cruiser-afstandsbediening-2-knoppen-toyr126l", not A-Key's German

@@ -22921,9 +22921,9 @@
    "articleNumber": "RNR101HU179",
    "mpn": null,
    "gtin": null,
-   "price": 20.11,
-   "availability": "OutOfStock",
-   "stockLabel": "Nicht mehr im Sortiment",
+   "price": 21.3,
+   "availability": "InStock",
+   "stockLabel": "Sofort verfügbar",
    "breadcrumb": [
     {
      "name": "Autoschlüssel",
@@ -23023,9 +23023,9 @@
    "articleNumber": "RNR101VAC102",
    "mpn": null,
    "gtin": null,
-   "price": 20.11,
-   "availability": "OutOfStock",
-   "stockLabel": "Nicht mehr im Sortiment",
+   "price": 21.3,
+   "availability": "InStock",
+   "stockLabel": "Sofort verfügbar",
    "breadcrumb": [
     {
      "name": "Autoschlüssel",
@@ -23074,9 +23074,9 @@
    "articleNumber": "RNR101HU136",
    "mpn": null,
    "gtin": null,
-   "price": 20.11,
-   "availability": "OutOfStock",
-   "stockLabel": "Nicht mehr im Sortiment",
+   "price": 21.3,
+   "availability": "InStock",
+   "stockLabel": "Sofort verfügbar",
    "breadcrumb": [
     {
      "name": "Autoschlüssel",
@@ -38313,9 +38313,9 @@
    "articleNumber": "RNR117-HU142",
    "mpn": null,
    "gtin": null,
-   "price": 15.35,
-   "availability": "OutOfStock",
-   "stockLabel": "Nicht mehr im Sortiment",
+   "price": 16.54,
+   "availability": "InStock",
+   "stockLabel": "Sofort verfügbar",
    "breadcrumb": [
     {
      "name": "Autoschlüssel",
@@ -38363,9 +38363,9 @@
    "articleNumber": "RNR116-179",
    "mpn": null,
    "gtin": null,
-   "price": 15.35,
-   "availability": "OutOfStock",
-   "stockLabel": "Nicht mehr im Sortiment",
+   "price": 16.54,
+   "availability": "InStock",
+   "stockLabel": "Sofort verfügbar",
    "breadcrumb": [
     {
      "name": "Autoschlüssel",
@@ -38414,9 +38414,9 @@
    "articleNumber": "RNR116-102",
    "mpn": null,
    "gtin": null,
-   "price": 15.35,
-   "availability": "OutOfStock",
-   "stockLabel": "Nicht mehr im Sortiment",
+   "price": 16.54,
+   "availability": "InStock",
+   "stockLabel": "Sofort verfügbar",
    "breadcrumb": [
     {
      "name": "Autoschlüssel",

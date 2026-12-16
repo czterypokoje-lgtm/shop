@@ -3,7 +3,8 @@
  *
  *   node scripts/refresh-akey-stock.mjs <akey_full_catalog.csv> [--force]
  *
- * Only stockLabel and availability change; prices, text and photos stay as scraped. Joins on the page slug
+ * Only stockLabel and availability change; prices, text and photos stay as scraped. The exception is
+ * src/data/akey-links.json: products A-Key now sells under another code take that page's price too. Joins on the page slug
  * first and the article number second, because A-Key renames its pages. An article found by neither is no
  * longer sold by A-Key, so it is sold out here. A row whose stock could not be read keeps its old value.
  * Products that must stay closed whatever A-Key has: src/data/keep-hidden.json (read by build-catalog.mjs).
@@ -27,11 +28,18 @@ const code = (c) => String(c ?? '').replace(/\s+/g, '').toUpperCase();
 const bySlug = new Map(rows.map((r) => [r.url.replace(/\/+$/, '').split('/').at(-1).toLowerCase(), r]));
 const byCode = Map.groupBy(rows.filter((r) => code(r.akey_sku)), (r) => code(r.akey_sku));
 
+const links = JSON.parse(readFileSync('src/data/akey-links.json', 'utf8')).products;
+
 const store = JSON.parse(readFileSync(RAW, 'utf8'));
-const count = { slug: 0, code: 0, gone: 0, unread: 0 };
+const count = { slug: 0, code: 0, linked: 0, gone: 0, unread: 0 };
 for (const [slug, p] of Object.entries(store.products)) {
-  let row = bySlug.get(slug.toLowerCase());
-  if (row) count.slug++;
+  const link = links[slug.toLowerCase()];
+  let row = bySlug.get(link?.page ?? slug.toLowerCase());
+  if (link) {
+    // No price, no sale: a linked product is never sold at the purchase price of its old code.
+    if (row && !Number(row.akey_price_gross)) row = undefined;
+    if (row) { count.linked++; p.price = Number(row.akey_price_gross); }
+  } else if (row) count.slug++;
   else {
     // One number on two pages with different stock says nothing certain: treated as unread.
     const same = byCode.get(code(p.articleNumber)) ?? [];
