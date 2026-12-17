@@ -122,14 +122,14 @@ const serviceNote = (i: OrderLine) => (lineMeta(i) ? ` (${lineMeta(i)})` : '');
 const oldKeyExpected = (items: OrderLine[]) =>
   items.some((i) => i.service && SERVICE_NEEDS[i.service].oldKey);
 
-/** Where a posted key goes. Set by the office; until then they mail it by hand. */
-const sendInAddress = () => process.env.SEND_IN_ADDRESS?.replace(/\\n/g, '\n').trim();
+/** Where a posted key goes: our own address, the same as for returns (owner, 2026-12-17). */
+const { address: our, fullName } = SITE_CONFIG;
+const SEND_IN_ADDRESS = `${fullName}\n${our.street}\n${our.postal} ${our.city}`;
 
 function oldKeyInstructions(orderNumber: string): string {
-  const address = sendInAddress();
   return [
     'U stuurt uw oude sleutel naar ons op.',
-    address ? `Verzendadres:\n${address}` : 'Het verzendadres sturen wij u binnen één werkdag in een aparte e-mail.',
+    `Verzendadres:\n${SEND_IN_ADDRESS}`,
     `Vermeld uw bestelnummer (${orderNumber}) en stuur een kopie van uw kentekenbewijs mee. Wij sturen alles binnen twee werkdagen na ontvangst terug.`,
   ].join('\n\n');
 }
@@ -275,7 +275,7 @@ Totaal: ${euro(order.total_inc)}
 ${company ? `Bedrijf: ${company.name} — KvK ${company.kvk}${company.btw ? ` — Btw ${company.btw}` : ''}${company.reference ? ` — Referentie ${company.reference}` : ''}
 ` : ''}Klant: ${order.name} — ${order.email}${order.phone ? ` — ${order.phone}` : ''}
 Bezorging: ${order.postcode} ${order.city}${order.kenteken ? `\nKenteken: ${order.kenteken}` : ''}${order.source ? `\nBron: ${order.source}` : ''}
-${order.needs_technician ? 'MONTEURBEZOEK — bel de klant binnen één werkdag.' : ''}${oldKey ? `\nOUDE SLEUTEL OPSTUREN — ${sendInAddress() ? 'adres staat in de bevestiging aan de klant.' : 'mail de klant binnen één werkdag het verzendadres.'}` : ''}${order.internal_note?.includes('Sleutelcode:') ? '\nSleutelcode opgegeven: zie het CRM.' : ''}
+${order.needs_technician ? 'MONTEURBEZOEK — bel de klant binnen één werkdag.' : ''}${oldKey ? '\nOUDE SLEUTEL OPSTUREN — adres staat in de bevestiging aan de klant.' : ''}${order.internal_note?.includes('Sleutelcode:') ? '\nSleutelcode opgegeven: zie het CRM.' : ''}
 
 Open in het CRM: ${SITE_CONFIG.origin}/admin/orders`;
 

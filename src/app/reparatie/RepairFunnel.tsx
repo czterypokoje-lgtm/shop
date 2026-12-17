@@ -14,9 +14,10 @@ const href = (slug: string) => `/reparatie?merk=${slug}#behuizing`;
 /** Shown as buttons; every other make is in the list next to them. */
 const POPULAR = ['volkswagen', 'opel', 'peugeot', 'renault', 'ford', 'bmw', 'audi', 'citroen'];
 
-export default function RepairFunnel({ makes, make, items, whatsapp }: {
+export default function RepairFunnel({ makes, make, makeName, items, whatsapp }: {
   makes: { name: string; slug: string }[];
   make: string;
+  makeName: string;
   items: Housing[];
   whatsapp: string;
 }) {
@@ -42,7 +43,7 @@ export default function RepairFunnel({ makes, make, items, whatsapp }: {
           {makes.map((m) => <option key={m.slug} value={m.slug}>{m.name}</option>)}
         </select>
       </div>
-      {make && <Choose key={make} items={items} whatsapp={whatsapp} />}
+      {make && <Choose key={make} items={items} whatsapp={`${whatsapp}?text=${encodeURIComponent(`Hallo, ik wil mijn ${makeName}-sleutel laten repareren. Welke behuizing heb ik nodig? Ik stuur een foto mee.`)}`} />}
     </>
   );
 }
@@ -84,7 +85,7 @@ function Choose({ items, whatsapp }: { items: Housing[]; whatsapp: string }) {
           ))}
         </div>
       )}
-      {!picked && <p className={s.note}>Let op de vorm, het aantal knoppen en de baard. Staat hij er niet bij of twijfelt u? <a href={whatsapp} target="_blank" rel="noopener noreferrer">App ons een foto</a> voordat u bestelt.</p>}
+      {!picked && <p className={s.note}>Let op de vorm, het aantal knoppen en de baard. De prijs is inclusief reparatie.</p>}
       <div className={`${s.grid} ${picked ? s.one : ''}`}>
         {shown.map((i) => (
           <div key={i.slug} className={`${s.card} ${picked?.slug === i.slug ? s.picked : ''}`}>
@@ -92,13 +93,20 @@ function Choose({ items, whatsapp }: { items: Housing[]; whatsapp: string }) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={i.image} alt="" width={160} height={160} loading="lazy" />
               <span className={s.name}>{i.name}</span>
-              <b>{formatPrice(i.price)}</b>
+              <b>{formatPrice(i.price + SERVICE_SURCHARGE.repair)}</b>
+              <small>behuizing + reparatie</small>
               <span className={s.pick}>{picked ? 'Andere kiezen' : 'Kies deze'}</span>
             </button>
             <Link href={i.href} aria-label={`Details van ${i.name}`}>Details</Link>
           </div>
         ))}
       </div>
+      {!picked && (
+        <p className={s.help}>
+          <span><b>Niet zeker of staat hij er niet bij?</b> Stuur een foto van uw sleutel. Wij zeggen welke behuizing past.</span>
+          <a className={s.wa} href={whatsapp} target="_blank" rel="noopener noreferrer">App een foto</a>
+        </p>
+      )}
 
       {picked && (
         <>
@@ -114,7 +122,7 @@ function Choose({ items, whatsapp }: { items: Housing[]; whatsapp: string }) {
             <div><dt>Reparatie + elektronica overzetten</dt><dd>{formatPrice(SERVICE_SURCHARGE.repair)}</dd></div>
             {cut && <div><dt>Baard frezen op sleutelcode</dt><dd>{formatPrice(SERVICE_SURCHARGE.cut_only)}</dd></div>}
           </dl>
-          <div className={s.bar}>
+          <div className={s.bar} data-chat-above="">
             <span><small>Totaal incl. btw</small><b aria-live="polite">{formatPrice(total)}</b></span>
             <button type="button" onClick={order}>{cut ? 'Behuizing, reparatie en frezen bestellen' : 'Behuizing en reparatie bestellen'}</button>
           </div>

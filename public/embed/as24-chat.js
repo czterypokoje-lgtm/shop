@@ -255,7 +255,7 @@
    * pill (desktop), the call bar of the service site and the buy bar of a
    * product page (phone), the "to top" button, the basket's order button.
    */
-  var FLOATERS = '#floating-wa-btn, #sticky-wa, .shop-sticky-buy, .shop-to-top';
+  var FLOATERS = '#floating-wa-btn, #sticky-wa, .shop-sticky-buy, .shop-to-top, [data-chat-above]';
   function fixedish(e) {
     for (var n = e; n && n !== document.body; n = n.parentElement) {
       var pos = getComputedStyle(n).position;
