@@ -27,6 +27,9 @@ import DeliveryPromise from './DeliveryPromise';
 import TradeNote from './TradeNote';
 import type { Company } from '@/lib/company';
 
+/** Refusals that are about what is in the basket, so the way out is on the basket page. */
+const BASKET_CODES = new Set(['empty_basket', 'service_not_offered', 'no_valid_products', 'loose_battery_alone', 'no_technician_be']);
+
 /**
  * Checkout.
  *
@@ -121,6 +124,12 @@ export default function CheckoutForm({
   // A 409 is about the basket, not the form: the way out is on another page.
   const [basketError, setBasketError] = useState(false);
   const [honeypot, setHoneypot] = useState('');
+  // Back from the bank with the browser's back button: the page returns as it was left, with the button still on "Bezig…".
+  useEffect(() => {
+    const back = (e: PageTransitionEvent) => { if (e.persisted) setBusy(false); };
+    window.addEventListener('pageshow', back);
+    return () => window.removeEventListener('pageshow', back);
+  }, []);
   const [business, setBusiness] = useState(Boolean(company));
   const [postcode, setPostcode] = useState('');
   const [housenumber, setHousenumber] = useState('');
@@ -149,10 +158,17 @@ export default function CheckoutForm({
   const noTechnicianHere = needsTechnician && country === 'BE';
   const byAppointment = needsTechnician && country === 'NL' && /^\s*[1-9][0-9]{3}/.test(postcode) && !inCoreArea(postcode);
 
+  // The reason goes to Clarity too: there it can be filtered next to the recording, in GA4 it needs its own dimension first.
+  function failed(reason: string, status?: number) {
+    track('checkout_error', { reason, status });
+    tagSession('checkout_error', reason);
+  }
+
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     // A code that is filled in but not taken off would be paid for by somebody who thinks he has it.
     if (code.trim() && !couponOn && !before.trade) {
+      failed('coupon_not_applied');
       setError(enough
         ? 'Uw kortingscode is nog niet toegepast. Klik op "Toepassen" of maak het veld leeg.'
         : `Uw kortingscode geldt bij een bestelling vanaf ${formatPrice(couponFrom(code))}. Maak het veld leeg om zonder korting te bestellen.`);
@@ -192,14 +208,15 @@ export default function CheckoutForm({
           attr: readFirstTouch(),
         }),
       });
-      const json = await res.json();
+      // A crashed server answers with a page, not with JSON: that is our fault, not the visitor's connection.
+      const json = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        track('checkout_error', { reason: String(json.code ?? json.mollie ?? json.error ?? res.status).slice(0, 100), status: res.status });
-        tagSession('checkout_error', res.status);
+        failed(String(json.code ?? json.mollie ?? json.error ?? res.status).slice(0, 100), res.status);
         // The payment provider's own wording is for us (it is in the checkout_error event above), not for the buyer.
         setError(json.error ?? 'Er ging iets mis. Probeer het opnieuw.');
-        setBasketError(res.status === 409);
+        setBasketError(res.status === 409 || BASKET_CODES.has(json.code));
+        if (json.code === 'honeypot') setHoneypot(''); // filled by a browser or password manager: the next click goes through
         setBusy(false);
         return;
       }
@@ -211,11 +228,11 @@ export default function CheckoutForm({
         window.location.assign(json.checkoutUrl);
         return;
       }
-      track('checkout_error', { reason: 'no_checkout_url' });
+      failed('no_checkout_url');
       setError('De betaling kon niet worden gestart.');
       setBusy(false);
     } catch {
-      track('checkout_error', { reason: 'network' });
+      failed('network');
       setError('Netwerkfout. Controleer uw verbinding en probeer het opnieuw.');
       setBusy(false);
     }
@@ -248,7 +265,7 @@ export default function CheckoutForm({
         <h2 className={styles.h2}>Uw gegevens</h2>
 
         <label><span className={styles.label}>Naam *</span><input name="name" required autoComplete="name" className={styles.field} /></label>
-        <label><span className={styles.label}>E-mailadres *</span><input name="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={styles.field} /></label>
+        <label><span className={styles.label}>E-mailadres *</span><input name="email" type="email" required pattern="[^\s@]+@[^\s@]+\.[^\s@]{2,}" title="Vul uw volledige e-mailadres in, bijv. naam@voorbeeld.nl" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={styles.field} /></label>
         <label><span className={styles.label}>{needsTechnician ? 'Telefoonnummer * (de monteur belt u hierop)' : 'Telefoonnummer'}</span><input name="phone" type="tel" required={needsTechnician} autoComplete="tel" className={styles.field} /></label>
 
         <label className={styles.consent}>
@@ -259,7 +276,7 @@ export default function CheckoutForm({
           <>
             <label><span className={styles.label}>Bedrijfsnaam *</span><input name="companyName" defaultValue={company?.name} required maxLength={120} autoComplete="organization" className={styles.field} /></label>
             <div className={styles.pair}>
-              <label><span className={styles.label}>{country === 'BE' ? 'Ondernemingsnummer *' : 'KvK-nummer *'}</span><input name="companyKvk" defaultValue={company?.kvk} required maxLength={20} autoComplete="off" inputMode="numeric" placeholder={country === 'BE' ? '0123.456.789' : '12345678'} className={styles.field} /></label>
+              <label><span className={styles.label}>{country === 'BE' ? 'Ondernemingsnummer *' : 'KvK-nummer *'}</span><input name="companyKvk" defaultValue={company?.kvk} required pattern={country === 'BE' ? '\\s*([Bb][Ee])?[\\s.]*[01]([\\s.]*[0-9]){9}\\s*' : '\\s*[0-9]([\\s.]*[0-9]){7}\\s*'} title={country === 'BE' ? 'Ondernemingsnummer: 10 cijfers, bijv. 0123.456.789' : 'KvK-nummer: 8 cijfers'} maxLength={20} autoComplete="off" inputMode="numeric" placeholder={country === 'BE' ? '0123.456.789' : '12345678'} className={styles.field} /></label>
               <label><span className={styles.label}>Btw-nummer</span><input name="companyBtw" defaultValue={company?.btw ?? undefined} maxLength={20} autoComplete="off" autoCapitalize="characters" placeholder={country === 'BE' ? 'BE0123456789' : 'NL123456789B01'} className={styles.field} /></label>
             </div>
             <label><span className={styles.label}>Uw referentie (komt op de factuur)</span><input name="companyReference" maxLength={60} autoComplete="off" className={styles.field} /></label>

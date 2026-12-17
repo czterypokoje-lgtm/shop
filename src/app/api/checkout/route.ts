@@ -124,9 +124,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Ongeldige aanvraag' }, { status: 400 });
   }
 
-  // Honeypot — answer 200 so a bot learns nothing, but create nothing.
+  // Honeypot: create nothing.
   if (typeof body.company === 'string' && body.company.trim() !== '') {
-    return NextResponse.json({ ok: true }, { status: 200 });
+    // A password manager can fill the field too, so a person gets a way through: the form empties it and asks for one more click.
+    return refuse(400, 'honeypot', 'Klik nog een keer op "Bestellen en betalen" om door te gaan.');
   }
 
   /* ── recalculate the basket server-side ── */
@@ -346,7 +347,7 @@ export async function POST(request: Request) {
     process.env.SUPABASE_SERVICE_ROLE_KEY ||
     process.env.storage_SUPABASE_SERVICE_ROLE_KEY;
   if (!supabaseUrl || !supabaseKey) {
-    return NextResponse.json({ error: 'Server configuration error' }, { status: 500 });
+    return refuse(500, 'no_database', `Bestellen lukt nu even niet. Bel ons op ${SITE_CONFIG.phone}.`);
   }
 
   const supabase = createClient(supabaseUrl, supabaseKey);

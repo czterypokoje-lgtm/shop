@@ -156,6 +156,14 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
       {inStock && options.length > 0 && (
         <p className={styles.options}>In de volgende stap kiest u: {options.join(', ')}. Niets is verplicht.</p>
       )}
+      {inStock && (
+        <a
+          href={`${WHATSAPP_URL}?text=${encodeURIComponent(`Hallo, past dit op mijn auto? ${title}. Ik stuur een foto van mijn sleutel mee.`)}`}
+          target="_blank" rel="noopener noreferrer" className={styles.askPhoto}
+        >
+          Twijfelt u? <b>App een foto van uw sleutel</b>
+        </a>
+      )}
       {!inStock && (
         <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={styles.toCart}>
           Vraag via WhatsApp wanneer hij weer leverbaar is →

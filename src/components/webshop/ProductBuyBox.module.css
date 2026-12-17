@@ -32,6 +32,12 @@
 }
 .cta:hover:not(:disabled) { background: var(--shop-buy-dark, #166534); }
 .cta:disabled { background: var(--shop-line); box-shadow: none; cursor: not-allowed; }
+/* Lighter than the buy button on purpose: a way out for who doubts, not a second main action. */
+.askPhoto {
+  display: block; margin-top: .75rem; padding: .8rem 1rem; text-align: center; text-decoration: none;
+  color: #166534; background: #fff; border: 1.5px solid #25d366; border-radius: var(--shop-radius);
+}
+.askPhoto:hover { background: #f0fdf4; }
 .toCart { display: block; margin-top: 0.75rem; font-weight: 700; color: var(--shop-accent); text-decoration: underline; }
 
 .panels { margin-top: 1.25rem; border-top: 1px solid #1a1a1a; }
