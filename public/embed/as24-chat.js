@@ -281,9 +281,8 @@
   }
   placeLauncher();
   window.addEventListener('resize', placeLauncher);
-  var tries = 0;
-  var t = setInterval(function () { placeLauncher(); if (++tries > 20) clearInterval(t); }, 500);
-  window.addEventListener('scroll', function () { if (tries > 20) placeLauncher(); }, { passive: true });
+  // All the time: the shop changes page without a reload, and a buy bar slides in.
+  setInterval(placeLauncher, 500);
 
   /* -- the request funnel (as24-funnel.js) ------------------------------- */
 
