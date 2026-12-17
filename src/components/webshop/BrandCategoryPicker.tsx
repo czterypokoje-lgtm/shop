@@ -31,21 +31,22 @@ const ORDER: [string, string][] = [
 ];
 const rank = (c: string) => { const i = ORDER.findIndex(([k]) => k === c); return i < 0 ? 99 : i; };
 
-export default function BrandCategoryPicker({ make, products, active }: { make: string; products: CatalogProduct[]; active?: string }) {
+export default function BrandCategoryPicker({ make, car, products, active }: { make: string; car?: string; products: CatalogProduct[]; active?: string }) {
   const mine = products.filter((p) => p.category && p.makes.some((m) => m.toLowerCase() === make.toLowerCase()));
   const groups = new Map<string, CatalogProduct[]>();
   for (const p of mine) groups.set(p.category!, [...(groups.get(p.category!) ?? []), p]);
   const tiles = [...groups].sort((a, b) => rank(a[0]) - rank(b[0]) || b[1].length - a[1].length);
   if (tiles.length < 2) return null;
 
-  const base = `/merk/${slugify(make)}`;
-  const to = (cat: string, n: number) => (isMakeCategory(cat) && n >= MIN_PER_MAKE ? `${base}/${cat}` : `${base}?category=${cat}`);
+  // `car` is the catalogue link for one car: the links stay on it, or the visitor has to search again.
+  const base = car ?? `/merk/${slugify(make)}`;
+  const to = (cat: string, n: number) => (car ? `${base}&category=${cat}` : isMakeCategory(cat) && n >= MIN_PER_MAKE ? `${base}/${cat}` : `${base}?category=${cat}`);
 
   // Once chosen, the tiles shrink to one row of pills: the products are what the visitor came for now.
-  if (active) {
+  if (active || car) {
     return (
       <nav className={s.pills} aria-label={`Andere categorieën voor ${make}`}>
-        <Link href={base} className={s.pill}>Alles ({mine.length})</Link>
+        <Link href={base} className={`${s.pill} ${active ? '' : s.pillOn}`}>Alles ({mine.length})</Link>
         {tiles.map(([cat, list]) => (
           <Link key={cat} href={active === cat ? base : to(cat, list.length)} className={`${s.pill} ${active === cat ? s.pillOn : ''}`} aria-current={active === cat ? 'true' : undefined}>
             {facetLabel('category', cat)} <span>{list.length}</span>

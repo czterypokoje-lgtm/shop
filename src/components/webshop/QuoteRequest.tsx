@@ -4,12 +4,18 @@ import { useActionState, useEffect } from 'react';
 import { track } from '@/lib/track';
 import { requestQuote, type QuoteState } from '@/app/offerte/actions';
 import { SITE_CONFIG, WHATSAPP_URL } from '@/config/site.config';
+import { useCar } from '@/lib/yourCar';
 import styles from './QuoteRequest.module.css';
 
 const NEEDS = ['Autosleutel met afstandsbediening', 'Sleutelbehuizing', 'Smart key / keyless', 'Reservesleutel zonder knoppen', 'Weet ik niet — adviseer mij'];
 
 /** For the car or part the webshop doesn't list: the office answers with a price. */
-export default function QuoteRequest({ make = '', model = '', title = 'Niet gevonden? Wij zoeken het voor u.' }: { make?: string; model?: string; title?: string }) {
+export default function QuoteRequest({ make: askedMake = '', model: askedModel = '', title = 'Niet gevonden? Wij zoeken het voor u.' }: { make?: string; model?: string; title?: string }) {
+  // The car already given, unless the page is about another one.
+  const known = useCar();
+  const car = known && (!askedMake || askedMake === known.make) && (!askedModel || askedModel === known.model) ? known : null;
+  const make = askedMake || car?.make || '';
+  const model = askedModel || car?.model || '';
   const [state, action, pending] = useActionState<QuoteState, FormData>(requestQuote, { ok: false });
   const wa = `${WHATSAPP_URL}?text=${encodeURIComponent(`Hallo, ik zoek een sleutel voor mijn ${[make, model].filter(Boolean).join(' ') || 'auto'}.`)}`;
 
@@ -29,11 +35,11 @@ export default function QuoteRequest({ make = '', model = '', title = 'Niet gevo
     <form action={action} className={styles.box}>
       <h2 className={styles.title}>{title}</h2>
       <p className={styles.lead}>Niet alles staat online. Laat uw auto achter, dan krijgt u binnen één werkdag een prijs — vrijblijvend.</p>
-      <div className={styles.grid}>
+      <div className={styles.grid} key={car ? `${car.make}${car.model}${car.plate}` : ''}>
         <label>Merk<input name="make" defaultValue={make} autoComplete="off" /></label>
         <label>Model<input name="model" defaultValue={model} autoComplete="off" /></label>
-        <label>Bouwjaar<input name="year" inputMode="numeric" maxLength={4} placeholder="2015" /></label>
-        <label>Kenteken<input name="kenteken" autoCapitalize="characters" placeholder="AB-123-C" /></label>
+        <label>Bouwjaar<input name="year" inputMode="numeric" maxLength={4} defaultValue={car?.year} placeholder="2015" /></label>
+        <label>Kenteken<input name="kenteken" autoCapitalize="characters" defaultValue={car?.plate} placeholder="AB-123-C" /></label>
       </div>
       <label>Wat zoekt u?
         <select name="need" defaultValue={NEEDS[0]}>{NEEDS.map((n) => <option key={n}>{n}</option>)}</select>

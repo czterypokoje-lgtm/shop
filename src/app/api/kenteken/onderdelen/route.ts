@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { rateLimit, getClientIp, tooManyRequests } from '@/lib/rateLimit';
 import { getShopProducts } from '@/lib/shopCatalog';
 import { filterProducts } from '@/lib/catalog';
+import { forCar } from '@/lib/fitment';
 import brands from '@/lib/brands.json';
 
 /*
@@ -27,6 +28,10 @@ export async function GET(request: Request) {
   const kenteken = (new URL(request.url).searchParams.get('kenteken') ?? '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
   if (kenteken.length < 4 || kenteken.length > 8) {
     return NextResponse.json({ ok: false, error: 'Vul een geldig kenteken in.' }, { status: 400 });
+  }
+  // From the general search box: "2611DM" can be a plate and is one of our article codes. The article wins.
+  if (new URL(request.url).searchParams.has('zoek') && (await getShopProducts()).some((p) => key(p.articleCode ?? '') === key(kenteken))) {
+    return NextResponse.json({ ok: false, isArticle: true });
   }
   const limit = await rateLimit(`kenteken:${getClientIp(request)}`, RATE_LIMIT, RATE_WINDOW);
   if (!limit.ok) return tooManyRequests(RATE_WINDOW);
@@ -69,15 +74,20 @@ export async function GET(request: Request) {
   const model = models
     .filter((m) => { const w = words(m); return w && (hb === w || hb.startsWith(`${w} `) || hb.split(' ').includes(w)); })
     .sort((a, b) => b.length - a.length)[0];
-  const forModel = model ? filterProducts(forMake, { make, q: model }) : [];
+  const forModel = model ? forCar(filterProducts(forMake, { make, q: model }), { make, model, year: Number(year) || 0 }) : [];
 
   const params = new URLSearchParams({ make });
   if (forModel.length) params.set('q', model!);
+  if (forModel.length && year) params.set('jaar', year);
+  // Searched from a "behuizingen" page: straight to the housings for this car, if there are any.
+  const category = new URL(request.url).searchParams.get('category');
+  const inRange = (forModel.length ? forModel : forMake).filter((p) => p.category === category);
+  if (inRange.length) params.set('category', category!);
   return NextResponse.json({
     ok: true,
     car: { ...car, model: model ?? rdwModel.toLowerCase().replace(/(^|[\s-])\S/g, (c) => c.toUpperCase()) },
     modelMatched: forModel.length > 0,
-    count: forModel.length || forMake.length,
+    count: inRange.length || forModel.length || forMake.length,
     url: `/catalogus?${params}`,
   });
 }

@@ -1,4 +1,5 @@
 import type { ShopProduct } from '@/lib/shopCatalog';
+import { sortProducts } from '@/lib/catalog';
 
 /** Lower case, accents off: "citroen" has to find Citroën and "skoda" Škoda. */
 function fold(value: string): string {
@@ -15,12 +16,18 @@ export interface Hit {
   score: number;
 }
 
-/** What people type for a make, and what the catalogue calls it. */
+/** What people type, and what the catalogue calls it. */
 const ALIASES: Record<string, string> = {
   vw: 'volkswagen',
   mb: 'mercedes',
   merc: 'mercedes',
   chevy: 'chevrolet',
+  sleutelhuis: 'behuizing',
+  sleutelkap: 'behuizing',
+  sleutelkast: 'behuizing',
+  reservesleutel: 'autosleutel',
+  reservesleutels: 'autosleutel',
+  contactsleutel: 'autosleutel',
 };
 
 /** A build year. The catalogue has no year to match, so "dacia duster 2012" found nothing. */
@@ -80,7 +87,8 @@ function rank(products: ShopProduct[], query: string): Hit[] {
 
   const hits: Hit[] = [];
 
-  for (const product of products) {
+  // Keys and housings before loose coils and batteries: with the same score this order decides, not the alphabet.
+  for (const product of sortProducts(products)) {
     const code = normalise(product.articleCode ?? '');
     const nTitle = normalise(product.titleNl || product.title || '');
 
@@ -114,14 +122,16 @@ function rank(products: ShopProduct[], query: string): Hit[] {
     };
 
     if (words.length > 0 && words.every(matchesWord)) {
-      score += 100 + words.length;
+      // Named in the title beats only being in the fitment list: a Mercedes key before a Renault key that also fits one.
+      const title = fold(product.titleNl || product.title || '');
+      score += 100 + words.length + words.filter((w) => title.includes(w)).length;
     }
 
     if (score > 0) hits.push({ product, score });
   }
 
   return hits
-    .sort((a, b) => b.score - a.score || a.product.titleNl.localeCompare(b.product.titleNl))
+    .sort((a, b) => b.score - a.score)
     .slice(0, 120);
 }
 
@@ -152,7 +162,6 @@ export function searchWithCorrection(products: ShopProduct[], query: string): { 
   if (hits.length) return { hits, corrected: null };
 
   const words = prepare(withoutYears(query) ?? query).split(/\s+/).filter(Boolean);
-  if (!words.some((w) => w.length >= 5 && /^[a-z]+$/.test(w))) return { hits, corrected: null };
 
   // Each catalogue word, with the number of products it appears in: the more common one wins a tie.
   const vocabulary = new Map<string, number>();
@@ -174,9 +183,14 @@ export function searchWithCorrection(products: ShopProduct[], query: string): { 
     changed = true;
     return best;
   });
-  if (!changed) return { hits, corrected: null };
-
-  const corrected = fixed.join(' ');
-  const second = searchProducts(products, corrected);
-  return second.length ? { hits: second, corrected } : { hits, corrected: null };
+  // Then without the words no article knows, then without the last word: "audi a3 8p" still has to show the A3.
+  const all = products.map(haystackOf).join(' ');
+  const known = fixed.filter((w) => w.length > 1 && all.includes(w));
+  for (const attempt of [changed ? fixed : [], known.length < fixed.length ? known : [], known.slice(0, -1)]) {
+    if (!attempt.length) continue;
+    const corrected = attempt.join(' ');
+    const second = searchProducts(products, corrected);
+    if (second.length) return { hits: second, corrected };
+  }
+  return { hits, corrected: null };
 }

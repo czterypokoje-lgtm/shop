@@ -10,6 +10,10 @@ import { SITE_CONFIG } from '@/config/site.config';
 
 import { MENU, TOP_BRANDS } from '@/components/webshop/shopMenu';
 import { slugify } from '@/lib/utils';
+import { useRouter } from 'next/navigation';
+import { track } from '@/lib/track';
+import { findByPlate, looksLikePlate } from '@/lib/plate';
+import { YourCarBar } from '@/components/webshop/YourCar';
 
 const Icon = ({ d }: { d: string }) => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
@@ -32,6 +36,19 @@ export default function WebshopNavigation() {
     return () => window.removeEventListener(CART_EVENT, update);
   }, []);
   const [searchQuery, setSearchQuery] = useState('');
+  const router = useRouter();
+
+  /** A plate typed in the search box goes straight to the parts for that car; anything else is a normal search. */
+  const onSearch = async (e: React.FormEvent<HTMLFormElement>) => {
+    if (!looksLikePlate(searchQuery)) return;
+    e.preventDefault();
+    const form = e.currentTarget;
+    const r = await findByPlate(searchQuery, { zoek: '1' }).catch(() => null);
+    if (r?.isArticle) return form.submit();
+    track('kenteken_search', { found: Boolean(r?.url), make: r?.car?.make, model: r?.car?.model, year: r?.car?.year, results: r?.count ?? 0 });
+    setSearchQuery('');
+    router.push(r?.url ?? '/zoeken?kenteken=onbekend');
+  };
 
   // The page behind a full-height drawer must not scroll with it.
   useEffect(() => {
@@ -119,14 +136,14 @@ export default function WebshopNavigation() {
           * query. It used to hold state and nothing else: typing an article code
           * and pressing the button did nothing at all.
           */}
-        <form action={withBase("/zoeken")} method="get" className="shop-header-search">
+        <form action={withBase("/zoeken")} method="get" className="shop-header-search" onSubmit={onSearch}>
           <input 
             type="text" 
             name="q"
-            placeholder="Artikelcode, merk of omschrijving" 
+            placeholder="Kenteken, merk of artikelcode" 
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            aria-label="Zoek op artikelcode, merk of omschrijving"
+            aria-label="Zoek op kenteken, merk of artikelcode"
           />
           <button type="submit" aria-label="Zoeken">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
@@ -325,6 +342,7 @@ export default function WebshopNavigation() {
           </Link>
         </div>
       </nav>
+      <YourCarBar />
     </header>
   );
 }

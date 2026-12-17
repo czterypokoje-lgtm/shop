@@ -44,9 +44,8 @@
   .addonBadge { font-size: .7rem; }
   .offer { font-size: .8rem; gap: .4rem; padding: .5rem; }
   .offer svg { width: 16px; height: 16px; }
-  .line { font-size: .8rem; gap: .5rem; }
-  .logos img { width: 28px; height: 15px; }
-  .wa { width: 28px; height: 28px; }
+  /* Two cards side by side on a phone: how to pay and WhatsApp are on the product page, not on every card. */
+  .line { display: none; }
 }
 
 .second { display: inline-block; margin: 0 0 .5rem; padding: .18rem .5rem; border-radius: 4px; background: var(--shop-buy); color: #fff; font-weight: 800; font-size: .8rem; }

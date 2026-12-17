@@ -27,6 +27,7 @@ const CATEGORIES = [
       'Nodig om de website te laten werken en om uw cookiekeuze te onthouden. Deze cookies worden niet gebruikt om u te volgen.',
     rows: [
       ['as24_consent', 'Autosleutel24', 'Onthoudt uw cookiekeuze', '6 maanden'],
+      ['as24:auto (opslag in uw browser)', 'Autosleutel24', 'Onthoudt de auto en het kenteken die u invult, zodat u ze niet twee keer hoeft in te vullen', 'Tot u het tabblad sluit'],
     ],
   },
   {

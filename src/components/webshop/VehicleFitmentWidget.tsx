@@ -1,11 +1,10 @@
 'use client';
-import { withBase } from '@/lib/base';
-
 import { track } from '@/lib/track';
 import React, { useState } from 'react';
 import { VEHICLE_DATA, FALLBACK_MODELS, getYears } from '@/lib/vehicleData';
 import type { Fitment } from '@/lib/catalog';
 import { fitmentVerdict, type Verdict, type CarSpec } from '@/lib/fitment';
+import { rememberCar, useCar } from '@/lib/yourCar';
 import { WHATSAPP_URL } from '@/config/site.config';
 import vehicleSpecsJson from '@/lib/vehicleSpecs.json';
 import styles from './VehicleFitmentWidget.module.css';
@@ -41,14 +40,13 @@ export default function VehicleFitmentWidget({
   const brandFromDefault =
     Object.keys(VEHICLE_DATA).find((b) => b.toLowerCase() === defaultBrand.toLowerCase()) ?? '';
 
-  const [tab, setTab] = useState<'kenteken' | 'handmatig'>('handmatig');
   const [brand, setBrand] = useState(brandFromDefault);
   const [model, setModel] = useState(defaultModel);
   const [year, setYear] = useState('');
-  const [kenteken, setKenteken] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
   const [result, setResult] = useState<Verdict | null>(null);
+
+  const [used, setUsed] = useState(false);
+  const known = useCar();
 
   const brands = Object.keys(VEHICLE_DATA).sort();
   const models = brand ? VEHICLE_DATA[brand] || FALLBACK_MODELS : [];
@@ -59,34 +57,14 @@ export default function VehicleFitmentWidget({
     const v = fitmentVerdict({ make, model: mdl, year: yr }, fitment, part, specFor(make, mdl));
     track('fitment_check', { make, model: mdl, year: yr, verdict: v });
     setResult(v);
-  };
-
-  const checkKenteken = async () => {
-    if (!kenteken) return;
-    setLoading(true);
-    setError('');
-    setResult(null);
-    try {
-      const res = await fetch(withBase(`/api/kenteken?kenteken=${kenteken.replace(/[^a-zA-Z0-9]/g, '')}`));
-      const data = await res.json();
-      if (!res.ok || data.error) {
-        setError(data.error || 'Kenteken niet gevonden');
-      } else {
-        // The API's own field names: merk, model, bouwjaar.
-        const { merk = '', model: mdl = '', bouwjaar = '' } = data.data;
-        const yr = parseInt(bouwjaar) || 0;
-        setBrand(merk);
-        setModel(mdl);
-        setYear(String(yr));
-        judge(merk, mdl, yr);
-      }
-    } catch {
-      setError('Fout bij ophalen kenteken');
-    }
-    setLoading(false);
+    setUsed(true);
+    rememberCar({ make, model: mdl, year: String(yr), known: true });
   };
 
   const car = `${brand} ${model}${year ? ` (${year})` : ''}`;
+
+  // Plate or car already given: the answer is at the top of the page, so do not ask again.
+  if (known && !used) return null;
 
   return (
     <div className={styles.box}>
@@ -100,62 +78,27 @@ export default function VehicleFitmentWidget({
         </div>
       </div>
 
-      <div className={styles.tabs} role="tablist">
-        {(['kenteken', 'handmatig'] as const).map((t) => (
-          <button
-            key={t}
-            type="button"
-            role="tab"
-            aria-selected={tab === t}
-            className={`${styles.tab} ${tab === t ? styles.tabActive : ''}`}
-            onClick={() => setTab(t)}
-          >
-            {t === 'kenteken' ? 'Via kenteken' : 'Handmatig'}
-          </button>
-        ))}
+      <div className={styles.row}>
+        <select aria-label="Merk" value={brand} className={styles.field}
+          onChange={(e) => { setBrand(e.target.value); setModel(''); setYear(''); setResult(null); }}>
+          <option value="">Merk</option>
+          {brands.map((b) => <option key={b} value={b}>{b}</option>)}
+        </select>
+        <select aria-label="Model" value={model} className={styles.field} disabled={!brand}
+          onChange={(e) => { setModel(e.target.value); setResult(null); }}>
+          <option value="">Model</option>
+          {models.map((m) => <option key={m} value={m}>{m}</option>)}
+        </select>
+        <select aria-label="Bouwjaar" value={year} className={styles.field} disabled={!model}
+          onChange={(e) => { setYear(e.target.value); setResult(null); }}>
+          <option value="">Bouwjaar</option>
+          {years.map((y) => <option key={y} value={y}>{y}</option>)}
+        </select>
+        <button type="button" className={styles.check} disabled={!brand || !model || !year}
+          onClick={() => judge(brand, model, parseInt(year))}>
+          Controleer
+        </button>
       </div>
-
-      {tab === 'kenteken' ? (
-        <>
-          <div className={styles.row}>
-            <input
-              type="text"
-              placeholder="AB-123-C"
-              aria-label="Kenteken"
-              value={kenteken}
-              onChange={(e) => setKenteken(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && checkKenteken()}
-              className={`${styles.field} ${styles.plate}`}
-            />
-            <button type="button" className={styles.check} onClick={checkKenteken} disabled={!kenteken || loading}>
-              {loading ? 'Zoeken…' : 'Controleer'}
-            </button>
-          </div>
-          {error && <div className={styles.error}>{error}</div>}
-        </>
-      ) : (
-        <div className={styles.row}>
-          <select aria-label="Merk" value={brand} className={styles.field}
-            onChange={(e) => { setBrand(e.target.value); setModel(''); setYear(''); setResult(null); }}>
-            <option value="">Merk</option>
-            {brands.map((b) => <option key={b} value={b}>{b}</option>)}
-          </select>
-          <select aria-label="Model" value={model} className={styles.field} disabled={!brand}
-            onChange={(e) => { setModel(e.target.value); setResult(null); }}>
-            <option value="">Model</option>
-            {models.map((m) => <option key={m} value={m}>{m}</option>)}
-          </select>
-          <select aria-label="Bouwjaar" value={year} className={styles.field} disabled={!model}
-            onChange={(e) => { setYear(e.target.value); setResult(null); }}>
-            <option value="">Bouwjaar</option>
-            {years.map((y) => <option key={y} value={y}>{y}</option>)}
-          </select>
-          <button type="button" className={styles.check} disabled={!brand || !model || !year}
-            onClick={() => judge(brand, model, parseInt(year))}>
-            Controleer
-          </button>
-        </div>
-      )}
 
       {result === 'fits' && (
         <div className={`${styles.result} ${styles.fits}`}>

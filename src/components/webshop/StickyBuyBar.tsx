@@ -12,8 +12,8 @@ import { BUY_EVENT } from '@/lib/cart';
  * keeps a thumbnail, the price and one button in reach for that reason; ours
  * had nothing, so buying meant scrolling back to the top.
  *
- * It appears only once the real button has left the screen, so the two are
- * never on screen together.
+ * It is there whenever the real button is not on a phone screen, so the two
+ * are never on screen together.
  */
 export default function StickyBuyBar({
   title,
@@ -37,9 +37,9 @@ export default function StickyBuyBar({
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        // Only once the button is above the viewport — not when the page is
-        // still loading and everything is technically off screen below.
-        setVisible(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+        // On a phone the real button sits two screens down, so the bar is there
+        // from the start. On a desktop only once the button has scrolled away.
+        setVisible(!entry.isIntersecting && (entry.boundingClientRect.top < 0 || window.innerWidth <= 900));
       },
       { threshold: 0 }
     );

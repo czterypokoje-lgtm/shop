@@ -4,7 +4,8 @@
  *   the service site  autoslutel repo, src/components/ChatWidget
  *
  *   <script src="/webshop/embed/as24-chat.js" defer></script>
- *   data-teaser   one short invitation per browser session, after 8 seconds
+ *   data-teaser   one short invitation per browser session, after 8 seconds, gone
+ *                 again after 10; never on a phone, where it covers the price
  *
  * Questions go to the assistant (POST <shop>/api/chat). A kenteken starts the
  * request form (as24-funnel.js): car, service, price, contact details, lead.
@@ -235,9 +236,9 @@
   function hideTeaser() { teaser.hidden = true; try { sessionStorage.setItem(STORE + ':teaser', '1'); } catch (e) { /* ignore */ } }
   teaser.querySelector('.tt').addEventListener('click', function () { open(); });
   teaser.querySelector('.tx').addEventListener('click', hideTeaser);
-  if (script.hasAttribute('data-teaser')) setTimeout(function () {
+  if (script.hasAttribute('data-teaser') && !window.matchMedia('(max-width: 760px)').matches) setTimeout(function () {
     try { if (sessionStorage.getItem(STORE + ':teaser') === '1') return; } catch (e) { return; }
-    if (!panel.classList.contains('open')) { placeLauncher(); teaser.hidden = false; }
+    if (!panel.classList.contains('open')) { placeLauncher(); teaser.hidden = false; setTimeout(hideTeaser, 10000); }
   }, 8000);
   root.querySelector('.x').addEventListener('click', close);
   root.querySelector('.reset').addEventListener('click', function () {

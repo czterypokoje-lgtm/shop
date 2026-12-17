@@ -13,6 +13,7 @@ import BatteryLink from '@/components/webshop/BatteryLink';
 import CouponSignup from '@/components/webshop/CouponSignup';
 import { couponReady } from '@/lib/couponCode';
 import ProductBuyBox from '@/components/webshop/ProductBuyBox';
+import YourCar from '@/components/webshop/YourCar';
 import VehicleFitmentWidget from '@/components/webshop/VehicleFitmentWidget';
 import ProductAccordions from '@/components/webshop/ProductAccordions';
 import ProductGallery from '@/components/webshop/ProductGallery';
@@ -269,7 +270,8 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
               <span style={{ color: '#0f172a' }}>{entry.articleCode ?? entry.titleNl}</span>
             </nav>
 
-            {/* The title and direct answer sentence were moved to ProductBuyBox to match Crutchfield layout */}
+            {/* Above the photo: on a phone the name of the car it is for sat under it, a full screen down. */}
+            <h1 style={{ fontSize: 'clamp(1.3rem, 2.6vw, 1.9rem)', fontWeight: 900, lineHeight: 1.2, letterSpacing: '-0.02em', margin: '0 0 .75rem', overflowWrap: 'anywhere' }}>{entry.titleNl}</h1>
 
             {entry.replacedBy && (
               <p style={{ fontSize: '.85rem', color: '#92400e', background: '#fffbeb', border: '1px solid #fcd34d', borderRadius: 8, padding: '.5rem .75rem', margin: '0 0 .75rem' }}>
@@ -294,6 +296,7 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
                 ))}
               </dl>
             )}
+            <YourCar fitment={entry.fitment} part={{ chip: entry.chip, blade: entry.blade, frequency: entry.frequency }} />
           </div>
 
           <div className="shop-product-media">
@@ -334,6 +337,7 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
 
             <ProductFitmentList product={entry} />
 
+            <div id="past-dit" style={{ scrollMarginTop: '1rem' }}>
             <VehicleFitmentWidget
               defaultBrand={entry.makes[0] ?? ''}
               fitment={entry.fitment}
@@ -341,6 +345,7 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
               productBlade={entry.blade}
               productFrequency={entry.frequency}
             />
+            </div>
           </div>
         </div>
       </div>

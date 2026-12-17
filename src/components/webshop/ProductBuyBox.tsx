@@ -89,7 +89,6 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
             <span className={styles.ratingCount}>({reviewCount})</span>
           </a>
         )}
-        <h1 className={styles.title}>{title}</h1>
         {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
       </div>
 

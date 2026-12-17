@@ -17,6 +17,8 @@ import {
 } from '@/lib/catalog';
 import { getShopProducts } from '@/lib/shopCatalog';
 import { slugify } from '@/lib/utils';
+import { fitmentVerdict, forCar } from '@/lib/fitment';
+import { FitBadge } from '@/components/webshop/YourCar';
 import { parseFilters, catalogMetadata } from './meta';
 import { CATEGORY_COPY, BRAND_COPY } from '@/content/shopCopy';
 import CatalogCopy from './CatalogCopy';
@@ -72,8 +74,17 @@ export default async function CatalogPage({
   // Public catalogue only. Trade lines (lock picks, key programmers) are
   // excluded at the data layer, not hidden in the UI.
   const all = await getShopProducts(b2b ? 'all' : 'public');
-  const matched = filterProducts(all, filters);
-  const facets = buildFacets(all, filters, FACET_ORDER);
+  // Make plus a model we know ("Suzuki Vitara", from a plate or the two selects): one car, so only its parts.
+  const { make, q } = filters;
+  const isCar = Boolean(make && q && all.some((p) => p.fitment.some((f) => f.make === make && f.model.toLowerCase() === q.toLowerCase())));
+  const year = isCar ? Number(sp.jaar) || 0 : 0;
+  const anyYear = isCar ? filterProducts(all, { make, q }) : all;
+  const pool = isCar ? forCar(anyYear, { make: make!, model: q!, year }) : all;
+  const car = isCar ? { name: `${make} ${q}${year ? ` (${year})` : ''}`, url: `/catalogus?${new URLSearchParams({ make: make!, q: q!, ...(year ? { jaar: String(year) } : {}) })}` } : null;
+  const fit = (p: (typeof all)[number]) => fitmentVerdict({ make: make!, model: q!, year }, p.fitment, {});
+  const otherYears = isCar && pool.every((p) => fit(p) === 'no');
+  const matched = filterProducts(pool, filters);
+  const facets = buildFacets(pool, filters, FACET_ORDER);
 
   // In-stock and sort are display ordering/narrowing on top of the real
   // filters, not facets themselves — kept out of Filters/matches() since
@@ -87,8 +98,10 @@ export default async function CatalogPage({
   // The clean category or brand view gets its own heading and copy.
   const onlyCategory = filters.category && !filters.make ? filters.category : null;
   const onlyMake = filters.make && !filters.category ? filters.make : null;
-  const copy = onlyCategory ? CATEGORY_COPY[onlyCategory] : onlyMake ? BRAND_COPY[onlyMake] : undefined;
-  const heading = onlyCategory
+  const copy = car ? undefined : onlyCategory ? CATEGORY_COPY[onlyCategory] : onlyMake ? BRAND_COPY[onlyMake] : undefined;
+  const heading = car
+    ? `${filters.category ? facetLabel('category', filters.category) : 'Sleutels en onderdelen'} voor uw ${car.name}`
+    : onlyCategory
     ? facetLabel('category', onlyCategory)
     : onlyMake
       ? `Autosleutels en onderdelen voor ${onlyMake}`
@@ -136,13 +149,13 @@ export default async function CatalogPage({
         )}
       </h1>
       <p style={{ color: '#475569', marginBottom: '1.75rem', maxWidth: '62ch' }}>
-        {copy?.intro ?? (filters.make && filters.category
+        {car ? <>{otherYears ? 'Voor dit bouwjaar is niets bevestigd. Dit zijn de artikelen voor andere bouwjaren; app ons een foto als u twijfelt.' : `${results.length} ${results.length === 1 ? 'artikel' : 'artikelen'} voor deze auto.`} <Link href="/" style={{ color: 'var(--shop-accent)', fontWeight: 600 }}>Andere auto?</Link>{year > 0 && anyYear.length > pool.length && <> · <Link href={`/catalogus?${new URLSearchParams({ make: make!, q: q! })}`} style={{ color: '#475569' }}>Ook andere bouwjaren</Link></>}</> : copy?.intro ?? (filters.make && filters.category
           ? `${results.length} ${facetLabel('category', filters.category).toLowerCase()} voor ${filters.make}, op voorraad en binnen 3–5 werkdagen bij u. Twijfelt u welke past? Kies hieronder een ander type of app ons een foto.`
           : undefined) ??
           'Sleutelbehuizingen, afstandsbedieningen, smart keys, transponders en batterijen. Filter op automerk en type — of laat onze monteur het hele werk doen.'}
       </p>
 
-      {filters.make && <BrandCategoryPicker make={filters.make} products={all} active={filters.category} />}
+      {filters.make && <BrandCategoryPicker make={filters.make} car={car?.url} products={pool} active={filters.category} />}
 
       {/*
         * Brand shortcuts. The universal keys here are made by a handful of
@@ -203,6 +216,7 @@ export default async function CatalogPage({
                     categorySlug={p.category} stock={p.stockQuantity}
                     price={p.price}
                     img={p.image || withBase('/images/product-placeholder.svg')}
+                    fit={isCar && <FitBadge verdict={fit(p)} model={q!} year={year} />}
                   />
                 );
               })}

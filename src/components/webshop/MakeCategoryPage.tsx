@@ -159,7 +159,7 @@ export default async function MakeCategoryPage({ merk, category }: { merk: strin
                 {batteries.length > 0 && <li><span>Batterij</span>{batteries.join(' · ')}</li>}
               </ul>
             </div>
-            <HeroSearch />
+            <HeroSearch category={category} />
           </div>
         </div>
       </section>

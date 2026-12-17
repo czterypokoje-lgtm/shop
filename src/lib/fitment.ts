@@ -55,3 +55,15 @@ export function fitmentVerdict(
   if (listed.length) return 'no';
   return 'unknown';
 }
+
+/**
+ * The parts for one car: what is made for other build years drops out, what the
+ * supplier confirms for this year leads. If nothing is left the list stays as it
+ * was, because an empty page helps nobody.
+ */
+export function forCar<T extends { fitment: Fitment[] }>(parts: T[], car: { make: string; model: string; year: number }): T[] {
+  // Years only: the part's own chip or blade is judged on its product page.
+  const judged = parts.map((p) => ({ p, v: fitmentVerdict(car, p.fitment, {}) })).filter((x) => x.v !== 'no');
+  if (!judged.length) return parts;
+  return [...judged.filter((x) => x.v === 'fits'), ...judged.filter((x) => x.v !== 'fits')].map((x) => x.p);
+}

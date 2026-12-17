@@ -12,6 +12,7 @@ import {
   SERVICE_NEEDS,
 } from '@/lib/cart';
 import { useCart } from '@/lib/useCart';
+import { carName, useCar } from '@/lib/yourCar';
 import type { CartProduct } from '@/lib/shopCatalog';
 import { COUPON_AMOUNT, couponApplies, couponEmailSnapshot, couponFrom, isPersonalCode, subscribeCoupon } from '@/lib/coupon';
 import { formatPrice, type ShipCountry } from '@/lib/money';
@@ -42,6 +43,7 @@ export default function CheckoutForm({
   paymentStrip?: React.ReactNode;
 }) {
   const lines = useCart();
+  const car = useCar();
 
   // Lines for products that are gone would count in the badge but never show here.
   useEffect(() => pruneCart((slug) => products.some((x) => x.slug === slug && x.price != null)), [products]);
@@ -287,7 +289,8 @@ export default function CheckoutForm({
                   ? 'Voor frezen hebben wij uw sleutelcode nodig: die staat op de security card bij de autopapieren, of de dealer zoekt hem voor u op met uw kenteken. Uit het kenteken alleen kunnen wij de code niet halen; daarmee controleren wij het sleutelprofiel.'
                   : 'Voor overzetten of repareren hebben wij uw kenteken nodig — daarmee bepalen wij het juiste sleutelprofiel.'}
             </p>
-            <label><span className={styles.label}>Kenteken *</span><input name="kenteken" required placeholder="XX-XXX-X" className={`${styles.field} ${styles.plate}`} /></label>
+            <label><span className={styles.label}>Kenteken *</span><input key={car?.plate} name="kenteken" required defaultValue={car?.plate} placeholder="XX-XXX-X" className={`${styles.field} ${styles.plate}`} /></label>
+            {car?.plate && <p className={styles.small}>Overgenomen van uw zoekopdracht: {carName(car)}. Andere auto? Pas het kenteken aan.</p>}
             {needsCut && (
               <label><span className={styles.label}>Sleutelcode *</span><input name="keyCode" required autoComplete="off" maxLength={40} placeholder="bijv. HU66-1234 of N123456" className={styles.field} /></label>
             )}

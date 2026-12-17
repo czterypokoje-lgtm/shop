@@ -2,15 +2,15 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { withBase } from '@/lib/base';
 import { track } from '@/lib/track';
+import { findByPlate } from '@/lib/plate';
+import { rememberCar } from '@/lib/yourCar';
 import { CAR_MODELS } from '@/data/carModels';
 import brands from '@/lib/brands.json';
 import { WHATSAPP_URL } from '@/config/site.config';
 import s from './HeroSearch.module.css';
 
 type Tab = 'kenteken' | 'auto' | 'code';
-type Found = { ok: boolean; error?: string; car?: { make: string; model: string; year: string }; modelMatched?: boolean; count?: number; url?: string | null };
 
 const MAKES = (brands as { make: string }[]).map((b) => b.make).sort((a, b) => a.localeCompare(b, 'nl'));
 const norm = (x: string) => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -20,7 +20,7 @@ const norm = (x: string) => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
  * first (no knowledge needed), then make/model, then article code for people
  * holding an old key. The plate goes to our API only, never into the URL.
  */
-export default function HeroSearch() {
+export default function HeroSearch({ category }: { category?: string }) {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>('kenteken');
   const [plate, setPlate] = useState('');
@@ -33,13 +33,13 @@ export default function HeroSearch() {
   const modelKey = Object.keys(CAR_MODELS).find((k) => norm(k) === norm(make));
   const models = modelKey ? CAR_MODELS[modelKey] : [];
 
-  const byPlate = async () => {
-    const k = plate.replace(/[^A-Za-z0-9]/g, '');
+  const byPlate = async (typed: string) => {
+    const k = typed.replace(/[^A-Za-z0-9]/g, '');
     if (k.length < 4) return setMsg({ ok: false, text: 'Vul uw kenteken in, bijvoorbeeld 12-ABC-3.' });
     setBusy(true);
     setMsg(null);
     try {
-      const r: Found = await fetch(withBase(`/api/kenteken/onderdelen?kenteken=${k}`)).then((x) => x.json());
+      const r = await findByPlate(k, category ? { category } : {});
       if (!r.ok || !r.car) {
         track('kenteken_search', { found: false });
         return setMsg({ ok: false, text: r.error ?? 'Geen auto gevonden. Kies uw merk en model.' });
@@ -58,16 +58,18 @@ export default function HeroSearch() {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (tab === 'kenteken') return void byPlate();
+    if (tab === 'kenteken') return void byPlate(plate);
     if (tab === 'auto') {
       if (!make) return setMsg({ ok: false, text: 'Kies eerst het merk.' });
       track('car_finder', { make, model: model || undefined });
       const p = new URLSearchParams({ make });
-      if (model) p.set('q', model);
+      if (model) {
+        p.set('q', model);
+        rememberCar({ make, model, year: '', known: true });
+      }
       return router.push(`/catalogus?${p}`);
     }
     if (code.trim().length < 2) return setMsg({ ok: false, text: 'Vul een artikelcode of zoekwoord in.' });
-    track('search', { search_term: code.trim() });
     router.push(`/zoeken?q=${encodeURIComponent(code.trim())}`);
   };
 

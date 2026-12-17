@@ -5,7 +5,10 @@ import Link from 'next/link';
 import QuoteRequest from '@/components/webshop/QuoteRequest';
 import ProductCardList from '@/components/webshop/ProductCardList';
 import { getShopProducts } from '@/lib/shopCatalog';
+import { facetLabel } from '@/lib/catalog';
 import { searchWithCorrection } from '@/lib/search';
+import HeroSearch from '@/components/webshop/HeroSearch';
+import { looksLikePlate } from '@/lib/plate';
 import { WHATSAPP_URL } from '@/config/site.config';
 
 export const dynamic = 'force-dynamic';
@@ -19,9 +22,9 @@ export const metadata: Metadata = {
 export default async function SearchPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; kenteken?: string }>;
 }) {
-  const { q } = await searchParams;
+  const { q, kenteken } = await searchParams;
   const query = (q ?? '').slice(0, 80);
 
   const products = await getShopProducts('public');
@@ -30,7 +33,7 @@ export default async function SearchPage({
   return (
     <div style={{ background: '#f6f4eb', minHeight: '100vh', paddingBottom: '6rem', fontFamily: 'var(--font-main)' }}>
       {/* A search without results is a customer we are about to lose: its own event, to read what they wanted. */}
-      {query && <TrackView event={hits.length ? 'search' : 'search_no_results'} tag={['page_type', 'search']} params={{ search_term: query, results: hits.length, corrected: corrected ?? undefined }} />}
+      {query && <TrackView event={hits.length ? 'search' : 'search_no_results'} tag={['page_type', 'search']} params={{ search_term: !hits.length && looksLikePlate(query) ? 'kenteken' : query, results: hits.length, corrected: corrected ?? undefined }} />}
       <div style={{ background: '#fff', padding: '1.5rem 0 2rem', borderBottom: '1px solid #e5e5e5' }}>
         <div style={{ maxWidth: 1600, width: 'calc(100% - 2rem)', margin: '0 auto' }}>
           <div style={{ fontSize: '0.85rem', color: '#64748b', marginBottom: '0.75rem' }}>
@@ -40,7 +43,7 @@ export default async function SearchPage({
             / Zoeken
           </div>
           <h1 style={{ fontSize: '2rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
-            {query ? `Zoekresultaten voor “${query}”` : 'Zoeken'}
+            {query ? `Zoekresultaten voor “${query}”` : kenteken ? 'Geen onderdelen gevonden bij dit kenteken' : 'Zoeken'}
           </h1>
           {query && (
             <p style={{ color: '#475569', marginTop: '0.5rem' }}>
@@ -52,26 +55,12 @@ export default async function SearchPage({
             </p>
           )}
 
-          {/* A second search box, so a failed search can be corrected here. */}
-          <form action={withBase("/zoeken")} method="get" style={{ display: 'flex', maxWidth: 620, marginTop: '1rem' }}>
-            <input
-              type="text"
-              name="q"
-              defaultValue={query}
-              placeholder="Artikelcode, merk of omschrijving"
-              style={{ flex: 1, padding: '0.75rem 1rem', border: '2px solid #94a3b8', borderRadius: '4px 0 0 4px', fontSize: '1rem', outline: 'none' }}
-            />
-            <button
-              type="submit"
-              style={{ background: 'var(--shop-accent)', color: '#fff', border: 'none', padding: '0 1.5rem', borderRadius: '0 4px 4px 0', cursor: 'pointer', fontWeight: 700 }}
-            >
-              Zoek
-            </button>
-          </form>
         </div>
       </div>
 
       <div style={{ maxWidth: 1600, width: 'calc(100% - 2rem)', margin: '2rem auto 0' }}>
+        {/* Nothing found: the car always leads somewhere, so ask for that first. */}
+        {hits.length === 0 && <div style={{ maxWidth: 720, margin: '0 auto 1.25rem' }}><HeroSearch /></div>}
         {query && hits.length === 0 && (
           <div style={{ background: '#fff', border: '1px solid #e5e5e5', borderRadius: 12, padding: '2.5rem', textAlign: 'center' }}>
             <p style={{ fontSize: '1.05rem', color: '#0f172a', fontWeight: 600, margin: 0 }}>
@@ -104,7 +93,7 @@ export default async function SearchPage({
         )}
 
         {hits.length > 0 && (
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
+          <div className="shop-catalog-list">
             {hits.map(({ product }) => (
               <ProductCardList
                 key={product.slug}
@@ -114,7 +103,7 @@ export default async function SearchPage({
                 subtitle={product.directAnswer}
                 specs={product.specs}
                 inStock={product.stockQuantity === null ? null : product.inStock}
-                category={product.category ?? 'Onderdeel'}
+                category={product.category ? facetLabel('category', product.category) : 'Onderdeel'}
                 categorySlug={product.category} stock={product.stockQuantity}
                 price={product.price}
                 img={product.image || withBase('/images/product-placeholder.svg')}

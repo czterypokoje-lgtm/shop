@@ -48,6 +48,8 @@ interface ProductCardProps {
   stock?: number | null;
   /** Catalogue category slug, for the service add-on line. */
   categorySlug?: string | null;
+  /** In the list for one car: whether this article is confirmed for it. */
+  fit?: React.ReactNode;
 }
 
 export default function ProductCard({
@@ -63,6 +65,7 @@ export default function ProductCard({
   inStock = null,
   stock,
   categorySlug = null,
+  fit,
 }: ProductCardProps) {
   const href = `/product/${urlSlug ?? slug ?? slugify(title)}`;
   const amount = price ?? NaN;
@@ -85,6 +88,7 @@ export default function ProductCard({
 
       {/* Details */}
       <div className="shop-list-card-body">
+        {fit && <div>{fit}</div>}
         <Link href={href} style={{ textDecoration: 'none', color: '#0f172a' }}>
           <h2 className="shop-list-card-title" style={{ fontSize: '1.3rem', fontWeight: 800, marginBottom: '0.25rem' }}>{title}</h2>
         </Link>
