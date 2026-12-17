@@ -24,6 +24,8 @@ import { SITE_CONFIG, WHATSAPP_URL } from '@/config/site.config';
 import { MARKETING_CONSENT_TEXT } from '@/lib/marketing/consent';
 import { ASSURANCES } from '@/lib/assurances';
 import DeliveryPromise from './DeliveryPromise';
+import TradeNote from './TradeNote';
+import type { Company } from '@/lib/company';
 
 /**
  * Checkout.
@@ -37,10 +39,13 @@ import DeliveryPromise from './DeliveryPromise';
 export default function CheckoutForm({
   products,
   paymentStrip,
+  company,
 }: {
   products: CartProduct[];
   /** Rendered on the server — the icon list reads the filesystem. */
   paymentStrip?: React.ReactNode;
+  /** Of the trade account that is logged in; fills in the company fields. */
+  company?: Company;
 }) {
   const lines = useCart();
   const car = useCar();
@@ -53,7 +58,7 @@ export default function CheckoutForm({
   const lookup = useCallback(
     (slug: string) => {
       const p = products.find((x) => x.slug === slug);
-      return p ? { titleNl: p.titleNl, price: p.price, image: p.image, category: p.category } : undefined;
+      return p ? { titleNl: p.titleNl, price: p.price, image: p.image, category: p.category, trade: p.trade } : undefined;
     },
     [products]
   );
@@ -73,7 +78,7 @@ export default function CheckoutForm({
 
   const before = priceCart(lines, lookup, country);
   const enough = couponApplies(before.subtotalInc, applied?.code ?? code);
-  const couponOn = enough && !!applied && (isPersonalCode(applied.code) || applied.email === email.trim().toLowerCase());
+  const couponOn = enough && !before.trade && !!applied && (isPersonalCode(applied.code) || applied.email === email.trim().toLowerCase());
   const totals = couponOn ? priceCart(lines, lookup, country, COUPON_AMOUNT) : before;
 
   async function applyCode(mail: string, value: string) {
@@ -116,7 +121,7 @@ export default function CheckoutForm({
   // A 409 is about the basket, not the form: the way out is on another page.
   const [basketError, setBasketError] = useState(false);
   const [honeypot, setHoneypot] = useState('');
-  const [business, setBusiness] = useState(false);
+  const [business, setBusiness] = useState(Boolean(company));
   const [postcode, setPostcode] = useState('');
   const [housenumber, setHousenumber] = useState('');
   const [street, setStreet] = useState('');
@@ -147,7 +152,7 @@ export default function CheckoutForm({
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     // A code that is filled in but not taken off would be paid for by somebody who thinks he has it.
-    if (code.trim() && !couponOn) {
+    if (code.trim() && !couponOn && !before.trade) {
       setError(enough
         ? 'Uw kortingscode is nog niet toegepast. Klik op "Toepassen" of maak het veld leeg.'
         : `Uw kortingscode geldt bij een bestelling vanaf ${formatPrice(couponFrom(code))}. Maak het veld leeg om zonder korting te bestellen.`);
@@ -168,6 +173,8 @@ export default function CheckoutForm({
           company: honeypot,
           business: business ? { name: fd.get('companyName'), kvk: fd.get('companyKvk'), btw: fd.get('companyBtw'), reference: fd.get('companyReference') } : undefined,
           coupon: couponOn ? applied?.code : undefined,
+          // What this page showed. The server decides for itself and stops when the two differ.
+          trade: totals.trade,
           // true only when ticked; the server stores consent for nothing else (src/lib/marketing/consent.ts).
           marketingConsent: fd.get('marketingConsent') === 'yes',
           name: fd.get('name'),
@@ -250,10 +257,10 @@ export default function CheckoutForm({
         </label>
         {business && (
           <>
-            <label><span className={styles.label}>Bedrijfsnaam *</span><input name="companyName" required maxLength={120} autoComplete="organization" className={styles.field} /></label>
+            <label><span className={styles.label}>Bedrijfsnaam *</span><input name="companyName" defaultValue={company?.name} required maxLength={120} autoComplete="organization" className={styles.field} /></label>
             <div className={styles.pair}>
-              <label><span className={styles.label}>{country === 'BE' ? 'Ondernemingsnummer *' : 'KvK-nummer *'}</span><input name="companyKvk" required maxLength={20} autoComplete="off" inputMode="numeric" placeholder={country === 'BE' ? '0123.456.789' : '12345678'} className={styles.field} /></label>
-              <label><span className={styles.label}>Btw-nummer</span><input name="companyBtw" maxLength={20} autoComplete="off" autoCapitalize="characters" placeholder={country === 'BE' ? 'BE0123456789' : 'NL123456789B01'} className={styles.field} /></label>
+              <label><span className={styles.label}>{country === 'BE' ? 'Ondernemingsnummer *' : 'KvK-nummer *'}</span><input name="companyKvk" defaultValue={company?.kvk} required maxLength={20} autoComplete="off" inputMode="numeric" placeholder={country === 'BE' ? '0123.456.789' : '12345678'} className={styles.field} /></label>
+              <label><span className={styles.label}>Btw-nummer</span><input name="companyBtw" defaultValue={company?.btw ?? undefined} maxLength={20} autoComplete="off" autoCapitalize="characters" placeholder={country === 'BE' ? 'BE0123456789' : 'NL123456789B01'} className={styles.field} /></label>
             </div>
             <label><span className={styles.label}>Uw referentie (komt op de factuur)</span><input name="companyReference" maxLength={60} autoComplete="off" className={styles.field} /></label>
           </>
@@ -359,7 +366,9 @@ export default function CheckoutForm({
           ))}
         </ul>
 
-        <div className={styles.coupon}>
+        <TradeNote totals={totals} />
+
+        {!totals.trade && <div className={styles.coupon}>
           <label htmlFor="checkout-coupon" className={styles.label}>Kortingscode</label>
           {couponOn ? (
             <p className={styles.couponOn} role="status">
@@ -380,7 +389,7 @@ export default function CheckoutForm({
               {codeError && <p role="alert" className={styles.couponError}>{codeError}</p>}
             </>
           )}
-        </div>
+        </div>}
 
         <dl className={styles.totals}>
           <div><dt>Subtotaal</dt><dd>{formatPrice(totals.subtotalInc)}</dd></div>

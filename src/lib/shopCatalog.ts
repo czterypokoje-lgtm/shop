@@ -1,3 +1,4 @@
+import { tradePrice } from '@/lib/trade';
 import 'server-only';
 import { PRODUCT_COPY } from '@/content/productCopy';
 import { publicImage } from '@/lib/publicImage';
@@ -227,11 +228,13 @@ export const looseOf = (p: ShopProduct): ShopProduct | null =>
     : null;
 
 /** Everything a basket can hold: what is for sale, plus the loose cells. */
-export const getCartProducts = async (audience: Audience | 'all') =>
-  (await getShopProducts(audience)).flatMap((p) => [p, looseOf(p)]).filter((p) => p !== null).map(toCartProduct);
+export const getCartProducts = async (audience: Audience | 'all', partner = false) =>
+  (await getShopProducts(audience)).flatMap((p) => [p, looseOf(p)]).filter((p) => p !== null).map((p) => toCartProduct(p, partner));
 
 /** The fields the basket and the checkout need; the full record stays on the server. */
-export const toCartProduct = (p: ShopProduct) => ({
+export const toCartProduct = (p: ShopProduct, partner = false) => ({
   slug: p.slug, titleNl: p.titleNl, price: p.price, image: p.image, category: p.category, inStock: p.inStock, stock: p.stockQuantity,
+  // Only for a logged-in trade account; nobody else's page carries it.
+  ...(partner ? { trade: tradePrice(p.price, p.costPrice) } : {}),
 });
-export type CartProduct = ReturnType<typeof toCartProduct>;
+export type CartProduct = Omit<ReturnType<typeof toCartProduct>, 'trade'> & { trade?: number | null };

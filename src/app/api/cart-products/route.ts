@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getCartProducts } from '@/lib/shopCatalog';
 import { isB2B } from '@/lib/b2b';
+import { currentPartner } from '@/lib/tradeAccount';
 
 /**
  * What the basket panel needs to know about the articles in it: the same
@@ -9,7 +10,7 @@ import { isB2B } from '@/lib/b2b';
  */
 export async function GET(req: Request) {
   const slugs = new Set((new URL(req.url).searchParams.get('slugs') ?? '').split(',').slice(0, 50));
-  const products = await getCartProducts((await isB2B()) ? 'all' : 'public');
+  const products = await getCartProducts((await isB2B()) ? 'all' : 'public', Boolean(await currentPartner()));
   return NextResponse.json(products.filter((p) => slugs.has(p.slug)), {
     headers: { 'Cache-Control': 'private, no-store' },
   });

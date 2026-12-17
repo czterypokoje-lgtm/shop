@@ -3,9 +3,11 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { loginB2B, logoutB2B } from './actions';
+import { TRADE_FROM, TRADE_PERCENT } from '@/lib/trade';
 
-export default function AccountClient({ isB2B }: { isB2B: boolean }) {
+export default function AccountClient({ isB2B, company }: { isB2B: boolean; company?: string }) {
   const router = useRouter();
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -15,8 +17,9 @@ export default function AccountClient({ isB2B }: { isB2B: boolean }) {
     setLoading(true);
     setError('');
     
-    const res = await loginB2B(password);
+    const res = await loginB2B(email, password);
     if (res.success) {
+      setLoading(false);
       router.refresh(); // Reload to see server-side changes
     } else {
       setError(res.error || 'Er is een fout opgetreden.');
@@ -27,6 +30,7 @@ export default function AccountClient({ isB2B }: { isB2B: boolean }) {
   async function handleLogout() {
     setLoading(true);
     await logoutB2B();
+    setLoading(false);
     router.refresh();
   }
 
@@ -34,10 +38,12 @@ export default function AccountClient({ isB2B }: { isB2B: boolean }) {
     return (
       <div style={{ maxWidth: 480, margin: '4rem auto', padding: '0 1.25rem', textAlign: 'center' }}>
         <h1 style={{ fontSize: '2rem', fontWeight: 800, color: '#0f172a', marginBottom: '0.5rem' }}>
-          Welkom, Vakhandel Partner
+          Welkom{company ? `, ${company}` : ', Vakhandel Partner'}
         </h1>
         <p style={{ color: '#475569', marginBottom: '2rem' }}>
-          U bent succesvol ingelogd. U heeft nu toegang tot onze exclusieve B2B-producten (zoals programmeerapparatuur en Lishi tools) in de webshop.
+          {company
+            ? `Vanaf €${TRADE_FROM} aan artikelen krijgt u tot ${TRADE_PERCENT}% korting. U ziet uw prijs bij elk artikel en in de winkelmand.`
+            : 'U bent ingelogd en ziet nu ook de artikelen voor de vakhandel, zoals programmeerapparatuur en Lishi tools.'}
         </p>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -45,7 +51,7 @@ export default function AccountClient({ isB2B }: { isB2B: boolean }) {
             background: '#16a34a', color: '#fff', fontWeight: 700, fontSize: '1.1rem',
             padding: '1rem', borderRadius: 8, textDecoration: 'none'
           }}>
-            Bekijk B2B Catalogus
+            Naar de catalogus
           </Link>
 
           <button onClick={handleLogout} disabled={loading} style={{
@@ -62,10 +68,10 @@ export default function AccountClient({ isB2B }: { isB2B: boolean }) {
   return (
     <div style={{ maxWidth: 480, margin: '4rem auto', padding: '0 1.25rem', textAlign: 'center' }}>
       <h1 style={{ fontSize: '2rem', fontWeight: 800, color: '#0f172a', marginBottom: '0.5rem' }}>
-        Vakhandel Login
+        Inloggen voor de vakhandel
       </h1>
       <p style={{ color: '#475569', marginBottom: '2rem' }}>
-        Log in om toegang te krijgen tot B2B-producten (zoals programmeerapparatuur en Lishi tools).
+        Garage of sleutelmaker? Met een account krijgt u tot {TRADE_PERCENT}% korting vanaf €{TRADE_FROM}. <Link href="/zakelijk-bestellen#aanvragen" style={{ color: 'var(--shop-accent)', fontWeight: 600 }}>Account aanvragen</Link>
       </p>
 
       <form
@@ -89,12 +95,29 @@ export default function AccountClient({ isB2B }: { isB2B: boolean }) {
         )}
 
         <div>
-          <label style={{ display: 'block', fontSize: '0.9rem', fontWeight: 600, color: '#1e293b', marginBottom: '0.4rem' }}>
-            Toegangscode
+          <label htmlFor="vak-email" style={{ display: 'block', fontSize: '0.9rem', fontWeight: 600, color: '#1e293b', marginBottom: '0.4rem' }}>
+            E-mailadres
           </label>
           <input
+            id="vak-email"
+            type="email"
+            required
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            style={{ width: '100%', padding: '0.75rem', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: '1rem' }}
+          />
+        </div>
+
+        <div>
+          <label htmlFor="vak-code" style={{ display: 'block', fontSize: '0.9rem', fontWeight: 600, color: '#1e293b', marginBottom: '0.4rem' }}>
+            Uw code
+          </label>
+          <input
+            id="vak-code"
             type="password"
-            placeholder="••••••••"
+            required
+            placeholder="VAK-…"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             style={{ width: '100%', padding: '0.75rem', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: '1rem' }}

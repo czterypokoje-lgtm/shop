@@ -13,7 +13,7 @@ export default function robots(): MetadataRoute.Robots {
   if (!SHOP_INDEXABLE) {
     return { rules: [{ userAgent: '*', disallow: '/' }], sitemap: `${SITE_CONFIG.domain}/sitemap.xml` };
   }
-  const privatePaths = ['/api/', '/winkelmand', '/afrekenen', '/bedankt', '/account', '/review/', '/zoeken'];
+  const privatePaths = ['/api/', '/winkelmand', '/afrekenen', '/bedankt', '/account', '/vakhandel/', '/review/', '/zoeken'];
   return {
     rules: [
       { userAgent: '*', allow: '/', disallow: privatePaths },

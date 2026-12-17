@@ -40,6 +40,7 @@ export {
 } from './services';
 
 import { SERVICE_OPTIONS, secondKeyDiscount, serviceTotal } from './services';
+import { tradeApplies, tradeTotal } from './trade';
 import { track } from './track';
 import type { ServiceOption } from './services';
 
@@ -191,6 +192,10 @@ export interface CartTotals {
   subtotalInc: number;
   /** What the customer saves; already taken off subtotalInc. */
   discountInc: number;
+  /** The trade prices are in unitPrice and lineTotal. */
+  trade: boolean;
+  /** A trade account below the minimum: what the articles come to at the trade price. Null for everybody else. */
+  tradeNow: number | null;
   shipping: number;
   totalInc: number;
   totalVat: number;
@@ -203,6 +208,8 @@ type Lookup = (slug: string) => {
   price: number | null;
   image: string | null;
   category: string | null;
+  /** The trade price, for a logged-in garage or locksmith (src/lib/trade.ts). */
+  trade?: number | null;
 } | undefined;
 
 const PROGRAMMED_CATEGORIES = new Set([
@@ -221,15 +228,20 @@ const PROGRAMMED_CATEGORIES = new Set([
  */
 export function priceCart(lines: CartLine[], lookup: Lookup, country: ShipCountry = 'NL', coupon = 0): CartTotals {
   const priced: PricedLine[] = [];
+  const articles = lines.flatMap((l) => { const p = lookup(l.slug); return p?.price != null ? [{ price: p.price, trade: p.trade, quantity: l.quantity }] : []; });
+  const trade = tradeApplies(articles);
+  let saved = 0;
 
   for (const line of lines) {
     const p = lookup(line.slug);
     if (!p) continue; // product withdrawn since it was added
-    const unitPrice = p.price;
-    if (unitPrice == null) continue;
+    if (p.price == null) continue;
+    const unitPrice = trade ? p.trade ?? p.price : p.price;
+    saved += (p.price - unitPrice) * line.quantity;
 
     const surcharge = serviceTotal(line.service, line.quantity);
-    const discount = secondKeyDiscount(p.category, unitPrice, line.quantity);
+    // One discount at a time: the trade price already is one.
+    const discount = trade ? 0 : secondKeyDiscount(p.category, unitPrice, line.quantity);
     priced.push({
       ...line,
       title: p.titleNl,
@@ -252,7 +264,9 @@ export function priceCart(lines: CartLine[], lookup: Lookup, country: ShipCountr
   return {
     lines: priced,
     subtotalInc,
-    discountInc: Math.round(priced.reduce((s, l) => s + l.discount, 0) * 100) / 100,
+    discountInc: Math.round((saved + priced.reduce((s, l) => s + l.discount, 0)) * 100) / 100,
+    trade,
+    tradeNow: !trade && articles.some((a) => a.trade != null) ? tradeTotal(articles) : null,
     shipping,
     totalInc,
     totalVat: Math.round((totalInc - totalExVat) * 100) / 100,

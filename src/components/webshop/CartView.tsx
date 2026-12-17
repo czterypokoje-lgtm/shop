@@ -13,6 +13,7 @@ import { useCart } from '@/lib/useCart';
 import type { CartProduct } from '@/lib/shopCatalog';
 import { formatPrice, FREE_SHIPPING_FROM } from '@/lib/money';
 import { track, tagSession } from '@/lib/track';
+import TradeNote from './TradeNote';
 
 /**
  * Basket contents.
@@ -38,7 +39,7 @@ export default function CartView({ products, onCheckout, onContinue }: {
     (slug: string) => {
       const p = products.find((x) => x.slug === slug);
       return p
-        ? { titleNl: p.titleNl, price: p.price, image: p.image, category: p.category }
+        ? { titleNl: p.titleNl, price: p.price, image: p.image, category: p.category, trade: p.trade }
         : undefined;
     },
     [products]
@@ -142,6 +143,8 @@ export default function CartView({ products, onCheckout, onContinue }: {
           </div>
           <p>{toGo > 0 ? <>Nog <strong>{formatPrice(toGo)}</strong> tot gratis verzending in Nederland</> : <strong>U krijgt gratis verzending in Nederland</strong>}</p>
         </div>
+
+        <TradeNote totals={totals} />
 
         <dl className={styles.totals}>
           <div><dt>Subtotaal</dt><dd>{formatPrice(totals.subtotalInc)}</dd></div>

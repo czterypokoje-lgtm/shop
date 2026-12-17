@@ -9,7 +9,7 @@ import { track } from '@/lib/track';
 import styles from './CouponSignup.module.css';
 
 /** Where the offer would be in the way: paying, an order's own pages, unsubscribing. A product page has its own copy. */
-export const NOT_ON = /^\/(afrekenen|bedankt|bestelling|afmelden|review|herroepen|product)(\/|$)/;
+export const NOT_ON = /^\/(afrekenen|bedankt|bestelling|afmelden|review|herroepen|product|vakhandel|account)(\/|$)/;
 
 /**
  * "€5 korting" for an e-mail address. A block in the page, and once in the welcome card (WelcomePrompt).

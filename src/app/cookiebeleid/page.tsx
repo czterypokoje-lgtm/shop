@@ -28,6 +28,7 @@ const CATEGORIES = [
     rows: [
       ['as24_consent', 'Autosleutel24', 'Onthoudt uw cookiekeuze', '6 maanden'],
       ['as24:auto (opslag in uw browser)', 'Autosleutel24', 'Onthoudt de auto en het kenteken die u invult, zodat u ze niet twee keer hoeft in te vullen', 'Tot u het tabblad sluit'],
+      ['vak_session', 'Autosleutel24', 'Houdt u ingelogd met uw vakhandelaccount en toont uw prijzen; alleen als u inlogt', '30 dagen'],
       ['as24:welkom (opslag in uw browser)', 'Autosleutel24', 'Onthoudt dat u de welkomstkorting al heeft gezien, zodat die melding niet terugkomt', 'Tot u uw browsergegevens wist'],
     ],
   },

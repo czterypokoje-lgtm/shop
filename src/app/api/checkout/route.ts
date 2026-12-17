@@ -25,6 +25,8 @@ import {
 } from '@/lib/services';
 import { inCoreArea } from '@/lib/serviceArea';
 import { isB2B } from '@/lib/b2b';
+import { tradeApplies, tradePrice } from '@/lib/trade';
+import { currentPartner } from '@/lib/tradeAccount';
 import { companyNote, parseCompany } from '@/lib/company';
 import { rateLimit, rateLimitConfigured, getClientIp, tooManyRequests } from '@/lib/rateLimit';
 import { consentColumns } from '@/lib/marketing/consent';
@@ -146,13 +148,17 @@ export async function POST(request: Request) {
     /** €5 welcome code, already taken off lineTotal. */
     coupon?: number;
     couponCode?: string;
+    /** The shop price, when unitPrice is the trade price of a garage or locksmith. */
+    listPrice?: number;
   }[] = [];
+  const trades: (number | null)[] = [];
 
   // What the customer had in the basket but cannot buy now — said out loud,
   // never silently dropped from an order they are about to pay for.
   const unavailable: string[] = [];
   const unavailableWhy: { slug: string; why: string }[] = [];
   const b2b = await isB2B();
+  const partner = await currentPartner();
   // Stock is checked against the basket total per product, not per line.
   const wanted = new Map<string, number>();
 
@@ -201,6 +207,7 @@ export async function POST(request: Request) {
     const surcharge = serviceTotal(service, quantity);
     const discount = secondKeyDiscount(product.category, unitPrice, quantity);
 
+    trades.push(partner ? tradePrice(unitPrice, product.costPrice) : null);
     items.push({
       slug,
       // product_overrides, where the counted stock lives, is keyed by the supplier's slug, not by the one in our address.
@@ -226,6 +233,16 @@ export async function POST(request: Request) {
   }
   if (onlyLoose(items)) return refuse(400, 'loose_battery_alone', LOOSE_REFUSAL);
 
+  // The trade prices of a garage or locksmith (src/lib/trade.ts), by the same rule the basket was shown with.
+  const trade = tradeApplies(items.map((i, n) => ({ price: i.unitPrice, trade: trades[n], quantity: i.quantity })));
+  // Logged out or withdrawn since the page was opened: never charge more than was on screen.
+  if (trade !== (body.trade === true)) return refuse(409, 'trade_changed', 'De prijzen in uw winkelmand zijn gewijzigd. Ververs de pagina en controleer het totaal.');
+  if (trade) items.forEach((i, n) => {
+    i.discount = 0;
+    if (trades[n] != null) { i.listPrice = i.unitPrice; i.unitPrice = trades[n]; }
+    i.lineTotal = Math.round((i.unitPrice * i.quantity + i.surcharge) * 100) / 100;
+  });
+
   const articles = Math.round(items.reduce((s, i) => s + i.lineTotal, 0) * 100) / 100;
   const country: ShipCountry = body.country === 'BE' ? 'BE' : 'NL';
 
@@ -245,14 +262,17 @@ export async function POST(request: Request) {
   if (!EMAIL.test(email)) {
     return refuse(400, 'bad_email', 'Controleer uw e-mailadres');
   }
-  const company = parseCompany(body.business, country);
-  if (typeof company === 'string') return refuse(400, 'bad_company', company);
+  const given = parseCompany(body.business, country);
+  if (typeof given === 'string') return refuse(400, 'bad_company', given);
+  // A trade order always goes on the company's name.
+  const company = given ?? (trade ? partner!.company : null);
 
   /* ── the discount code, then the totals ── */
 
   // The browser only sends a code it has shown as applied, so a code that does not hold stops the order: never charge more than was on screen.
   const code = clean(body.coupon, 40);
   if (code) {
+    if (trade) return refuse(400, 'coupon_trade', 'Een kortingscode geldt niet boven op de vakhandelprijzen.');
     if (!couponApplies(articles, code)) return refuse(400, 'coupon_minimum', `De kortingscode geldt bij een bestelling vanaf ${formatPrice(couponFrom(code))}.`);
     const why = await couponRefusal(email, code);
     if (why) return refuse(why === 'unavailable' ? 503 : 400, `coupon_${why}`, `${COUPON_REFUSAL[why]} Verwijder de code om zonder korting te bestellen.`);
@@ -361,6 +381,7 @@ export async function POST(request: Request) {
           // A key code can cut a key for this car, so it stays in the CRM: never in mail, Slack or the logs.
           internal_note: [
             company && companyNote(company),
+            trade && `Vakhandelprijzen: account ${partner!.company.name} (KvK ${partner!.company.kvk})`,
             byAppointment && 'Monteur buiten vast werkgebied: op afspraak. Klant bellen om een datum te plannen.',
             keyCode && `Sleutelcode: ${keyCode}`,
           ].filter(Boolean).join('\n') || null,

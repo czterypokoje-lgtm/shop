@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import CartView from '@/components/webshop/CartView';
 import { getCartProducts } from '@/lib/shopCatalog';
 import { isB2B } from '@/lib/b2b';
+import { currentPartner } from '@/lib/tradeAccount';
 
 export const metadata: Metadata = {
   title: { absolute: 'Winkelmand | Autosleutel24' },
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 export default async function CartPage() {
   // Only the fields the basket needs, so the full catalogue stays on the
   // server instead of shipping ~2 MB of JSON to the browser.
-  const slim = await getCartProducts((await isB2B()) ? 'all' : 'public');
+  const slim = await getCartProducts((await isB2B()) ? 'all' : 'public', Boolean(await currentPartner()));
 
   return (
     <div style={{ maxWidth: 1100, margin: '0 auto', padding: '2rem 1.25rem 4rem' }}>

@@ -13,6 +13,8 @@ import BatteryLink from '@/components/webshop/BatteryLink';
 import CouponSignup from '@/components/webshop/CouponSignup';
 import { couponReady } from '@/lib/couponCode';
 import ProductBuyBox from '@/components/webshop/ProductBuyBox';
+import { currentPartner } from '@/lib/tradeAccount';
+import { TRADE_FROM, tradePrice } from '@/lib/trade';
 import YourCar from '@/components/webshop/YourCar';
 import VehicleFitmentWidget from '@/components/webshop/VehicleFitmentWidget';
 import ProductAccordions from '@/components/webshop/ProductAccordions';
@@ -115,6 +117,7 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
 
   // Already merged with the office's overrides; the margin rule is the fallback.
   const sellPrice = entry.price;
+  const partnerPrice = (await currentPartner()) ? tradePrice(entry.price, entry.costPrice) : null;
 
   /*
    * No invented reference price.
@@ -304,6 +307,11 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
           </div>
 
           <div className="shop-product-buy">
+            {partnerPrice != null && (
+              <p style={{ margin: '0 0 .75rem', padding: '.6rem .8rem', borderRadius: 8, background: '#dcfce7', color: '#0f172a' }}>
+                Uw vakhandelprijs: <b>{formatPrice(partnerPrice)}</b> incl. btw, vanaf {formatPrice(TRADE_FROM)} per bestelling
+              </p>
+            )}
             <ProductBuyBox
               title={entry.titleNl}
               subtitle={answer.summary.split(/(?<=\.) /)[0]}

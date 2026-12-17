@@ -55,7 +55,7 @@ export async function GET() {
     `- [Hoe bestellen](${base}/bestellen)`,
     `- [Betaalmethoden](${base}/betaalmethoden): iDEAL, Bancontact, creditcard, PayPal`,
     `- [Verzending, retour en garantie](${base}/verzending-en-retour)`,
-    `- [Zakelijk bestellen](${base}/zakelijk-bestellen): garages en sleutelmakers, prijs op aanvraag, factuur op bedrijfsnaam`,
+    `- [Zakelijk bestellen](${base}/zakelijk-bestellen): garages en sleutelmakers, account met tot 35% korting vanaf €100, factuur op bedrijfsnaam`,
     `- [Over ons](${base}/over-ons)`,
     `- [Contact](${base}/contact): ${SITE_CONFIG.phone}, ${SITE_CONFIG.email}, WhatsApp`,
     `- Sleutelservice aan huis (spoed, alle sleutels kwijt): https://www.autosleutel24.nl`,

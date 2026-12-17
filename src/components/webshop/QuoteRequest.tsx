@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect } from 'react';
+import { startTransition, useActionState, useEffect } from 'react';
 import { track } from '@/lib/track';
 import { requestQuote, type QuoteState } from '@/app/offerte/actions';
 import { SITE_CONFIG, WHATSAPP_URL } from '@/config/site.config';
@@ -32,7 +32,12 @@ export default function QuoteRequest({ make: askedMake = '', model: askedModel =
   }
 
   return (
-    <form action={action} className={styles.box}>
+    <form action={action} onSubmit={(e) => {
+      // React empties a form after its action; one wrong digit must not cost the customer everything they typed.
+      e.preventDefault();
+      const data = new FormData(e.currentTarget);
+      startTransition(() => action(data));
+    }} className={styles.box}>
       <h2 className={styles.title}>{title}</h2>
       <p className={styles.lead}>Niet alles staat online. Laat uw auto achter, dan krijgt u binnen één werkdag een prijs — vrijblijvend.</p>
       <div className={styles.grid} key={car ? `${car.make}${car.model}${car.plate}` : ''}>

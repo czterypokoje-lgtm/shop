@@ -143,6 +143,8 @@ export function writeConsent(choice: { statistics: boolean; marketing: boolean }
  */
 export function applyConsent(state: ConsentState | null): void {
   if (typeof window === 'undefined') return;
+  // The office's approval page shows a customer's details behind a secret address: nothing measures there.
+  if (/\/vakhandel\//.test(window.location.pathname)) return;
 
   const statistics = state?.statistics ?? false;
   const marketing = state?.marketing ?? false;

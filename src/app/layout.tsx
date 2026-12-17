@@ -111,7 +111,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         */}
         <Script id="ga4">
           {`
-            if (['www.autosleutel24.nl','autosleutel24.nl'].indexOf(location.hostname) !== -1) {
+            if (['www.autosleutel24.nl','autosleutel24.nl'].indexOf(location.hostname) !== -1 && location.pathname.indexOf('/vakhandel/') === -1) {
               var g = document.createElement('script'); g.async = true;
               g.src = 'https://www.googletagmanager.com/gtag/js?id=G-C4WR7TYCTV';
               document.head.appendChild(g);

@@ -1,6 +1,7 @@
 import 'server-only';
 import { createHmac, timingSafeEqual } from 'crypto';
 import { cookies } from 'next/headers';
+import { currentPartner } from '@/lib/tradeAccount';
 
 /**
  * Trade (B2B) access. The password and the signing secret live in env; without
@@ -40,8 +41,9 @@ export function sessionValid(value: string | undefined): boolean {
   return same(mac, sign(exp));
 }
 
+/** May see the trade catalogue: the shared password, or a trade account of one's own (src/lib/tradeAccount.ts). */
 export async function isB2B(): Promise<boolean> {
-  return sessionValid((await cookies()).get(B2B_COOKIE)?.value);
+  return sessionValid((await cookies()).get(B2B_COOKIE)?.value) || Boolean(await currentPartner());
 }
 
 export const B2B_MAX_AGE = MAX_AGE;
