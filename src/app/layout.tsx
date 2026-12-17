@@ -10,7 +10,7 @@ import { chatEnabled } from '@/lib/chat/guards';
 import AdVisitBeacon from '@/components/Tracking/AdVisitBeacon';
 import FirstTouchCapture from '@/components/Tracking/FirstTouchCapture';
 import WebshopNavigation from '@/components/webshop/WebshopNavigation';
-import PlatePrompt from '@/components/webshop/PlatePrompt';
+import WelcomePrompt from '@/components/webshop/WelcomePrompt';
 import CouponSignup from '@/components/webshop/CouponSignup';
 import { couponReady } from '@/lib/couponCode';
 import WebshopFooter from '@/components/webshop/WebshopFooter';
@@ -123,12 +123,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </Script>
         <WebshopNavigation />
         <main className="webshop-main">{children}</main>
-        {couponReady() && <CouponSignup band />}
+        {couponReady() && <CouponSignup place="band" />}
         <WebshopFooter />
         <WhatsAppButton />
         {/* The AI chat agent replaces the ElevenLabs button while CHAT_AGENT_ENABLED=1; both would sit in the same corner. */}
         {chatEnabled(process.env) ? <Script src={withBase('/embed/as24-chat.js')} strategy="lazyOnload" /> : <ChatButton />}
-        <PlatePrompt />
+        {couponReady() && <WelcomePrompt />}
         <AdVisitBeacon />
         {/* Remembers where the visit began, after consent only, so an order can say where it came from. */}
         <FirstTouchCapture />

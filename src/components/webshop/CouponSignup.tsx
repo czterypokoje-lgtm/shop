@@ -9,21 +9,21 @@ import { track } from '@/lib/track';
 import styles from './CouponSignup.module.css';
 
 /** Where the offer would be in the way: paying, an order's own pages, unsubscribing. A product page has its own copy. */
-const NOT_ON = /^\/(afrekenen|bedankt|bestelling|afmelden|review|herroepen|product)(\/|$)/;
+export const NOT_ON = /^\/(afrekenen|bedankt|bestelling|afmelden|review|herroepen|product)(\/|$)/;
 
 /**
- * "€5 korting" for an e-mail address. A block in the page, never a pop-up over it.
+ * "€5 korting" for an e-mail address. A block in the page, and once in the welcome card (WelcomePrompt).
  * The code comes by mail only. The address stays in this browser, so the checkout
  * can fill it in. What the visitor agrees to stands below the button.
  */
-export default function CouponSignup({ band = false }: { band?: boolean }) {
+export default function CouponSignup({ place = 'product' }: { place?: 'product' | 'band' | 'popup' }) {
   const id = useId();
   const path = usePathname();
   const sentTo = useSyncExternalStore(subscribeCoupon, couponEmailSnapshot, () => null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (band && NOT_ON.test(path)) return null;
+  if (place === 'band' && NOT_ON.test(path)) return null;
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -40,7 +40,7 @@ export default function CouponSignup({ band = false }: { band?: boolean }) {
       const json = await res.json();
       if (!res.ok) { setError(json.error ?? 'Het lukt nu niet. Probeer het later opnieuw.'); return; }
       saveCouponEmail(email);
-      track('coupon_signup', { placement: band ? 'band' : 'product' });
+      track('coupon_signup', { placement: place });
     } catch {
       setError('Netwerkfout. Controleer uw verbinding en probeer het opnieuw.');
     } finally {
@@ -49,7 +49,7 @@ export default function CouponSignup({ band = false }: { band?: boolean }) {
   }
 
   return (
-    <section className={band ? styles.band : styles.box} aria-labelledby={`${id}-t`}>
+    <section className={place === 'band' ? styles.band : styles.box} aria-labelledby={`${id}-t`}>
       <div className={styles.inner}>
         <div className={styles.text}>
           <h2 id={`${id}-t`} className={styles.title}>€{COUPON_AMOUNT} korting op uw bestelling</h2>

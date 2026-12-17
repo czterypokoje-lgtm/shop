@@ -8,7 +8,7 @@
  */
 export const COUPON_AMOUNT = 5;
 /** The basket (articles and services, incl. btw, before shipping) it is valid from. */
-export const COUPON_FROM = 50;
+export const COUPON_FROM = 60;
 
 /** KLANT-…: a one-time code the office gives to one customer. Works with any address and below COUPON_FROM. */
 export const isPersonalCode = (code: string) => /^\s*klant/i.test(code);
@@ -29,7 +29,7 @@ export const COUPON_SOURCE = 'webshop_kupon';
 export const COUPON_CONSENT_VERSION = 'shop-kupon-v1';
 export const COUPON_CONSENT_TEXT =
   'U ontvangt uw code per e-mail en daarna af en toe tips en aanbiedingen over autosleutels. Afmelden kan altijd met één klik.';
-export const COUPON_TERMS = 'Geldig bij een bestelling vanaf €50 (zonder verzendkosten), één keer per klant te gebruiken.';
+export const COUPON_TERMS = `Geldig bij een bestelling vanaf €${COUPON_FROM} (zonder verzendkosten), één keer per klant te gebruiken.`;
 
 /** One inbox, one code: "jan+1@", "jan+2@" and, at Gmail, "j.an@" all arrive at jan@. */
 export function couponEmail(email: string): string {

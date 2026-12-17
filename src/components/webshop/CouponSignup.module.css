@@ -29,3 +29,15 @@
   .band { margin-top: 3rem; padding: 1.5rem 1rem; }
   .band .inner { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* The welcome card: in the corner on a computer, along the bottom on a phone. */
+.prompt { position: fixed; left: 20px; bottom: 20px; z-index: 9000; width: 400px; border-top: 4px solid var(--shop-accent); border-radius: 12px; background: #fff; box-shadow: 0 12px 32px rgba(13,33,55,.28); }
+.prompt .box { border: 0; background: none; }
+.prompt .title { padding-right: 2.2rem; font-size: 1.3rem; }
+.prompt .consent { font-size: .75rem; line-height: 1.4; }
+.close { position: absolute; top: .2rem; right: .2rem; width: 44px; height: 44px; border: 0; background: none; color: #475569; font-size: 1.5rem; cursor: pointer; }
+@media (max-width: 760px) {
+  .prompt { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); width: auto; }
+  .prompt .box { padding: .85rem 1rem; }
+  .prompt .form, .prompt .done { margin-top: .55rem; }
+}
