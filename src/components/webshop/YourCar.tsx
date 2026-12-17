@@ -8,6 +8,7 @@ import { WHATSAPP_URL } from '@/config/site.config';
 import { track } from '@/lib/track';
 import { findByPlate } from '@/lib/plate';
 import { carName, carUrl, rememberCar, useCar } from '@/lib/yourCar';
+import type { Why } from '@/lib/otherOptions';
 import s from './YourCar.module.css';
 
 /** Product page, above the photo: does this fit my car? Asks for the plate once, then answers on every product. */
@@ -72,6 +73,13 @@ export function YourCarBar() {
 }
 
 /** On a card in the list for one car. */
+/** Why an article stands under "Andere opties": a reason to look, never a promise that it fits. */
+export function OptionBadge({ why, make, model }: { why: Why; make: string; model: string }) {
+  return why === 'years'
+    ? <span className={`${s.badge} ${s.no}`}>{model} · ander bouwjaar</span>
+    : <span className={`${s.badge} ${s.maybe}`}>{why === 'make' ? `Voor ${make} · model niet bevestigd` : `Sleutelbaard ${why.blade} · komt voor bij de ${model}`}</span>;
+}
+
 export function FitBadge({ verdict, model, year }: { verdict: Verdict; model: string; year: number }) {
   return verdict === 'fits'
     ? <span className={`${s.badge} ${s.fits}`}>✓ Past op {model}{year ? ` (${year})` : ''}</span>

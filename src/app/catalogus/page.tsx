@@ -11,6 +11,7 @@ import {
   filterProducts,
   buildFacets,
   facetLabel,
+  getProducts,
   sortProducts,
   type FacetKey,
   type SortKey,
@@ -18,7 +19,9 @@ import {
 import { getShopProducts } from '@/lib/shopCatalog';
 import { slugify } from '@/lib/utils';
 import { fitmentVerdict, forCar } from '@/lib/fitment';
+import { otherOptions } from '@/lib/otherOptions';
 import { FitBadge } from '@/components/webshop/YourCar';
+import OtherOptions from '@/components/webshop/OtherOptions';
 import { parseFilters, catalogMetadata } from './meta';
 import { CATEGORY_COPY, BRAND_COPY } from '@/content/shopCopy';
 import CatalogCopy from './CatalogCopy';
@@ -84,6 +87,10 @@ export default async function CatalogPage({
   const fit = (p: (typeof all)[number]) => fitmentVerdict({ make: make!, model: q!, year }, p.fitment, {});
   const otherYears = isCar && pool.every((p) => fit(p) === 'no');
   const matched = filterProducts(pool, filters);
+  // Below the car's own parts: keys with the same blade, then what is made for this make without a model named.
+  const others = isCar ? otherOptions(all, getProducts('public'), pool, { make: make!, model: q!, year }) : [];
+  const otherMatches = new Set(filterProducts(others.map((o) => o.product), { ...filters, q: undefined }));
+  const otherItems = others.filter((o) => otherMatches.has(o.product));
   const facets = buildFacets(pool, filters, FACET_ORDER);
 
   // In-stock and sort are display ordering/narrowing on top of the real
@@ -149,13 +156,13 @@ export default async function CatalogPage({
         )}
       </h1>
       <p style={{ color: '#475569', marginBottom: '1.75rem', maxWidth: '62ch' }}>
-        {car ? <>{otherYears ? 'Voor dit bouwjaar is niets bevestigd. Dit zijn de artikelen voor andere bouwjaren; app ons een foto als u twijfelt.' : `${results.length} ${results.length === 1 ? 'artikel' : 'artikelen'} voor deze auto.`} <Link href="/" style={{ color: 'var(--shop-accent)', fontWeight: 600 }}>Andere auto?</Link>{year > 0 && anyYear.length > pool.length && <> · <Link href={`/catalogus?${new URLSearchParams({ make: make!, q: q! })}`} style={{ color: '#475569' }}>Ook andere bouwjaren</Link></>}</> : copy?.intro ?? (filters.make && filters.category
+        {car ? <>{otherYears ? 'Voor dit bouwjaar is niets bevestigd. Dit zijn de artikelen voor andere bouwjaren; app ons een foto als u twijfelt.' : results.length || !otherItems.length ? `${results.length} ${results.length === 1 ? 'artikel' : 'artikelen'} voor deze auto.` : 'Hiervan is niets bevestigd voor uw auto. Dit zijn de andere opties.'} <Link href="/" style={{ color: 'var(--shop-accent)', fontWeight: 600 }}>Andere auto?</Link>{otherItems.length > 0 && results.length > 0 && <> · <a href="#andere-opties" style={{ color: '#475569' }}>Andere opties ({otherItems.length})</a></>}</> : copy?.intro ?? (filters.make && filters.category
           ? `${results.length} ${facetLabel('category', filters.category).toLowerCase()} voor ${filters.make}, op voorraad en binnen 3–5 werkdagen bij u. Twijfelt u welke past? Kies hieronder een ander type of app ons een foto.`
           : undefined) ??
           'Sleutelbehuizingen, afstandsbedieningen, smart keys, transponders en batterijen. Filter op automerk en type — of laat onze monteur het hele werk doen.'}
       </p>
 
-      {filters.make && <BrandCategoryPicker make={filters.make} car={car?.url} products={pool} active={filters.category} />}
+      {filters.make && <BrandCategoryPicker make={filters.make} car={car?.url} products={[...pool, ...others.map((o) => o.product)]} active={filters.category} />}
 
       {/*
         * Brand shortcuts. The universal keys here are made by a handful of
@@ -194,8 +201,8 @@ export default async function CatalogPage({
         </Suspense>
 
         {/* Without results there may be no filter column: take the full width. */}
-        <div style={pageItems.length === 0 ? { gridColumn: '1 / -1' } : undefined}>
-          {pageItems.length === 0 ? (
+        <div style={pageItems.length === 0 && otherItems.length === 0 ? { gridColumn: '1 / -1' } : undefined}>
+          {pageItems.length === 0 ? otherItems.length === 0 && (
             <QuoteRequest
               make={typeof sp.make === 'string' ? sp.make : ''}
               model={typeof sp.q === 'string' ? sp.q : ''}
@@ -279,6 +286,10 @@ export default async function CatalogPage({
                 </span>
               )}
             </div>
+          )}
+
+          {otherItems.length > 0 && page >= totalPages && (
+            <div style={{ marginTop: pageItems.length ? '2.5rem' : 0 }}><OtherOptions items={otherItems} make={make!} model={q!} /></div>
           )}
         </div>
       </div>

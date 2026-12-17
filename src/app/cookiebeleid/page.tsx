@@ -28,6 +28,7 @@ const CATEGORIES = [
     rows: [
       ['as24_consent', 'Autosleutel24', 'Onthoudt uw cookiekeuze', '6 maanden'],
       ['as24:auto (opslag in uw browser)', 'Autosleutel24', 'Onthoudt de auto en het kenteken die u invult, zodat u ze niet twee keer hoeft in te vullen', 'Tot u het tabblad sluit'],
+      ['as24:kentekenvraag (opslag in uw browser)', 'Autosleutel24', 'Onthoudt dat wij al naar uw kenteken vroegen, zodat die vraag niet op elke pagina terugkomt', 'Tot u het tabblad sluit'],
     ],
   },
   {

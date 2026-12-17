@@ -4,9 +4,6 @@
  *   the service site  autoslutel repo, src/components/ChatWidget
  *
  *   <script src="/webshop/embed/as24-chat.js" defer></script>
- *   data-teaser   one short invitation per browser session, after 8 seconds, gone
- *                 again after 10; never on a phone, where it covers the price
- *
  * Questions go to the assistant (POST <shop>/api/chat). A kenteken starts the
  * request form (as24-funnel.js): car, service, price, contact details, lead.
  * Without that file the kenteken goes to the assistant.
@@ -93,7 +90,6 @@
     '.launch:hover{transform:translateY(-1px);box-shadow:0 12px 28px rgba(17,18,20,.32),0 2px 6px rgba(17,18,20,.2)}',
     '.launch .dot{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--as24-accent);color:#111}',
     '.launch[hidden]{display:none}',
-    '.tease{position:fixed;right:20px;z-index:400;display:flex;align-items:flex-start;max-width:270px;padding:4px;border:1px solid var(--line);border-radius:14px 14px 4px 14px;background:#fff;box-shadow:0 8px 24px rgba(17,18,20,.18)}.tease button{border:0;background:transparent;text-align:left;font-size:14px;line-height:1.4;padding:8px 10px;color:var(--ink)}.tease .tx{padding:8px;color:var(--muted)}.tease[hidden]{display:none}',
     '.launch .m{display:none;place-items:center}.launch .m svg{width:26px;height:26px}',
 
     /* panel */
@@ -188,7 +184,6 @@
   root.innerHTML =
     '<style>' + css + '</style>' +
     '<div class="root">' +
-    '<div class="tease" role="status" hidden><button class="tt" type="button">Zoekt u de juiste sleutel? Vul uw kenteken in, dan help ik u verder.</button><button class="tx" type="button" aria-label="Melding sluiten">' + I.close + '</button></div>' +
     '<button class="launch" type="button" aria-haspopup="dialog" aria-label="Open de chat"><span class="dot">' + I.key + '</span><span class="label">Hulp nodig?</span><span class="m">' + I.chat + '</span></button>' +
     '<section class="panel" role="dialog" aria-modal="false" aria-label="Chat met Autosleutel24" aria-hidden="true">' +
     '<header class="head"><div class="avatar">' + I.key + '</div><div class="who"><b>Autosleutel24</b><span>AI-assistent \u00B7 reageert direct</span></div>' +
@@ -214,7 +209,6 @@
     panel.classList.add('open');
     panel.setAttribute('aria-hidden', 'false');
     launch.hidden = true;
-    hideTeaser();
     track('chat_open');
     if (mobile.matches) { savedOverflow = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden'; }
     render();
@@ -232,14 +226,6 @@
   }
   launch.addEventListener('click', function () { open(); });
 
-  var teaser = root.querySelector('.tease');
-  function hideTeaser() { teaser.hidden = true; try { sessionStorage.setItem(STORE + ':teaser', '1'); } catch (e) { /* ignore */ } }
-  teaser.querySelector('.tt').addEventListener('click', function () { open(); });
-  teaser.querySelector('.tx').addEventListener('click', hideTeaser);
-  if (script.hasAttribute('data-teaser') && !window.matchMedia('(max-width: 760px)').matches) setTimeout(function () {
-    try { if (sessionStorage.getItem(STORE + ':teaser') === '1') return; } catch (e) { return; }
-    if (!panel.classList.contains('open')) { placeLauncher(); teaser.hidden = false; setTimeout(hideTeaser, 10000); }
-  }, 8000);
   root.querySelector('.x').addEventListener('click', close);
   root.querySelector('.reset').addEventListener('click', function () {
     if (busy) return;
@@ -277,7 +263,6 @@
       lift = Math.max(lift, Math.round(vh - r.top + 12));
     }
     launch.style.bottom = lift + 'px';
-    root.querySelector('.tease').style.bottom = lift + 62 + 'px';
   }
   placeLauncher();
   window.addEventListener('resize', placeLauncher);

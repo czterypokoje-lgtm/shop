@@ -22,3 +22,12 @@
 .bar button { flex: none; width: 36px; height: 36px; border: 0; background: none; color: #475569; font-size: 1.2rem; cursor: pointer; }
 
 .badge { display: inline-block; margin: 0 0 .5rem; padding: .22rem .5rem; border-width: 1px; border-style: solid; border-radius: 6px; font-size: .78rem; font-weight: 700; line-height: 1.3; color: #0f172a; }
+
+/* Bottom left: the chat and WhatsApp buttons are on the right. */
+.prompt { position: fixed; left: 20px; bottom: 20px; z-index: 300; width: 380px; padding: 1rem 1.1rem; border: 1px solid #cbd5e1; border-top: 4px solid var(--shop-accent); border-radius: 12px; background: #fff; box-shadow: 0 12px 32px rgba(13,33,55,.22); }
+.prompt .ask { margin: 0; }
+.prompt label { padding-right: 2rem; }
+/* Two lines kept free: an error must not move the field away from under the mouse. */
+.prompt .ask p { min-height: 2.7em; }
+.promptClose { position: absolute; top: .4rem; right: .4rem; width: 36px; height: 36px; border: 0; background: none; color: #475569; font-size: 1.3rem; cursor: pointer; }
+@media (max-width: 760px) { .prompt { display: none; } }

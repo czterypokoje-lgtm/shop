@@ -135,6 +135,18 @@ function rank(products: ShopProduct[], query: string): Hit[] {
     .slice(0, 120);
 }
 
+/** "fiat panda transpondersleutel" names a car we know: make, model as the catalogue writes it, and the year if typed. */
+export function carInQuery(products: ShopProduct[], query: string): { make: string; model: string; year: number } | null {
+  const words = (v: string) => ` ${fold(v).replace(/[^a-z0-9]+/g, ' ').trim()} `;
+  const q = words(prepare(query));
+  let best: { make: string; model: string } | null = null;
+  for (const { make, model } of products.flatMap((p) => p.fitment)) {
+    // The longest name wins: "Golf Plus" before "Golf".
+    if (make && model && model.length > (best?.model.length ?? 0) && q.includes(words(make)) && q.includes(words(model))) best = { make, model };
+  }
+  return best && { ...best, year: Number(q.split(' ').find((w) => YEAR.test(w))) || 0 };
+}
+
 /** True when `a` becomes `b` with one letter added, dropped, replaced or swapped with its neighbour. */
 function oneTypoApart(a: string, b: string): boolean {
   if (a === b || Math.abs(a.length - b.length) > 1) return false;

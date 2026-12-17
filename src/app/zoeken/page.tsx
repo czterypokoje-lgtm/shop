@@ -5,8 +5,10 @@ import Link from 'next/link';
 import QuoteRequest from '@/components/webshop/QuoteRequest';
 import ProductCardList from '@/components/webshop/ProductCardList';
 import { getShopProducts } from '@/lib/shopCatalog';
-import { facetLabel } from '@/lib/catalog';
-import { searchWithCorrection } from '@/lib/search';
+import { facetLabel, getProducts } from '@/lib/catalog';
+import { otherOptions } from '@/lib/otherOptions';
+import OtherOptions from '@/components/webshop/OtherOptions';
+import { carInQuery, searchWithCorrection } from '@/lib/search';
 import HeroSearch from '@/components/webshop/HeroSearch';
 import { looksLikePlate } from '@/lib/plate';
 import { WHATSAPP_URL } from '@/config/site.config';
@@ -29,6 +31,9 @@ export default async function SearchPage({
 
   const products = await getShopProducts('public');
   const { hits, corrected } = query ? searchWithCorrection(products, query) : { hits: [], corrected: null };
+  // The query names a car: below the hits, the keys the supplier lists for its make only.
+  const car = hits.length ? carInQuery(products, query) : null;
+  const others = car ? otherOptions(products, getProducts('public'), hits.map((h) => h.product), car) : [];
 
   return (
     <div style={{ background: '#f6f4eb', minHeight: '100vh', paddingBottom: '6rem', fontFamily: 'var(--font-main)' }}>
@@ -49,6 +54,8 @@ export default async function SearchPage({
             <p style={{ color: '#475569', marginTop: '0.5rem' }}>
               {hits.length === 0
                 ? 'Geen resultaten.'
+                : car && others.length
+                  ? <>{hits.length} {hits.length === 1 ? 'resultaat' : 'resultaten'} voor de {car.make} {car.model} · <a href="#andere-opties" style={{ color: 'var(--shop-accent)', fontWeight: 600 }}>Andere opties ({others.length})</a></>
                 : corrected
                   ? `Niets gevonden voor “${query}”. ${hits.length} ${hits.length === 1 ? 'resultaat' : 'resultaten'} voor “${corrected}”.`
                   : `${hits.length} ${hits.length === 1 ? 'resultaat' : 'resultaten'}`}
@@ -111,6 +118,7 @@ export default async function SearchPage({
             ))}
           </div>
         )}
+        {car && others.length > 0 && <div style={{ marginTop: '2.5rem' }}><OtherOptions items={others} make={car.make} model={car.model} /></div>}
       </div>
     </div>
   );

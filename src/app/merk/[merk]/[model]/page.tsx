@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import ProductCard from '@/components/webshop/ProductCard';
 import HeroSearch from '@/components/webshop/HeroSearch';
-import { facetLabel } from '@/lib/catalog';
+import { facetLabel, getProducts } from '@/lib/catalog';
+import { otherOptions } from '@/lib/otherOptions';
 import { formatPrice, FREE_SHIPPING_FROM } from '@/lib/money';
 import { SERVICE_SURCHARGE } from '@/lib/services';
 import { getShopProducts } from '@/lib/shopCatalog';
@@ -44,6 +45,9 @@ export default async function ModelPage({ params }: Props) {
   const text = MODEL_TEXTS[`${page.makeSlug}/${page.modelSlug}`];
   const alsoFits = (text?.alsoFits ?? []).flatMap((slug) => all.find((p) => p.urlSlug === slug) ?? [])
     .filter((p) => !page.products.includes(p));
+  // Transponder and emergency keys on this model's blade, which the supplier only lists by make.
+  const sameBlade = otherOptions(all, getProducts('public'), [...page.products, ...alsoFits], { make: page.make, model: page.model, year: 0 })
+    .flatMap((o) => (typeof o.why === 'object' ? [o.product] : [])).slice(0, 8);
 
   const name = `${page.make} ${page.model}`;
   const prices = page.products.map((p) => p.price!).filter(Boolean);
@@ -171,6 +175,29 @@ export default async function ModelPage({ params }: Props) {
             <h2>Ook voor de {name}</h2>
             <div className={s.grid}>
               {alsoFits.map((p) => (
+                <ProductCard
+                  key={p.id}
+                  slug={p.slug}
+                  urlSlug={p.urlSlug}
+                  title={p.titleNl}
+                  category={facetLabel('category', p.category ?? 'overig')}
+                  categorySlug={p.category}
+                  price={formatPrice(p.price)}
+                  amount={p.price}
+                  img={p.image ?? withBase('/images/product-placeholder.svg')}
+                  inStock={p.inStock}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {sameBlade.length > 0 && (
+          <section className={s.group}>
+            <h2>Andere opties met dezelfde sleutelbaard</h2>
+            <p>Nog niet bevestigd voor de {name}. Vergelijk de baard met uw eigen sleutel of app ons een foto.</p>
+            <div className={s.grid}>
+              {sameBlade.map((p) => (
                 <ProductCard
                   key={p.id}
                   slug={p.slug}
