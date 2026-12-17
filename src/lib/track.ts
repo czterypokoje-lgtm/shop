@@ -98,6 +98,21 @@ export function trackAdsConversion(sendTo: string, value: number, transactionId:
   (window.uetq ||= []).push('event', 'purchase', { revenue_value: value, currency: 'EUR', transaction_id: transactionId });
 }
 
+/** Ads conversion actions "Klik op telefoon" and "Klik op WhatsApp", shared with the service site. */
+const ADS_CONTACT_SEND_TO = {
+  call: 'AW-18511036958/Zy2-CL3l0p0dEJ6E4PpE',
+  whatsapp: 'AW-18511036958/4vk8CJ_PzZ0dEJ6E4PpE',
+} as const;
+
+/** A tap on a phone or WhatsApp link, to Google Ads. No value: a tap is not a sale. */
+export function trackAdsContact(kind: keyof typeof ADS_CONTACT_SEND_TO): void {
+  if (typeof window === 'undefined') return;
+  const sendTo = ADS_CONTACT_SEND_TO[kind];
+  if (debug()) { console.info('[track] ads-contact', kind, sendTo); return; }
+  if (!PROD_HOSTNAMES.includes(window.location.hostname)) return;
+  window.gtag?.('event', 'conversion', { send_to: sendTo, transport_type: 'beacon' });
+}
+
 /** A Clarity tag on this session (e.g. step=checkout), to filter recordings. */
 export function tagSession(key: string, value: string | number): void {
   if (typeof window === 'undefined' || !PROD_HOSTNAMES.includes(window.location.hostname)) return;
