@@ -60,13 +60,7 @@ interface OverrideRow {
   featured: boolean;
 }
 
-/**
- * One fetch per request, shared by every component that asks.
- *
- * Deliberately not a long-lived cache: an office that changes a price expects
- * the shop to say so on the next reload, and this table is small enough that
- * the query is cheaper than explaining why it did not.
- */
+/** The office's overrides, read from Supabase (see loadOverrides below for caching). */
 /*
  * null means the read failed — distinct from "no overrides". Pages fall back to
  * the feed; checkout refuses (see overridesHealthy), because the feed alone
@@ -75,7 +69,7 @@ interface OverrideRow {
  * Read with the service key: the rows carry cost_override and internal notes,
  * which anon should not be able to select.
  */
-const loadOverrides = cache(async (): Promise<Map<string, OverrideRow> | null> => {
+async function fetchOverrides(): Promise<Map<string, OverrideRow> | null> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.storage_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.storage_SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return null; // unreadable, not "no overrides": checkout must refuse
@@ -105,7 +99,8 @@ const loadOverrides = cache(async (): Promise<Map<string, OverrideRow> | null> =
       const { data, error } = await db
         .from('product_overrides')
         .select(columns)
-        .range(from, from + PAGE - 1);
+        .range(from, from + PAGE - 1)
+        .abortSignal(AbortSignal.timeout(8000));
 
       if (error) return null;
       if (!data || data.length === 0) break;
@@ -120,6 +115,24 @@ const loadOverrides = cache(async (): Promise<Map<string, OverrideRow> | null> =
   } catch {
     return null;
   }
+}
+
+/*
+ * Shared by all requests on this server for a minute, and kept when a read fails.
+ * 18 December 2026: every page view read the whole table; during a crawl the
+ * database slowed down and every shop page hung until Vercel's 300 s limit.
+ * Now one read a minute, at most 8 s, and the last good copy beats the feed
+ * (whose prices are not ours). A price change shows within a minute.
+ */
+let last: { map: Map<string, OverrideRow>; at: number } | null = null;
+let reading: Promise<Map<string, OverrideRow> | null> | null = null;
+
+const loadOverrides = cache(async (): Promise<Map<string, OverrideRow> | null> => {
+  if (last && Date.now() - last.at < 60_000) return last.map;
+  reading ??= fetchOverrides().finally(() => { reading = null; });
+  const map = await reading;
+  if (map) last = { map, at: Date.now() };
+  return map ?? last?.map ?? null;
 });
 
 const overrides = async () => (await loadOverrides()) ?? new Map<string, OverrideRow>();
