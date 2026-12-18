@@ -130,8 +130,8 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
           <span>
             {price >= FREE_SHIPPING_FROM
               ? <><b className={styles.benefit}>✓ Gratis verzending</b> bij deze bestelling</>
-              : <>Nog <b className={styles.offer}>{formatPrice(FREE_SHIPPING_FROM - price)}</b> tot gratis verzending <span className={styles.shipNote}>(verzending {formatPrice(SHIPPING_COST)})</span></>}
-            {' '}<span className={styles.shipNote}>Geldt voor Nederland. Wij leveren ook in België ({formatPrice(SHIPPING_COST_BE)}, gratis vanaf {formatPrice(FREE_SHIPPING_FROM_BE)}).</span>
+              : <>Nog <b className={styles.offer}>{formatPrice(FREE_SHIPPING_FROM - price)}</b> tot gratis verzending</>}
+            {' '}<span className={styles.shipNote}>België: {formatPrice(SHIPPING_COST_BE)}, gratis vanaf {formatPrice(FREE_SHIPPING_FROM_BE)}.</span>
           </span>
         </div>
         <div className={styles.row}>
@@ -211,7 +211,7 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
         <div className={styles.panel}>
           <h3 className={styles.includesTitle}>Bij elke bestelling</h3>
           <ul className={styles.includes}>
-            {ASSURANCES.map(([label, path]) => (
+            {ASSURANCES.filter(([label]) => !label.startsWith('Levertijd')).map(([label, path]) => (
               <li key={label}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d={path} /></svg>
                 {label}

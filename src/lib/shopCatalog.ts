@@ -175,7 +175,9 @@ function merge(product: CatalogProduct, override: OverrideRow | undefined): Shop
     titleNl: title,
     descriptionNl:
       override?.description_override ??
-      (PRODUCT_COPY[product.supplierSlug ?? product.slug] ? `<p>${PRODUCT_COPY[product.supplierSlug ?? product.slug]}</p>\n${product.descriptionNl}` : product.descriptionNl),
+      (PRODUCT_COPY[product.supplierSlug ?? product.slug] ? `<p>${PRODUCT_COPY[product.supplierSlug ?? product.slug]}</p>\n${product.descriptionNl}` : product.descriptionNl)
+        // The supplier's German stock notes ("Lieferzeit: 2 - 3 Werktage", up to four times) are not ours to say.
+        ?.replace(/\s*(Lieferzeit:\s*\d+\s*-\s*\d+\s*Werktage|Sofort verfügbar)/g, ''),
     excerpt: override?.excerpt_override ?? product.excerpt,
     directAnswer: override?.direct_answer_override ?? product.directAnswer,
     metaDescriptionNl:

@@ -59,9 +59,6 @@ export default function StickyBuyBar({
         <span className="shop-sticky-buy-title">{title}</span>
         <span className="shop-sticky-buy-usps">
           <span>{price >= FREE_SHIPPING_FROM ? <>✓ <b>Gratis</b> verzending in NL</> : <>+ {formatPrice(SHIPPING_COST)} verzending · gratis vanaf {formatPrice(FREE_SHIPPING_FROM)}</>}</span>
-          <span>✓ Vóór 17:00 besteld, vandaag verzonden</span>
-          <span>✓ 14 dagen bedenktijd</span>
-          <span>✓ Gratis advies via WhatsApp</span>
         </span>
         <span className="shop-sticky-buy-price">{formatPrice(price)}</span>
       </div>

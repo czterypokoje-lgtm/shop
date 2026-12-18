@@ -20,7 +20,6 @@ import VehicleFitmentWidget from '@/components/webshop/VehicleFitmentWidget';
 import ProductAccordions from '@/components/webshop/ProductAccordions';
 import ProductGallery from '@/components/webshop/ProductGallery';
 import ProductAlternatives from '@/components/webshop/ProductAlternatives';
-import ProductTrustBar from '@/components/webshop/ProductTrustBar';
 import ProductFitmentList from '@/components/webshop/ProductFitmentList';
 import StickyBuyBar from '@/components/webshop/StickyBuyBar';
 import BackToTop from '@/components/webshop/BackToTop';
@@ -365,7 +364,6 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
       {videoForCategory(entry.category) && <VideoSection first={videoForCategory(entry.category)} background="transparent" />}
 
       <div style={{ padding: '0 1rem' }}>
-        <ProductTrustBar />
         {/* Reviews straight under the product, where a buyer still decides. */}
         <div style={{ maxWidth: 1136, margin: '0 auto' }}>
           <ProductReviews reviews={reviews} slug={entry.slug} title={entry.titleNl} />
