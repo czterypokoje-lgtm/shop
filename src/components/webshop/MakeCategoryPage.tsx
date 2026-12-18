@@ -140,7 +140,7 @@ export default async function MakeCategoryPage({ merk, category }: { merk: strin
       <section className={s.hero}>
         <div className={s.wrap}>
           <nav className={s.crumbs} aria-label="Kruimelpad">
-            <Link href="/">Webshop</Link> › <Link href={`/merk/${makeSlug}`}>{make}</Link> › <span>{label}</span>
+            <Link href="/">Webshop</Link> › <Link href={`/merk/${makeSlug}`} prefetch={false}>{make}</Link> › <span>{label}</span>
           </nav>
           <div className={s.heroGrid}>
             <div>
@@ -220,7 +220,7 @@ export default async function MakeCategoryPage({ merk, category }: { merk: strin
           ))}
         </section>
 
-        <p className={s.back}><Link href={`/merk/${makeSlug}`}>← Alles voor {make}</Link> · <Link href={`/categorie/${category}`}>{label} van alle merken</Link></p>
+        <p className={s.back}><Link href={`/merk/${makeSlug}`} prefetch={false}>← Alles voor {make}</Link> · <Link href={`/categorie/${category}`}>{label} van alle merken</Link></p>
       </div>
     </div>
   );

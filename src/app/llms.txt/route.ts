@@ -30,7 +30,7 @@ export async function GET() {
   const lines = [
     `# ${SITE_CONFIG.name} Webshop`,
     '',
-    `> Webshop voor autosleutels, sleutelbehuizingen, afstandsbedieningen, smart keys, printplaten en sleutelbatterijen, voor autobezitters in Nederland. Prijzen incl. btw. Levering in 3–5 werkdagen, verzending ${formatPrice(SHIPPING_COST)}, gratis vanaf ${formatPrice(FREE_SHIPPING_FROM)}. Optioneel: frezen op sleutelcode (${formatPrice(SERVICE_SURCHARGE.cut_only)}), elektronica overzetten (${formatPrice(SERVICE_SURCHARGE.send_in)}) of een monteur aan huis die de sleutel freest en inleert (${formatPrice(SERVICE_SURCHARGE.mobile_tech)}). Verkoper: ${SITE_CONFIG.fullName}, KvK ${SITE_CONFIG.kvk}, ${SITE_CONFIG.address.city}.`,
+    `> Webshop voor autosleutels, sleutelbehuizingen, afstandsbedieningen, smart keys, printplaten en sleutelbatterijen, voor autobezitters in Nederland. Prijzen incl. btw. Levering in 2–3 werkdagen, verzending ${formatPrice(SHIPPING_COST)}, gratis vanaf ${formatPrice(FREE_SHIPPING_FROM)}. Optioneel: frezen op sleutelcode (${formatPrice(SERVICE_SURCHARGE.cut_only)}), elektronica overzetten (${formatPrice(SERVICE_SURCHARGE.send_in)}) of een monteur aan huis die de sleutel freest en inleert (${formatPrice(SERVICE_SURCHARGE.mobile_tech)}). Verkoper: ${SITE_CONFIG.fullName}, KvK ${SITE_CONFIG.kvk}, ${SITE_CONFIG.address.city}.`,
     '',
     '## Zoeken',
     `- [Zoek op kenteken, merk/model of artikelcode](${base}/): kenteken wordt via de RDW omgezet naar merk en model`,

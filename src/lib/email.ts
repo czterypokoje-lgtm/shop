@@ -190,7 +190,7 @@ ${
       : null,
     oldKeyExpected(order.items) ? oldKeyInstructions(order.order_number) : null,
     !order.needs_technician && !oldKeyExpected(order.items)
-      ? 'Uw bestelling is binnen 3 tot 5 werkdagen bij u. U ontvangt een bericht zodra het pakket onderweg is.'
+      ? 'Uw bestelling is binnen 2 tot 3 werkdagen bij u. U ontvangt een bericht zodra het pakket onderweg is.'
       : null,
   ].filter(Boolean).join('\n\n')
 }
@@ -232,7 +232,7 @@ Datum:`;
     note: [
       order.needs_technician ? 'Monteurbezoek: wij bellen u binnen één werkdag om een tijd af te spreken. Houd uw kenteken en een legitimatiebewijs bij de hand.' : null,
       oldKeyExpected(order.items) ? oldKeyInstructions(order.order_number) : null,
-      !order.needs_technician && !oldKeyExpected(order.items) ? 'Uw bestelling is binnen 3 tot 5 werkdagen bij u. U ontvangt een bericht met track & trace zodra het pakket onderweg is.' : null,
+      !order.needs_technician && !oldKeyExpected(order.items) ? 'Uw bestelling is binnen 2 tot 3 werkdagen bij u. U ontvangt een bericht met track & trace zodra het pakket onderweg is.' : null,
       `Bezorgadres: ${company ? `${company.name}, t.a.v. ` : ''}${order.name}, ${order.street}, ${order.postcode} ${order.city}`,
     ].filter(Boolean).join('\n\n'),
     after: [

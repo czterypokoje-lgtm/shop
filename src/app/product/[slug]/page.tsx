@@ -64,7 +64,7 @@ export async function generateMetadata(
   // Answer first: the first sentence is what a search result or an AI answer quotes.
   const description = [
     productAnswer(entry).summary.split(/(?<=\.) /)[0],
-    entry.price != null ? `${formatPrice(entry.price)} incl. btw, levertijd 3–5 werkdagen.` : null,
+    entry.price != null ? `${formatPrice(entry.price)} incl. btw, levertijd 2–3 werkdagen.` : null,
   ].filter(Boolean).join(' ').slice(0, 160);
 
   return {

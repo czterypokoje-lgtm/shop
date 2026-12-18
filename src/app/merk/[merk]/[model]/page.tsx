@@ -71,7 +71,7 @@ export default async function ModelPage({ params }: Props) {
   const typeText = types.map((x) => `${x.label} (${x.n}, ${x.min === x.max ? formatPrice(x.min) : `${formatPrice(x.min)}–${formatPrice(x.max)}`})`).join(', ');
   const batteries = uniq(page.products.map((p) => p.battery?.toUpperCase())).slice(0, 3);
   const needsLearning = ordered.some(([cat]) => ['afstandsbedieningen', 'smart-keys', 'transpondersleutels', 'printplaten'].includes(cat));
-  const answer = `Voor de ${name} hebben wij ${page.products.length} artikelen: ${typeText}. Alle prijzen inclusief btw, levering in 3–5 werkdagen.`;
+  const answer = `Voor de ${name} hebben wij ${page.products.length} artikelen: ${typeText}. Alle prijzen inclusief btw, levering in 2–3 werkdagen.`;
 
   const generatedFaq = [
     { q: `Welke sleutels en onderdelen zijn er voor de ${name}?`, a: answer },
@@ -83,7 +83,7 @@ export default async function ModelPage({ params }: Props) {
     { q: `Welke sleutel past op mijn ${name}?`, a: `Let op het aantal knoppen, de vorm (klapsleutel of vaste sleutel) en de sleutelbaard. Vul hierboven uw kenteken in, dan tonen wij alleen wat past. Twijfelt u? Stuur een foto van uw sleutel via WhatsApp, dan zoeken wij het voor u op.` },
     { q: `Wat kost een sleutel voor de ${name}?`, a: `Wij hebben ${page.products.length} artikelen voor de ${name}, vanaf ${formatPrice(from)} inclusief btw — van een losse behuizing tot een complete afstandsbediening.` },
     { q: 'Kunnen jullie de sleutel ook frezen en de elektronica overzetten?', a: `Ja. Frezen op uw sleutelcode kost ${formatPrice(SERVICE_SURCHARGE.cut_only)}, de elektronica uit uw oude sleutel overzetten ${formatPrice(SERVICE_SURCHARGE.send_in)}. Liever alles in één keer bij u aan huis? Onze monteur komt voor ${formatPrice(SERVICE_SURCHARGE.mobile_tech)}. De verzendkosten voor het opsturen van uw oude sleutel betaalt u zelf.` },
-    { q: 'Hoe snel heb ik hem?', a: `Binnen 3–5 werkdagen in huis. Gratis verzending vanaf ${formatPrice(FREE_SHIPPING_FROM)} en 14 dagen bedenktijd.` },
+    { q: 'Hoe snel heb ik hem?', a: `Binnen 2–3 werkdagen in huis. Gratis verzending vanaf ${formatPrice(FREE_SHIPPING_FROM)} en 14 dagen bedenktijd.` },
   ];
   const ownFaq = text?.faq ?? [];
   const faq = [...ownFaq, ...generatedFaq.filter((g) => !ownFaq.some((f) => f.q === g.q))];
@@ -119,7 +119,7 @@ export default async function ModelPage({ params }: Props) {
       <section className={s.hero}>
         <div className={s.wrap}>
           <nav className={s.crumbs} aria-label="Kruimelpad">
-            <Link href="/">Webshop</Link> › <Link href={`/merk/${page.makeSlug}`}>{page.make}</Link> › <span>{page.model}</span>
+            <Link href="/">Webshop</Link> › <Link href={`/merk/${page.makeSlug}`} prefetch={false}>{page.make}</Link> › <span>{page.model}</span>
           </nav>
           <div className={s.heroGrid}>
             <div>
@@ -237,7 +237,7 @@ export default async function ModelPage({ params }: Props) {
           ))}
         </section>
 
-        <p className={s.back}><Link href={`/merk/${page.makeSlug}`}>← Alle sleutels voor {page.make}</Link></p>
+        <p className={s.back}><Link href={`/merk/${page.makeSlug}`} prefetch={false}>← Alle sleutels voor {page.make}</Link></p>
       </div>
     </div>
   );

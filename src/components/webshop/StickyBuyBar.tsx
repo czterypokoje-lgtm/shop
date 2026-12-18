@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { formatPrice, FREE_SHIPPING_FROM } from '@/lib/money';
+import { formatPrice, FREE_SHIPPING_FROM, SHIPPING_COST } from '@/lib/money';
 import { BUY_EVENT } from '@/lib/cart';
 
 /**
@@ -58,7 +58,8 @@ export default function StickyBuyBar({
       <div className="shop-sticky-buy-text">
         <span className="shop-sticky-buy-title">{title}</span>
         <span className="shop-sticky-buy-usps">
-          <span>✓ <b>Gratis</b> verzending in NL vanaf {formatPrice(FREE_SHIPPING_FROM)}</span>
+          <span>{price >= FREE_SHIPPING_FROM ? <>✓ <b>Gratis</b> verzending in NL</> : <>+ {formatPrice(SHIPPING_COST)} verzending · gratis vanaf {formatPrice(FREE_SHIPPING_FROM)}</>}</span>
+          <span>✓ Vóór 17:00 besteld, vandaag verzonden</span>
           <span>✓ 14 dagen bedenktijd</span>
           <span>✓ Gratis advies via WhatsApp</span>
         </span>

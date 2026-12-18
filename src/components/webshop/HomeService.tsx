@@ -28,8 +28,8 @@ const WHY: { img: string; alt: string; title: string; text: string; cta: string;
   {
     img: '/images/brand/bestelling-inpakken.webp',
     alt: 'Een bestelling met een autosleutel wordt ingepakt',
-    title: 'Binnen 3–5 werkdagen in huis',
-    text: `Op werkdagen verzonden. Gratis verzending in Nederland vanaf ${formatPrice(FREE_SHIPPING_FROM)} en 14 dagen bedenktijd.`,
+    title: 'Vóór 17:00 besteld, vandaag verzonden',
+    text: `In 2–3 werkdagen in huis. Gratis verzending in Nederland vanaf ${formatPrice(FREE_SHIPPING_FROM)} en 14 dagen bedenktijd.`,
     cta: 'Verzending en retour',
     href: '/verzending-en-retour',
   },

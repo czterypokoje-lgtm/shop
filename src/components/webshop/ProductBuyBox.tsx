@@ -153,6 +153,13 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
       <button id="buy-cta" type="button" className={styles.cta} disabled={!inStock} onClick={() => window.dispatchEvent(new CustomEvent(BUY_EVENT))}>
         {inStock ? 'In winkelmand' : 'Uitverkocht'}
       </button>
+      {inStock && (
+        <p className={styles.options}>
+          {price >= FREE_SHIPPING_FROM
+            ? <><b>Gratis verzending</b> in Nederland</>
+            : <>+ <b>{formatPrice(SHIPPING_COST)}</b> verzending in NL · gratis vanaf {formatPrice(FREE_SHIPPING_FROM)}</>}
+        </p>
+      )}
       {inStock && options.length > 0 && (
         <p className={styles.options}>In de volgende stap kiest u: {options.join(', ')}. Niets is verplicht.</p>
       )}

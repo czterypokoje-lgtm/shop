@@ -138,7 +138,7 @@ export default async function CatalogPage({
         <span aria-hidden="true"> › </span>
         {filters.make && filters.category ? (
           <>
-            <Link href={`/merk/${slugify(filters.make)}`} style={{ color: '#64748b' }}>{filters.make}</Link>
+            <Link href={`/merk/${slugify(filters.make)}`} prefetch={false} style={{ color: '#64748b' }}>{filters.make}</Link>
             <span aria-hidden="true"> › </span>
             <span>{facetLabel('category', filters.category)}</span>
           </>
@@ -157,7 +157,7 @@ export default async function CatalogPage({
       </h1>
       <p style={{ color: '#475569', marginBottom: '1.75rem', maxWidth: '62ch' }}>
         {car ? <>{otherYears ? 'Voor dit bouwjaar is niets bevestigd. Dit zijn de artikelen voor andere bouwjaren; app ons een foto als u twijfelt.' : results.length || !otherItems.length ? `${results.length} ${results.length === 1 ? 'artikel' : 'artikelen'} voor deze auto.` : 'Hiervan is niets bevestigd voor uw auto. Dit zijn de andere opties.'} <Link href="/" style={{ color: 'var(--shop-accent)', fontWeight: 600 }}>Andere auto?</Link>{otherItems.length > 0 && results.length > 0 && <> · <a href="#andere-opties" style={{ color: '#475569' }}>Andere opties ({otherItems.length})</a></>}</> : copy?.intro ?? (filters.make && filters.category
-          ? `${results.length} ${facetLabel('category', filters.category).toLowerCase()} voor ${filters.make}, op voorraad en binnen 3–5 werkdagen bij u. Twijfelt u welke past? Kies hieronder een ander type of app ons een foto.`
+          ? `${results.length} ${facetLabel('category', filters.category).toLowerCase()} voor ${filters.make}, op voorraad en binnen 2–3 werkdagen bij u. Twijfelt u welke past? Kies hieronder een ander type of app ons een foto.`
           : undefined) ??
           'Sleutelbehuizingen, afstandsbedieningen, smart keys, transponders en batterijen. Filter op automerk en type — of laat onze monteur het hele werk doen.'}
       </p>

@@ -14,7 +14,7 @@ type Products = Awaited<ReturnType<typeof getShopProducts>>;
 
 /* Every promise here is one the shop already makes elsewhere: 2-3 days, Mollie's methods, BW 6:230o. */
 const TRUST = [
-  { icon: 'truck', title: 'Levertijd 3–5 werkdagen', text: `Gratis verzending in NL vanaf ${formatPrice(FREE_SHIPPING_FROM)}` },
+  { icon: 'truck', title: 'Vóór 17:00 besteld, vandaag verzonden', text: `2–3 werkdagen in huis · gratis in NL vanaf ${formatPrice(FREE_SHIPPING_FROM)}` },
   { icon: 'chat', title: 'Hulp via WhatsApp', text: 'Twijfelt u welke sleutel past? Stuur een foto.' },
   { icon: 'lock', title: 'Veilig betalen', text: 'iDEAL, Bancontact of creditcard' },
   { icon: 'return', title: '14 dagen bedenktijd', text: 'Ongebruikt retour, geld terug' },
@@ -62,7 +62,7 @@ export function HomeBrands({ products }: { products: Products }) {
         </div>
         <div className={s.brandRow}>
           {top.map(([make, n]) => (
-            <Link key={make} href={`/merk/${slugify(make)}`} className={s.brandCard}>
+            <Link key={make} href={`/merk/${slugify(make)}`} prefetch={false} className={s.brandCard}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={withBase(`/images/brands/${slugify(make)}.webp`)} alt={`${make} auto`} width={320} height={200} loading="lazy" />
               <strong>{make}</strong>

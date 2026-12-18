@@ -21,7 +21,7 @@ export default function AboutPage() {
         <li>Wij weten welke sleutel past: zoek op kenteken, of stuur een foto en wij zoeken het voor u op.</li>
         <li>Frezen, elektronica overzetten of een monteur aan huis: u kiest zelf hoeveel u uit handen geeft.</li>
         <li>Monteur aan huis in {CORE_PROVINCES}; elders in Nederland op afspraak.</li>
-        <li>Duidelijke prijzen inclusief btw, levering in 3–5 werkdagen, 14 dagen bedenktijd.</li>
+        <li>Duidelijke prijzen inclusief btw, levering in 2–3 werkdagen, 14 dagen bedenktijd.</li>
       </ul>
       <h2>Bedrijfsgegevens</h2>
       <ul>

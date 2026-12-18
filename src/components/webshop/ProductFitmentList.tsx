@@ -65,7 +65,7 @@ export default function ProductFitmentList({ product }: { product: ShopProduct }
         {[...byMake.entries()].map(([make, models]) => (
           <div key={make}>
             <Link
-              href={`/merk/${slugify(make)}`}
+              href={`/merk/${slugify(make)}`} prefetch={false}
               style={{ fontSize: '.9rem', fontWeight: 800, color: 'var(--shop-accent)', textDecoration: 'none' }}
             >
               {make}

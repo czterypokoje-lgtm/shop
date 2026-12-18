@@ -28,8 +28,8 @@ export default function ProductTrustBar() {
           <path d="M1 3h15v13H1zM16 8h4l3 3v5h-7zM5.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM18.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
         </svg>
         <span>
-          <strong className={styles.title}>3–5 werkdagen in huis</strong>
-          <span className={styles.sub}>In NL gratis vanaf {formatPrice(FREE_SHIPPING_FROM)}</span>
+          <strong className={styles.title}>Vóór 17:00 besteld, vandaag verzonden</strong>
+          <span className={styles.sub}>2–3 werkdagen in huis · in NL gratis vanaf {formatPrice(FREE_SHIPPING_FROM)}</span>
         </span>
       </div>
       <div className={styles.item}>

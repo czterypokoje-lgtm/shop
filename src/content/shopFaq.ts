@@ -21,7 +21,7 @@ export const SHOP_FAQ: { group: string; items: { q: string; a: string }[] }[] = 
     group: 'Verzending en levering',
     items: [
       { q: 'Wat kost verzending?', a: `${formatPrice(SHIPPING_COST)} per bestelling. Vanaf ${formatPrice(FREE_SHIPPING_FROM)} verzenden wij gratis.` },
-      { q: 'Hoe snel heb ik mijn bestelling?', a: 'Binnen 3–5 werkdagen.' },
+      { q: 'Hoe snel heb ik mijn bestelling?', a: 'Binnen 2–3 werkdagen.' },
       { q: 'Leveren jullie ook in België?', a: `Ja. Verzending naar België kost ${formatPrice(SHIPPING_COST_BE)} per bestelling en is gratis vanaf ${formatPrice(FREE_SHIPPING_FROM_BE)}. Onze monteur komt alleen in Nederland.` },
     ],
   },

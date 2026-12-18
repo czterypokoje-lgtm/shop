@@ -104,6 +104,7 @@ export default function WebshopNavigation() {
             <span className="shop-usp-be"> · BE vanaf {formatPrice(FREE_SHIPPING_FROM_BE)}</span>
           </span>
         </li>
+        <li><Icon d="M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z" /> <span><strong>Vóór 17:00</strong> besteld, vandaag verzonden</span></li>
         <li className="shop-usp-return"><Icon d="M3 7v6h6M3 13a9 9 0 1 0 3-7.7L3 8" /> <span><strong>14 dagen</strong> bedenktijd</span></li>
         <li className="shop-usp-pay"><Icon d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4" /> <span>Veilig met <strong>iDEAL</strong> of Bancontact</span></li>
       </ul>
@@ -203,7 +204,7 @@ export default function WebshopNavigation() {
                         {TOP_BRANDS.map(({ make, count }) => (
                           <Link
                             key={make}
-                            href={`/merk/${slugify(make)}`}
+                            href={`/merk/${slugify(make)}`} prefetch={false}
                             className="shop-nav-brand"
                           >
                             {make}

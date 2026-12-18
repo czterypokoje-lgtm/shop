@@ -136,7 +136,7 @@ export type ShopFactTopic = (typeof SHOP_FACT_TOPICS)[number];
 /** Methods named on /betaalmethoden and in the shop FAQ. Klarna is not offered. */
 export const PAYMENT_METHOD_NAMES = ['iDEAL', 'Bancontact', 'creditcard', 'PayPal'];
 
-export const DELIVERY_DAYS_TEXT = '3 tot 5 werkdagen';
+export const DELIVERY_DAYS_TEXT = '2 tot 3 werkdagen';
 
 export function shopFacts(topic?: ShopFactTopic) {
   const all = {

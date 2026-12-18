@@ -37,7 +37,7 @@ export default function OtherOptions({ items, make, model }: { items: { product:
         ))}
       </div>
       <p style={{ marginTop: '1.25rem' }}>
-        <Link href={`/merk/${slugify(make)}`} style={{ color: 'var(--shop-accent)', fontWeight: 700 }}>Alles voor {make} bekijken →</Link>
+        <Link href={`/merk/${slugify(make)}`} prefetch={false} style={{ color: 'var(--shop-accent)', fontWeight: 700 }}>Alles voor {make} bekijken →</Link>
       </p>
     </section>
   );

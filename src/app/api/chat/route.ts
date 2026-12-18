@@ -8,6 +8,8 @@ import { createChatHandler } from '@/lib/chat/handler';
 import { IP_LIMIT_PER_MINUTE, chatEnabled, createIpLimiter, createSpendGuard, monthlyTokenLimit } from '@/lib/chat/guards';
 import type { PlateResult, ToolDeps } from '@/lib/chat/tools';
 import { getClientIp, rateLimit, tooManyRequests } from '@/lib/rateLimit';
+import { sendMail } from '@/lib/email';
+import { SITE_CONFIG } from '@/config/site.config';
 
 /*
  * POST /api/chat: the webshop chat agent, version 1.
@@ -54,11 +56,31 @@ const handle = createChatHandler({
   spend: createSpendGuard(monthlyTokenLimit(process.env)),
   callModel: callAnthropic,
   depsFor,
-  log: (line) => console.info('chat', JSON.stringify(line)),
+  log: (line) => {
+    console.info('chat', JSON.stringify(line));
+    if (line.outcome === 'model_error' || line.outcome === 'spend_limit') after(() => alertChatDown(line.outcome));
+  },
   // The conversation is written to the CRM after the reply has been sent.
   store: supabaseStore(process.env),
   defer: (work) => after(work),
 });
+
+/*
+ * The chat hides a failing model behind a polite "app ons" answer, so a revoked
+ * key went unnoticed for days (Dec 2026). Now the office gets one mail per hour
+ * while it lasts: shared limit when Upstash is there, this instance's memory otherwise.
+ */
+let lastAlert = 0;
+async function alertChatDown(outcome: string) {
+  if (Date.now() - lastAlert < 3_600_000) return;
+  lastAlert = Date.now();
+  if (!(await rateLimit('chat-alert', 1, 3600)).ok) return;
+  await sendMail({
+    to: SITE_CONFIG.mail.orders,
+    subject: 'Webshop-chat werkt niet',
+    text: `De chat op de webshop kan nu geen antwoord geven (${outcome}). Klanten krijgen alleen "neem contact op via WhatsApp".\n\nmodel_error: meestal is de ANTHROPIC_API_KEY ingetrokken of het tegoed op (Vercel, project shop).\nspend_limit: het maandbudget van de chat is op.\n\nDeze melding komt hooguit één keer per uur zolang het probleem duurt.`,
+  }).catch(() => undefined);
+}
 
 /*
  * The limits inside the handler live in the memory of one server instance, so

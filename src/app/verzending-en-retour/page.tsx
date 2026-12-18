@@ -59,7 +59,7 @@ export default function ShippingReturnsPage() {
             Gratis verzending binnen Nederland vanaf <strong>{formatPrice(FREE_SHIPPING_FROM)}</strong>.
           </li>
           <li>
-            Levertijd: <strong>3 tot 5 werkdagen</strong>. Onze onderdelen komen van onze
+            Levertijd: <strong>2 tot 3 werkdagen</strong>. Onze onderdelen komen van onze
             leverancier in Duitsland; is een artikel daar niet op voorraad, dan laten wij
             u dat dezelfde werkdag weten.
           </li>

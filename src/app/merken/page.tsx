@@ -70,7 +70,7 @@ export default function MerkenPage() {
             <h2 className="brand-row-title">{title}</h2>
             <div className="brand-row-scroll">
               {makes.map(({ make, count }) => (
-                <Link href={`/merk/${slugify(make)}`} key={make} className="brand-square-card">
+                <Link href={`/merk/${slugify(make)}`} prefetch={false} key={make} className="brand-square-card">
                   <div className="brand-photo">
                     {PHOTOS.has(slugify(make)) ? (
                       <img src={withBase(`/images/brands/${slugify(make)}.webp`)} alt={`${make} auto`} loading="lazy" width={320} height={200} />

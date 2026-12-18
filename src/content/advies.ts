@@ -412,7 +412,7 @@ export const ADVIES: AdviceArticle[] = [
       },
     ],
     faq: [
-      { q: 'Kan ik de batterij voor mijn Kia-sleutel bij jullie bestellen?', a: 'Ja, de CR2032 en de CR2450 staan allebei in de webshop. De levertijd is 3 tot 5 werkdagen. Is uw sleutel nu helemaal leeg, dan bent u met een batterij uit een winkel in de buurt sneller geholpen.' },
+      { q: 'Kan ik de batterij voor mijn Kia-sleutel bij jullie bestellen?', a: 'Ja, de CR2032 en de CR2450 staan allebei in de webshop. De levertijd is 2 tot 3 werkdagen. Is uw sleutel nu helemaal leeg, dan bent u met een batterij uit een winkel in de buurt sneller geholpen.' },
       { q: 'Moet ik na het vervangen van de sleutelbatterij naar de Kia-dealer?', a: 'Meestal niet. Blijft de auto melden dat hij de sleutel niet vindt, terwijl de nieuwe batterij goed ligt, dan is er waarschijnlijk iets anders aan de hand.' },
     ],
     links: [

@@ -22,7 +22,7 @@ export const dynamic = 'force-dynamic';
 type Line = { slug?: string; sku?: string; service?: ServiceOption; title: string; quantity: number; unitPrice?: number; discount?: number; coupon?: number; lineTotal: number };
 
 const CONFIRM = 'U ontvangt een bevestiging per e-mail.';
-const SHIP = 'Wij verzenden uw bestelling binnen 3–5 werkdagen.';
+const SHIP = 'Wij verzenden uw bestelling binnen 2–3 werkdagen.';
 
 /** What happens next, for the one service every line of the order used; generic when the lines differ or the service is unknown. */
 function nextSteps(items: Line[]): string[] {
@@ -127,7 +127,7 @@ export default async function ThankYouPage({
           <h1 className={styles.title}>Bedankt, uw betaling is ontvangen</h1>
           <p className={styles.number}>{order.order_number}</p>
           <p className={styles.text}>
-            U ontvangt een bevestiging per e-mail. Wij verzenden binnen 3 - 5 werkdagen.
+            U ontvangt een bevestiging per e-mail. Wij verzenden binnen 2 - 3 werkdagen.
           </p>
           <ul className={styles.lines}>
             {order.items.map((l, i) => (
