@@ -1,4 +1,5 @@
 'use client';
+import GoogleRating from './GoogleRating';
 import DeliveryPromise from './DeliveryPromise';
 import { ASSURANCES } from '@/lib/assurances';
 import { PAYMENT_METHODS } from '@/lib/payments';
@@ -153,6 +154,7 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
       <button id="buy-cta" type="button" className={styles.cta} disabled={!inStock} onClick={() => window.dispatchEvent(new CustomEvent(BUY_EVENT))}>
         {inStock ? 'In winkelmand' : 'Uitverkocht'}
       </button>
+      <GoogleRating />
       {inStock && (
         <p className={styles.options}>
           {price >= FREE_SHIPPING_FROM

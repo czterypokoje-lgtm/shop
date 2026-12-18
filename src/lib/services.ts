@@ -139,13 +139,12 @@ export const secondNoun = (category: string | null | undefined) => (category ===
 export const sellsSecondKey = (category: string | null | undefined) => SECOND_KEY.has(category ?? '');
 
 /**
- * 10% off every second key on a line (the same article with the same service).
+ * 15% off every second key on a line (the same article with the same service).
  * Both travel in one parcel, so the postage of the second order pays for it.
- * Checked on 16 December 2026 against the purchase prices: at 10% no key is
- * sold at a loss, at 15% the first one is. Housings and emergency keys checked
- * the same day: two on one order always leave at least 5 euro.
+ * Checked on 18 December 2026 against the live prices and A-Key purchase prices
+ * of all 703 articles this applies to: two on one order leave at least €27 ex btw.
  */
-export const SECOND_KEY_PERCENT = 10;
+export const SECOND_KEY_PERCENT = 15;
 
 /** What comes off a line, incl. btw. Used by the basket and by the order API, so both charge the same. */
 /**

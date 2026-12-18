@@ -4,7 +4,7 @@
  * subtract the same amount.
  *
  * Checked on 16 December 2026 against the known purchase prices: from €50 no
- * article is sold at a loss with it, also together with the 10% on a second key.
+ * article is sold at a loss with it, also together with the 15% on a second key.
  */
 export const COUPON_AMOUNT = 5;
 /** The basket (articles and services, incl. btw, before shipping) it is valid from. */

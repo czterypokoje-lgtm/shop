@@ -1,4 +1,5 @@
 'use client';
+import GoogleRating from './GoogleRating';
 import { withBase } from '@/lib/base';
 
 import React, { useState, useCallback, useEffect, useSyncExternalStore } from 'react';
@@ -428,6 +429,7 @@ export default function CheckoutForm({
         <button type="submit" disabled={busy || soldOut.length > 0 || noTechnicianHere} className={styles.submit}>
           {busy ? 'Bezig…' : 'Bestellen en betalen'}
         </button>
+        <GoogleRating />
 
         {/* The same four promises as in the buy box, repeated where doubt peaks; the delivery one as a date. */}
         <ul className={styles.assurances}>
