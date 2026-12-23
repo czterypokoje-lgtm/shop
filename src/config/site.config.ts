@@ -80,7 +80,7 @@ export const SITE_CONFIG = {
   reviewCount: '15', // actual Google review count — update as it grows
 
   social: {
-    facebook: 'https://www.facebook.com/autosleutel24utrecht',
+    facebook: 'https://www.facebook.com/autosleutel24',
     instagram: 'https://www.instagram.com/autosleutel24',
     google: 'https://share.google/mpottPPXn3SbSYThD', // Linked to official GBP
     marktplaats: 'https://www.marktplaats.nl/u/autosleutel24/60076348/',
