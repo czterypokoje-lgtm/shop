@@ -17,6 +17,10 @@ export const metadata: Metadata = {
  * claimed only "analytische cookies (Google Analytics 4, geanonimiseerd)"
  * while Google Ads, DoubleClick and Microsoft Clarity session recording were
  * also running — stating that inaccurately is itself a breach.
+ *
+ * One row per party and purpose, not per cookie name: the AP asks for the
+ * kinds of cookies, the purpose, who receives data and how long it stays.
+ * A new tag or a new party still needs its own row here.
  */
 
 const CATEGORIES = [
@@ -26,12 +30,10 @@ const CATEGORIES = [
     intro:
       'Nodig om de website te laten werken en om uw cookiekeuze te onthouden. Deze cookies worden niet gebruikt om u te volgen.',
     rows: [
-      ['as24_consent', 'Autosleutel24', 'Onthoudt uw cookiekeuze', '6 maanden'],
-      ['as24:auto (opslag in uw browser)', 'Autosleutel24', 'Onthoudt de auto en het kenteken die u invult, zodat u ze niet twee keer hoeft in te vullen', 'Tot u het tabblad sluit'],
-      ['vak_session', 'Autosleutel24', 'Houdt u ingelogd met uw vakhandelaccount en toont uw prijzen; alleen als u inlogt', '30 dagen'],
-      ['as24:welkom (opslag in uw browser)', 'Autosleutel24', 'Onthoudt dat u de welkomstkorting al heeft gezien, zodat die melding niet terugkomt', 'Tot u uw browsergegevens wist'],
-      ['as24_cart_v1, wishlist, as24-coupon (opslag in uw browser)', 'Autosleutel24', 'Onthoudt uw winkelmand, uw bewaarde artikelen en het e-mailadres waarop u een kortingscode aanvroeg', 'Tot u uw browsergegevens wist'],
-      ['as24-chat-v2, as24_review_buyer (opslag in uw browser)', 'Autosleutel24', 'Houdt uw chatgesprek vast en, tijdens het betalen, uw e-mailadres en land', 'Tot u het tabblad sluit'],
+      ['Autosleutel24', 'Onthoudt uw cookiekeuze', '6 maanden'],
+      ['Autosleutel24', 'Houdt u ingelogd met uw vakhandelaccount en toont uw prijzen; alleen als u inlogt', '30 dagen'],
+      ['Autosleutel24', 'Onthoudt uw winkelmand, uw bewaarde artikelen, het e-mailadres waarop u een kortingscode aanvroeg en dat u de welkomstkorting al heeft gezien', 'Tot u uw browsergegevens wist'],
+      ['Autosleutel24', 'Onthoudt de auto en het kenteken die u invult, uw chatgesprek en, tijdens het betalen, uw e-mailadres en land', 'Tot u het tabblad sluit'],
     ],
   },
   {
@@ -40,11 +42,9 @@ const CATEGORIES = [
     intro:
       'Helpt ons te begrijpen welke pagina’s werken. Microsoft Clarity maakt daarbij opnames van websessies (muisbewegingen, klikken en scrollgedrag).',
     rows: [
-      ['_ga, _ga_*', 'Google Analytics 4', 'Onderscheidt bezoekers en sessies', '2 jaar'],
-      ['_clck', 'Microsoft Clarity', 'Koppelt sessies aan één bezoeker', '1 jaar'],
-      ['_clsk', 'Microsoft Clarity', 'Bundelt paginaweergaven in één sessie', '1 dag'],
-      ['CLID', 'Microsoft Clarity', 'Identificeert het apparaat', '1 jaar'],
-      ['as24_first_touch (opslag in uw browser)', 'Autosleutel24', 'Onthoudt via welke pagina of advertentie u binnenkwam; ook bij toestemming voor marketing', 'Tot u het tabblad sluit'],
+      ['Google Analytics 4', 'Onderscheidt bezoekers en sessies', '2 jaar'],
+      ['Microsoft Clarity', 'Koppelt paginaweergaven aan één bezoeker en één apparaat en maakt opnames van websessies', 'max. 1 jaar'],
+      ['Autosleutel24', 'Onthoudt via welke pagina of advertentie u binnenkwam; ook bij toestemming voor marketing', 'Tot u het tabblad sluit'],
     ],
   },
   {
@@ -53,12 +53,11 @@ const CATEGORIES = [
     intro:
       'Meet welke advertentie tot een aanvraag heeft geleid en maakt relevantere advertenties mogelijk.',
     rows: [
-      ['_gcl_au', 'Google Ads', 'Meet conversies uit advertenties', '90 dagen'],
-      ['IDE, test_cookie', 'Google DoubleClick', 'Advertentiemeting en -targeting', 'max. 1 jaar'],
-      ['_uetsid, _uetvid, MUID', 'Microsoft Advertising (Bing)', 'Meet conversies uit advertenties', 'max. 13 maanden'],
-      ['NID, __Secure-*', 'Google Klantenreviews', 'Vraagt na uw betaling of Google u na levering een korte enquête mag mailen; Google krijgt daarvoor uw e-mailadres, bestelnummer, land en verwachte leverdatum', 'max. 13 maanden'],
-      ['__oppref, __oppcref', 'OpenAI Ads', 'Meet conversies uit advertenties van OpenAI', '30 dagen'],
-      ['_fbp, _fbc', 'Meta (Facebook en Instagram)', 'Meet conversies uit advertenties op Facebook en Instagram', '90 dagen'],
+      ['Google Ads (incl. DoubleClick)', 'Meet conversies uit advertenties; advertentiemeting en -targeting', 'max. 1 jaar'],
+      ['Microsoft Advertising (Bing)', 'Meet conversies uit advertenties', 'max. 13 maanden'],
+      ['Google Klantenreviews', 'Vraagt na uw betaling of Google u na levering een korte enquête mag mailen; Google krijgt daarvoor uw e-mailadres, bestelnummer, land en verwachte leverdatum', 'max. 13 maanden'],
+      ['OpenAI Ads', 'Meet conversies uit advertenties van OpenAI', '30 dagen'],
+      ['Meta (Facebook en Instagram)', 'Meet conversies uit advertenties op Facebook en Instagram', '90 dagen'],
     ],
   },
 ];
@@ -113,10 +112,9 @@ export default function CookiePage() {
               {cat.intro}
             </p>
             <div style={{ overflowX: 'auto' }}>
-              <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: 520 }}>
+              <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: 420 }}>
                 <thead>
                   <tr>
-                    <th style={{ ...cell, fontWeight: 700 }}>Cookie</th>
                     <th style={{ ...cell, fontWeight: 700 }}>Aanbieder</th>
                     <th style={{ ...cell, fontWeight: 700 }}>Doel</th>
                     <th style={{ ...cell, fontWeight: 700 }}>Bewaartermijn</th>
@@ -124,11 +122,10 @@ export default function CookiePage() {
                 </thead>
                 <tbody>
                   {cat.rows.map((r) => (
-                    <tr key={r[0]}>
-                      <td style={{ ...cell, fontFamily: 'monospace' }}>{r[0]}</td>
+                    <tr key={`${r[0]}|${r[1]}`}>
+                      <td style={{ ...cell, fontWeight: 600 }}>{r[0]}</td>
                       <td style={cell}>{r[1]}</td>
                       <td style={cell}>{r[2]}</td>
-                      <td style={cell}>{r[3]}</td>
                     </tr>
                   ))}
                 </tbody>
