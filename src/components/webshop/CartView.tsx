@@ -4,7 +4,7 @@ import React, { useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import styles from './CartView.module.css';
 import DeliveryPromise from './DeliveryPromise';
-import { SERVICE_NEEDS } from '@/lib/services';
+import { shipWait } from '@/lib/services';
 import {
   pruneCart, clampCart, setQuantity, removeLine, priceCart,
   SERVICE_LABEL, SECOND_KEY_PERCENT, onlyLoose, LOOSE_REFUSAL, type ServiceOption,
@@ -14,6 +14,7 @@ import type { CartProduct } from '@/lib/shopCatalog';
 import { formatPrice, FREE_SHIPPING_FROM } from '@/lib/money';
 import { track, tagSession } from '@/lib/track';
 import TradeNote from './TradeNote';
+import GuaranteeNotice from './GuaranteeNotice';
 
 /**
  * Basket contents.
@@ -154,8 +155,9 @@ export default function CartView({ products, onCheckout, onContinue }: {
           <div className={styles.vat}><dt>waarvan btw (21%)</dt><dd>{formatPrice(totals.totalVat)}</dd></div>
         </dl>
         {/* The delivery date, where the customer decides whether to go on. The same calculation as on the product page. */}
-        <p className={styles.delivery}><DeliveryPromise inStock={!blocked} oldKey={totals.lines.some((l) => SERVICE_NEEDS[l.service].oldKey)} /></p>
+        <p className={styles.delivery}><DeliveryPromise inStock={!blocked} wait={shipWait(totals.lines.map((l) => l.service))} /></p>
 
+        <GuaranteeNotice />
         {blocked
           ? <p role="alert">{looseAlone ? LOOSE_REFUSAL : 'Verwijder het artikel dat niet meer op voorraad is om af te rekenen.'}</p>
           : onCheckout

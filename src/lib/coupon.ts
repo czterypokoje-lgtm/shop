@@ -1,6 +1,6 @@
 /**
- * The welcome discount: €5 off one order, in exchange for an e-mail address
- * and permission to mail it. Shared by the browser and the server, so both
+ * The welcome discount: €5 off one order, for an e-mail address. Mailing tips
+ * and offers afterwards is a separate, optional choice. Shared by the browser and the server, so both
  * subtract the same amount.
  *
  * Checked on 16 December 2026 against the known purchase prices: from €50 no
@@ -22,13 +22,14 @@ export const couponApplies = (subtotalInc: number, code = '') => subtotalInc >= 
 export const COUPON_SOURCE = 'webshop_kupon';
 
 /*
- * Exactly what is on screen next to the button. Changing a word means a new
- * version: the stored proof is "this person agreed to these words"
- * (src/lib/marketing/consent.ts).
+ * Exactly what is on screen next to the box, which starts unticked. Changing a
+ * word means a new version: the stored proof is "this person agreed to these
+ * words" (src/lib/marketing/consent.ts). v1 had no box: asking for the code
+ * was the permission.
  */
-export const COUPON_CONSENT_VERSION = 'shop-kupon-v1';
+export const COUPON_CONSENT_VERSION = 'shop-kupon-v2';
 export const COUPON_CONSENT_TEXT =
-  'U ontvangt uw code per e-mail en daarna af en toe tips en aanbiedingen over autosleutels. Afmelden kan altijd met één klik.';
+  'Ja, mail mij daarna ook af en toe tips en aanbiedingen over autosleutels. Niet verplicht; u krijgt de code ook zonder. Afmelden kan altijd met één klik.';
 export const COUPON_TERMS = `Geldig bij een bestelling vanaf €${COUPON_FROM} (zonder verzendkosten), één keer per klant te gebruiken.`;
 
 /** One inbox, one code: "jan+1@", "jan+2@" and, at Gmail, "j.an@" all arrive at jan@. */

@@ -192,7 +192,7 @@
     '<div class="funnel" hidden></div>' +
     '<div class="log" aria-live="polite"></div>' +
     '<form class="foot"><div class="compose"><input maxlength="500" placeholder="Stel uw vraag\u2026" aria-label="Uw vraag" autocomplete="off" enterkeyhint="send"><button type="submit" aria-label="Versturen">' + I.send + '</button></div>' +
-    '<p class="note">AI-assistent. Dit gesprek wordt bewaard om u te helpen. Deel geen betaalgegevens. <a href="/privacybeleid" target="_blank" rel="noopener">Privacy</a></p></form>' +
+    '<p class="note">AI-assistent. Dit gesprek wordt bewaard om u te helpen. Deel geen betaalgegevens. <a href="' + BASE + '/privacybeleid" target="_blank" rel="noopener">Privacy</a></p></form>' +
     '</section></div>';
 
   var launch = root.querySelector('.launch');

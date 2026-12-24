@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SITE_CONFIG, isBtwConfigured } from '@/config/site.config';
 import { SHIPPING_COST, FREE_SHIPPING_FROM, SHIPPING_COST_BE, FREE_SHIPPING_FROM_BE, VAT_RATE, formatPrice } from '@/lib/catalog';
+import { CUTOFF_HOUR, DELIVERY_WORDS } from '@/lib/delivery';
 
 /**
  * Algemene voorwaarden.
@@ -45,8 +46,8 @@ export default function TermsPage() {
       <div style={{ maxWidth: 760, margin: '0 auto', padding: '2.5rem 1.25rem 5rem' }}>
         <h2 style={{ ...h2, marginTop: 0 }}>1. Wie wij zijn</h2>
         <p style={p}>
-          {SITE_CONFIG.fullName}, mobiele autosleutelservice en webshop, werkzaam in{' '}
-          {SITE_CONFIG.serviceAreaString}.<br />
+          De verkoper van alles wat u in deze webshop bestelt, is {SITE_CONFIG.fullName}. De webshop
+          gebruikt daarbij de naam {SITE_CONFIG.name}.<br />
           E-mail: {SITE_CONFIG.email} · Telefoon: {SITE_CONFIG.phone}
           <br />
           {SITE_CONFIG.address.street && (
@@ -89,9 +90,16 @@ export default function TermsPage() {
 
         <h2 style={h2}>5. Levering</h2>
         <p style={p}>
-          Wij leveren binnen 2 tot 3 werkdagen, en in elk geval binnen 30 dagen. Lukt dat niet,
-          dan mag u de koop kosteloos ontbinden. Het risico van beschadiging of verlies ligt bij
-          ons tot het moment dat u — of iemand die u aanwijst — het pakket ontvangt.
+          Artikelen die op voorraad zijn en die u zonder service bestelt, verzenden wij meestal
+          dezelfde werkdag als u vóór {CUTOFF_HOUR}:00 uur bestelt; de bezorging duurt daarna
+          doorgaans {DELIVERY_WORDS}. Bestelt u een artikel met een service (frezen, elektronica
+          overzetten of reparatie), dan verzenden wij nadat wij die service hebben uitgevoerd. Is
+          een artikel niet op voorraad en moet het eerst bij onze leverancier vandaan komen, dan
+          verzenden wij zodra wij het hebben ontvangen. Stuurt u uw eigen sleutel op ter reparatie
+          of om elektronica over te zetten, dan sturen wij die binnen twee werkdagen na ontvangst
+          terug. In elk geval leveren wij binnen 30 dagen; lukt dat niet, dan mag u de koop
+          kosteloos ontbinden. Het risico van beschadiging of verlies ligt bij ons tot het moment
+          dat u — of iemand die u aanwijst — het pakket ontvangt.
         </p>
 
         <h2 style={h2}>6. Bedenktijd en retour</h2>
@@ -112,7 +120,8 @@ export default function TermsPage() {
         <p style={p}>
           Wij geven 12 maanden garantie op elektronica. Daarnaast heeft u altijd recht op een
           product dat doet wat u ervan mag verwachten (BW 7:17); die wettelijke aanspraak
-          vervalt niet door onze garantietermijn.
+          vervalt niet door onze garantietermijn. Zie{' '}
+          <Link href="/wettelijke-garantie" style={{ color: 'var(--shop-accent)' }}>uw recht op wettelijke garantie</Link>.
         </p>
 
         <h2 style={h2}>8. Werk aan uw voertuig</h2>
@@ -142,7 +151,7 @@ export default function TermsPage() {
         </p>
 
         <p style={{ ...p, marginTop: '2.5rem', fontSize: '.9rem', color: '#64748b' }}>
-          Laatst bijgewerkt: oktober 2026.
+          Laatst bijgewerkt: december 2026.
         </p>
       </div>
     </main>

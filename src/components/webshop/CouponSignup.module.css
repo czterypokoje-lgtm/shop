@@ -18,6 +18,8 @@
 .button:disabled { opacity: .6; cursor: default; }
 .consent { margin: .55rem 0 0; font-size: .8rem; line-height: 1.5; color: var(--shop-ink-2); }
 .consent a { color: inherit; }
+.optIn { display: flex; align-items: flex-start; gap: .5rem; cursor: pointer; }
+.optIn input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--shop-accent); }
 .error { margin: .55rem 0 0; font-size: .88rem; font-weight: 700; color: #a01f16; }
 .honeypot { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 

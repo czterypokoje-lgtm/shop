@@ -1,10 +1,10 @@
 'use client';
 
-import { PROD_HOSTNAMES } from '@/lib/consent';
+import { PROD_HOSTNAMES, googleTag } from '@/lib/consent';
 
 /**
- * One way to report what a visitor does: GA4 (through gtag, so Consent Mode
- * decides what is stored) and Microsoft Clarity (event + tag, so a recording
+ * One way to report what a visitor does: GA4 (through gtag, which only exists
+ * after consent, see lib/consent.ts) and Microsoft Clarity (event + tag, so a recording
  * can be found by what happened in it). Nothing leaves a dev or demo host.
  *
  * GA4 e-commerce names on purpose (view_item, add_to_cart, begin_checkout …):
@@ -30,7 +30,7 @@ export function track(event: string, params: Params = {}): void {
   const body = params.items ? { currency: 'EUR', ...params } : params;
   if (debug()) { console.info('[track]', event, body); return; }
   if (!PROD_HOSTNAMES.includes(window.location.hostname)) return;
-  window.gtag?.('event', event, body);
+  googleTag()?.('event', event, body);
   window.clarity?.('event', event);
   trackMeta(event, body);
 }
@@ -88,7 +88,7 @@ export function trackAdsConversion(sendTo: string, value: number, transactionId:
   if (typeof window === 'undefined') return;
   if (debug()) { console.info('[track] ads-conversion', sendTo, value, transactionId); return; }
   if (!PROD_HOSTNAMES.includes(window.location.hostname)) return;
-  window.gtag?.('event', 'conversion', {
+  googleTag()?.('event', 'conversion', {
     send_to: sendTo,
     value,
     currency: 'EUR',
@@ -110,7 +110,7 @@ export function trackAdsContact(kind: keyof typeof ADS_CONTACT_SEND_TO): void {
   const sendTo = ADS_CONTACT_SEND_TO[kind];
   if (debug()) { console.info('[track] ads-contact', kind, sendTo); return; }
   if (!PROD_HOSTNAMES.includes(window.location.hostname)) return;
-  window.gtag?.('event', 'conversion', { send_to: sendTo, transport_type: 'beacon' });
+  googleTag()?.('event', 'conversion', { send_to: sendTo, transport_type: 'beacon' });
 }
 
 /** A Clarity tag on this session (e.g. step=checkout), to filter recordings. */

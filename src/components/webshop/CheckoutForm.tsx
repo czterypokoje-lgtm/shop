@@ -12,6 +12,7 @@ import {
   SERVICE_LABEL,
   SERVICE_NEEDS,
 } from '@/lib/cart';
+import { shipWait } from '@/lib/services';
 import { useCart } from '@/lib/useCart';
 import { carName, useCar } from '@/lib/yourCar';
 import type { CartProduct } from '@/lib/shopCatalog';
@@ -26,6 +27,7 @@ import { MARKETING_CONSENT_TEXT } from '@/lib/marketing/consent';
 import { ASSURANCES } from '@/lib/assurances';
 import DeliveryPromise from './DeliveryPromise';
 import TradeNote from './TradeNote';
+import GuaranteeNotice from './GuaranteeNotice';
 import type { Company } from '@/lib/company';
 
 /** Refusals that are about what is in the basket, so the way out is on the basket page. */
@@ -358,7 +360,7 @@ export default function CheckoutForm({
         </label>
 
         <p className={styles.terms}>
-          Door te bestellen gaat u akkoord met onze{' '}
+          U koopt van {SITE_CONFIG.fullName} (KvK {SITE_CONFIG.kvk}). Door te bestellen gaat u akkoord met onze{' '}
           <Link href="/algemene-voorwaarden">algemene voorwaarden</Link> en{' '}
           <Link href="/privacybeleid">privacybeleid</Link>. U heeft 14 dagen
           herroepingsrecht (<Link href="/verzending-en-retour#retour">retourneren</Link>) zolang het
@@ -425,6 +427,9 @@ export default function CheckoutForm({
           </p>
         )}
 
+        {/* The EU notice has to be seen before the order is placed. */}
+        <GuaranteeNotice />
+
         {/* BW 6:230v lid 3: the button must say that ordering means paying. */}
         <button type="submit" disabled={busy || soldOut.length > 0 || noTechnicianHere} className={styles.submit}>
           {busy ? 'Bezig…' : 'Bestellen en betalen'}
@@ -436,7 +441,7 @@ export default function CheckoutForm({
           {ASSURANCES.map(([label, path]) => (
             <li key={label}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d={path} /></svg>
-              {label.startsWith('Levertijd') && !needsTechnician ? <DeliveryPromise inStock={soldOut.length === 0} oldKey={needsOldKey} /> : label}
+              {label.startsWith('Levertijd') ? <DeliveryPromise inStock={soldOut.length === 0} wait={shipWait(totals.lines.map((l) => l.service))} /> : label}
             </li>
           ))}
         </ul>

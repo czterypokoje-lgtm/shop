@@ -103,6 +103,7 @@ export function readConsent(): ConsentState | null {
 }
 
 export function writeConsent(choice: { statistics: boolean; marketing: boolean }): ConsentState {
+  const before = readConsent();
   const state: ConsentState = {
     version: CONSENT_VERSION,
     at: new Date().toISOString(),
@@ -134,12 +135,80 @@ export function writeConsent(choice: { statistics: boolean; marketing: boolean }
   }
   applyConsent(state);
   notifyConsentChanged();
+  stopWithdrawn(!!before?.statistics && !state.statistics, !!before?.marketing && !state.marketing);
   return state;
 }
 
 /**
- * Pushes the choice into Google Consent Mode v2 and starts any script that was
- * held back. Safe to call repeatedly.
+ * Consent taken back: a script that is running cannot be unloaded, so its
+ * cookies go and the page starts again without it.
+ */
+function stopWithdrawn(statistics: boolean, marketing: boolean): void {
+  if (!statistics && !marketing) return;
+  if (statistics) window.clarity?.('consent', false);
+  const theirs = [statistics && '_ga|_clck|_clsk', marketing && '_gcl_|_fbp|_fbc|_uet|__opp|__obref|__oaiq'].filter(Boolean).join('|');
+  for (const name of document.cookie.split('; ').map((c) => c.split('=')[0])) {
+    if (!new RegExp(`^(${theirs})`).test(name)) continue;
+    for (const domain of ['', ';domain=.autosleutel24.nl']) document.cookie = `${name}=;path=/;max-age=0${domain}`;
+  }
+  window.location.reload();
+}
+
+const GA4_ID = 'G-C4WR7TYCTV';
+const ADS_ID = 'AW-18511036958';
+const googleStarted = { statistics: false, marketing: false };
+
+/**
+ * GA4 and Google Ads through one gtag.js, only after consent: GA4 with
+ * statistics, Ads with marketing, nothing at all without either. GA4 is the
+ * property the service site uses as well, so a journey from ad through service
+ * page and shop to payment stays one journey. Only on the real domain: the
+ * Vercel demo and localhost never count as visitors.
+ *
+ * Until 23 Dec 2026 gtag.js loaded for everybody with Consent Mode on "denied",
+ * which still sent every visitor's address and page to Google.
+ */
+function startGoogle(statistics: boolean, marketing: boolean): void {
+  if (!PROD_HOSTNAMES.includes(window.location.hostname) || /\/vakhandel\//.test(window.location.pathname)) return;
+  if (!statistics && !marketing) return;
+
+  if (!window.gtag) {
+    window.dataLayer = window.dataLayer || [];
+    // gtag only reads its own `arguments` object; a plain array is ignored.
+    window.gtag = function gtag() {
+      // eslint-disable-next-line prefer-rest-params
+      window.dataLayer!.push(arguments);
+    };
+    window.gtag('consent', 'default', {
+      analytics_storage: statistics ? 'granted' : 'denied',
+      ad_storage: marketing ? 'granted' : 'denied',
+      ad_user_data: marketing ? 'granted' : 'denied',
+      ad_personalization: marketing ? 'granted' : 'denied',
+      functionality_storage: 'granted', security_storage: 'granted', personalization_storage: 'denied',
+    });
+    window.gtag('set', 'ads_data_redaction', true);
+    window.gtag('js', new Date());
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${statistics ? GA4_ID : ADS_ID}`;
+    document.head.appendChild(script);
+  }
+  if (statistics && !googleStarted.statistics) window.gtag('config', GA4_ID, { content_group: 'webshop' });
+  if (marketing && !googleStarted.marketing) window.gtag('config', ADS_ID);
+  googleStarted.statistics ||= statistics;
+  googleStarted.marketing ||= marketing;
+}
+
+/** gtag for lib/track.ts, or undefined without consent. Starts the tag if a page's first event comes before the banner has run. */
+export function googleTag(): Window['gtag'] {
+  const choice = getConsentSnapshot();
+  if (choice) startGoogle(choice.statistics, choice.marketing);
+  return window.gtag;
+}
+
+/**
+ * Passes the choice on and starts any script that was held back. Safe to call
+ * repeatedly.
  */
 export function applyConsent(state: ConsentState | null): void {
   if (typeof window === 'undefined') return;
@@ -150,13 +219,8 @@ export function applyConsent(state: ConsentState | null): void {
   const marketing = state?.marketing ?? false;
 
   window.dataLayer = window.dataLayer || [];
-  // gtag only reads its own `arguments` object; a plain array was ignored, so "Accepteren" never reached GA4.
-  function gtag(..._args: unknown[]) {
-    // eslint-disable-next-line prefer-rest-params
-    window.dataLayer!.push(arguments);
-  }
-
-  gtag('consent', 'update', {
+  startGoogle(statistics, marketing);
+  window.gtag?.('consent', 'update', {
     analytics_storage: statistics ? 'granted' : 'denied',
     ad_storage: marketing ? 'granted' : 'denied',
     ad_user_data: marketing ? 'granted' : 'denied',

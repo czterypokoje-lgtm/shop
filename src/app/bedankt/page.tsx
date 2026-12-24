@@ -7,7 +7,7 @@ import { finalizeOrder } from '@/lib/orderFinalize';
 import { getShopProductBySlug } from '@/lib/shopCatalog';
 import { SITE_CONFIG, WHATSAPP_URL } from '@/config/site.config';
 import { formatPrice } from '@/lib/catalog';
-import { SERVICE_NEEDS, type ServiceOption } from '@/lib/services';
+import { SERVICE_NEEDS, shipWait, type ServiceOption } from '@/lib/services';
 import PaidEffects from './PaidEffects';
 import TrackView from '@/components/webshop/TrackView';
 import styles from './page.module.css';
@@ -23,6 +23,7 @@ type Line = { slug?: string; sku?: string; service?: ServiceOption; title: strin
 
 const CONFIRM = 'U ontvangt een bevestiging per e-mail.';
 const SHIP = 'Wij verzenden uw bestelling binnen 2–3 werkdagen.';
+const SHIP_AFTER = 'Wij verzenden uw bestelling nadat wij de service hebben uitgevoerd.';
 
 /** What happens next, for the one service every line of the order used; generic when the lines differ or the service is unknown. */
 function nextSteps(items: Line[]): string[] {
@@ -38,9 +39,9 @@ function nextSteps(items: Line[]): string[] {
       `Wij ${service.startsWith('repair') ? 'repareren uw sleutel, ' : ''}zetten de elektronica over${SERVICE_NEEDS[service].cut ? ', frezen de baard' : ''} en sturen alles binnen twee werkdagen na ontvangst terug.`,
     ];
   }
-  if (service === 'cut_only') return [CONFIRM, 'Wij frezen de baard op de sleutelcode die u heeft doorgegeven. Uw kenteken gebruiken wij alleen om het sleutelprofiel te controleren.', SHIP];
+  if (service === 'cut_only') return [CONFIRM, 'Wij frezen de baard op de sleutelcode die u heeft doorgegeven. Uw kenteken gebruiken wij alleen om het sleutelprofiel te controleren.', SHIP_AFTER];
   if (service && SERVICE_NEEDS[service]) return [CONFIRM, SHIP, 'U heeft 14 dagen bedenktijd zolang de sleutel ongebruikt is.'];
-  return [CONFIRM, SHIP, 'Vragen over uw bestelling? Vermeld uw bestelnummer.'];
+  return [CONFIRM, shipWait(items.map((l) => l.service)) ? SHIP_AFTER : SHIP, 'Vragen over uw bestelling? Vermeld uw bestelnummer.'];
 }
 
 /**
@@ -127,7 +128,7 @@ export default async function ThankYouPage({
           <h1 className={styles.title}>Bedankt, uw betaling is ontvangen</h1>
           <p className={styles.number}>{order.order_number}</p>
           <p className={styles.text}>
-            U ontvangt een bevestiging per e-mail. Wij verzenden binnen 2 - 3 werkdagen.
+            U ontvangt een bevestiging per e-mail.
           </p>
           <ul className={styles.lines}>
             {order.items.map((l, i) => (

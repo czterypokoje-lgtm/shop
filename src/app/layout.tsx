@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { withBase } from '@/lib/base';
 import './globals.css';
 import Script from 'next/script';
+import { IBM_Plex_Serif } from 'next/font/google';
 import { ContactClicks } from '@/components/webshop/TrackView';
 import ConsentBanner from '@/components/ConsentBanner/ConsentBanner';
 import WhatsAppButton from '@/components/WhatsAppButton/WhatsAppButton';
@@ -15,6 +16,9 @@ import CouponSignup from '@/components/webshop/CouponSignup';
 import { couponReady } from '@/lib/couponCode';
 import WebshopFooter from '@/components/webshop/WebshopFooter';
 import { SITE_CONFIG, SHOP_INDEXABLE } from '@/config/site.config';
+
+// Fetched at build time and served from our own domain: no visitor's address goes to Google for a font.
+const plexSerif = IBM_Plex_Serif({ weight: ['500', '600'], subsets: ['latin', 'latin-ext'], variable: '--font-plex-serif' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.domain),
@@ -74,12 +78,9 @@ const storeSchema = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="nl">
+    <html lang="nl" className={plexSerif.variable}>
       <head>
         <meta name="theme-color" content="#0d2137" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet" />
         <script
           id="schema-store"
           type="application/ld+json"
@@ -87,40 +88,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
-        {/* Consent Mode v2 defaults: nothing is stored until the visitor accepts. */}
-        <Script id="consent-defaults">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('consent','default',{
-              ad_storage:'denied', ad_user_data:'denied', ad_personalization:'denied',
-              analytics_storage:'denied', functionality_storage:'granted',
-              security_storage:'granted', personalization_storage:'denied',
-              wait_for_update: 500
-            });
-            gtag('set','ads_data_redaction', true);
-          `}
-        </Script>
-        {/*
-          GA4 straight through gtag.js, into the same property as the service site (G-C4WR7TYCTV): one
-          journey from ad or search through service page and shop to payment. Only on the real domain —
-          the Vercel demo and localhost never count as visitors. Consent Mode above decides what is stored.
-
-          The Ads conversion ID (AW-18511036958) rides the same gtag.js load — one script, two
-          `config` calls, per Google's own multi-product setup.
-        */}
-        <Script id="ga4">
-          {`
-            if (['www.autosleutel24.nl','autosleutel24.nl'].indexOf(location.hostname) !== -1 && location.pathname.indexOf('/vakhandel/') === -1) {
-              var g = document.createElement('script'); g.async = true;
-              g.src = 'https://www.googletagmanager.com/gtag/js?id=G-C4WR7TYCTV';
-              document.head.appendChild(g);
-              gtag('js', new Date());
-              gtag('config', 'G-C4WR7TYCTV', { content_group: 'webshop' });
-              gtag('config', 'AW-18511036958');
-            }
-          `}
-        </Script>
+        {/* No Google, Microsoft, Meta or OpenAI tag here: each one is loaded by lib/consent.ts, after the visitor has agreed to it. */}
         <WebshopNavigation />
         <main className="webshop-main">{children}</main>
         {couponReady() && <CouponSignup place="band" />}

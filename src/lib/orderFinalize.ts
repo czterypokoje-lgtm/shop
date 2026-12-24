@@ -1,3 +1,5 @@
+import { readFile } from 'fs/promises';
+import path from 'path';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { sendMail, orderConfirmation, orderNotification } from '@/lib/email';
 import { notifySlackOrder } from '@/lib/slack';
@@ -155,8 +157,18 @@ export async function finalizeOrder(
   // The pdf goes along with the confirmation; without it the mail still has the download link.
   const file = invoice ? await invoiceFile(supabase, orderId).catch((err) => { console.error('Invoice pdf failed', order.order_number, err); return null; }) : null;
 
+  // The EU notice on the legal guarantee belongs in the confirmation as well (durable medium); the mail also links to it.
+  const notice = await readFile(path.join(process.cwd(), 'public/wettelijke-garantie/eu-kennisgeving-nl.pdf'))
+    .catch((err) => { console.error('Guarantee notice not attached', order.order_number, err); return null; });
+
   await Promise.allSettled([
-    sendMail({ ...orderConfirmation(payload), attachments: file ? [{ filename: file.filename, content: file.pdf }] : undefined }),
+    sendMail({
+      ...orderConfirmation(payload),
+      attachments: [
+        ...(file ? [{ filename: file.filename, content: file.pdf }] : []),
+        ...(notice ? [{ filename: 'wettelijke-garantie.pdf', content: notice }] : []),
+      ],
+    }),
     sendMail(orderNotification({ ...payload, phone: order.phone ?? null, source })),
     notifySlackOrder({ ...payload, phone: order.phone ?? null, source }),
     lead,

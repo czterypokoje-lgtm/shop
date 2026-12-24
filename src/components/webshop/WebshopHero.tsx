@@ -37,7 +37,7 @@ export default function WebshopHero({ count }: { count: number }) {
 
           <ul className="webshop-hero-facts">
             <li><strong>★ {SITE_CONFIG.rating.replace('.', ',')}</strong> op Google</li>
-            <li><strong>Vóór 17:00 besteld</strong>, vandaag verzonden</li>
+            <li><strong>Op voorraad</strong> en vóór 17:00 besteld: meestal vandaag verzonden</li>
             <li>2–3 werkdagen in huis</li>
             <li>In NL gratis vanaf {formatPrice(FREE_SHIPPING_FROM)}</li>
             <li>14 dagen bedenktijd</li>

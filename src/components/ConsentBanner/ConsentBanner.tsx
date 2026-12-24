@@ -21,9 +21,8 @@ import {
  *  - "Weigeren" and "Accepteren" are the same size and weight, which the AVG
  *    requires — refusing must be as easy as accepting.
  *
- * Nothing that stores personal data runs before a choice is made: Google tags
- * start with Consent Mode defaults of "denied" (set in layout.tsx) and Clarity
- * is not loaded at all until statistics are accepted.
+ * No outside tag loads before a choice is made, or after "Weigeren": see
+ * applyConsent in lib/consent.ts.
  */
 export default function ConsentBanner() {
   // localStorage does not exist during SSR, so the stored choice is read
@@ -40,8 +39,7 @@ export default function ConsentBanner() {
   const [statistics, setStatistics] = useState(false);
   const [marketing, setMarketing] = useState(false);
 
-  // Re-assert the stored choice on every page load: Consent Mode resets to the
-  // denied defaults on each fresh document.
+  // Every fresh document starts without any tag; the stored choice brings back the ones agreed to.
   useEffect(() => {
     if (stored) applyConsent(stored);
   }, [stored]);

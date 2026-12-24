@@ -91,6 +91,14 @@ export const SERVICE_NEEDS: Record<ServiceOption, { kenteken: boolean; oldKey: b
   mobile_tech: { kenteken: true, oldKey: false, cut: false },
 };
 
+/** What an order waits for before it can leave. null: plain articles, so the same-day promise holds. One parcel, so one service holds up everything. */
+export type ShipWait = 'technician' | 'old_key' | 'work' | null;
+export function shipWait(services: (ServiceOption | undefined)[]): ShipWait {
+  if (services.includes('mobile_tech')) return 'technician';
+  if (services.some((s) => s && SERVICE_NEEDS[s]?.oldKey)) return 'old_key';
+  return services.some((s) => s && s !== 'product_only') ? 'work' : null;
+}
+
 export const SERVICE_OPTIONS: ServiceOption[] = [
   'product_only',
   'cut_only',

@@ -1,6 +1,6 @@
 import { SITE_CONFIG } from '@/config/site.config';
 import { readCompany } from '@/lib/company';
-import { SERVICE_LABEL, SERVICE_NEEDS, type ServiceOption } from '@/lib/services';
+import { SERVICE_LABEL, SERVICE_NEEDS, shipWait, type ServiceOption } from '@/lib/services';
 import { renderEmail } from '@/lib/mailHtml';
 
 /**
@@ -119,6 +119,10 @@ const lineMeta = (i: OrderLine) =>
   [i.service && i.service !== 'product_only' ? SERVICE_LABEL[i.service] : null, i.coupon ? `kortingscode −${euro(i.coupon)}` : null].filter(Boolean).join(', ') || null;
 const serviceNote = (i: OrderLine) => (lineMeta(i) ? ` (${lineMeta(i)})` : '');
 
+/** No number of days when we still have to cut a key first. */
+const deliveryLine = (items: OrderLine[]) =>
+  shipWait(items.map((i) => i.service)) ? 'Wij verzenden uw bestelling nadat wij de service hebben uitgevoerd.' : 'Uw bestelling is binnen 2 tot 3 werkdagen bij u.';
+
 const oldKeyExpected = (items: OrderLine[]) =>
   items.some((i) => i.service && SERVICE_NEEDS[i.service].oldKey);
 
@@ -190,12 +194,14 @@ ${
       : null,
     oldKeyExpected(order.items) ? oldKeyInstructions(order.order_number) : null,
     !order.needs_technician && !oldKeyExpected(order.items)
-      ? 'Uw bestelling is binnen 2 tot 3 werkdagen bij u. U ontvangt een bericht zodra het pakket onderweg is.'
+      ? `${deliveryLine(order.items)} U ontvangt een bericht zodra het pakket onderweg is.`
       : null,
   ].filter(Boolean).join('\n\n')
 }
 
 Bedenktijd: u mag de bestelling binnen 14 dagen na ontvangst retourneren, zolang het artikel ongebruikt is. Uit de verpakking halen en bekijken mag. Sleutels die wij op uw verzoek hebben gefreesd of ingeleerd zijn op maat gemaakt en vallen daarbuiten. Is een sleutel ingeleerd (of is dat geprobeerd), gefreesd, geopend of is er elektronica in overgezet, dan is hij niet meer te verkopen en krijgt u bij retour niets terug. De volledige regeling staat op ${SITE_CONFIG.domain}/verzending-en-retour#retour. Herroepen kan online via ${SITE_CONFIG.domain}/herroepen, met het formulier hieronder, of met een gewone e-mail.
+
+Wettelijke garantie: de officiële Europese kennisgeving over uw recht op wettelijke garantie staat op ${SITE_CONFIG.domain}/wettelijke-garantie.
 
 Vragen? Bel ${SITE_CONFIG.phone} of antwoord op deze e-mail.
 
@@ -232,12 +238,13 @@ Datum:`;
     note: [
       order.needs_technician ? 'Monteurbezoek: wij bellen u binnen één werkdag om een tijd af te spreken. Houd uw kenteken en een legitimatiebewijs bij de hand.' : null,
       oldKeyExpected(order.items) ? oldKeyInstructions(order.order_number) : null,
-      !order.needs_technician && !oldKeyExpected(order.items) ? 'Uw bestelling is binnen 2 tot 3 werkdagen bij u. U ontvangt een bericht met track & trace zodra het pakket onderweg is.' : null,
+      !order.needs_technician && !oldKeyExpected(order.items) ? `${deliveryLine(order.items)} U ontvangt een bericht met track & trace zodra het pakket onderweg is.` : null,
       `Bezorgadres: ${company ? `${company.name}, t.a.v. ` : ''}${order.name}, ${order.street}, ${order.postcode} ${order.city}`,
     ].filter(Boolean).join('\n\n'),
     after: [
       ...(order.invoiceUrl ? [`Uw factuur downloaden (pdf): ${order.invoiceUrl}`] : []),
       `Bedenktijd: u mag de bestelling binnen 14 dagen na ontvangst retourneren, zolang het artikel ongebruikt is. Sleutels die wij op uw verzoek hebben gefreesd of ingeleerd zijn op maat gemaakt en vallen daarbuiten. Herroepen kan via ${SITE_CONFIG.domain}/herroepen; de volledige regeling staat op ${SITE_CONFIG.domain}/verzending-en-retour#retour.`,
+      `Uw recht op wettelijke garantie: ${SITE_CONFIG.domain}/wettelijke-garantie`,
     ],
   });
 

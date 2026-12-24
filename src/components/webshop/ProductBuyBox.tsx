@@ -16,6 +16,7 @@ import {
 import Link from 'next/link';
 import { SECOND_KEY_PERCENT, offersSecondKey, secondKeyDiscount, secondNoun } from '@/lib/services';
 import { SITE_CONFIG, WHATSAPP_URL } from '@/config/site.config';
+import GuaranteeNotice from './GuaranteeNotice';
 import styles from './ProductBuyBox.module.css';
 
 /**
@@ -97,7 +98,7 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
           {inStock ? <polyline points="20 6 9 17 4 12" /> : <><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></>}
         </svg>
-        <DeliveryPromise inStock={inStock} />
+        <span><DeliveryPromise inStock={inStock} services={options.length > 0} /></span>
       </div>
 
       <hr className={styles.rule} />
@@ -219,6 +220,7 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
             ))}
           </ul>
           <Link href="/verzending-en-retour#retour" className={styles.policyLink}>Verzending, retour en garantie</Link>
+          <div><GuaranteeNotice /></div>
         </div>
       </div>
 

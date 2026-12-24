@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { SITE_CONFIG } from '@/config/site.config';
 import { SHIPPING_COST, FREE_SHIPPING_FROM, SHIPPING_COST_BE, FREE_SHIPPING_FROM_BE, formatPrice } from '@/lib/catalog';
 import { SERVICE_SURCHARGE } from '@/lib/services';
+import { CUTOFF_HOUR, DELIVERY_WORDS } from '@/lib/delivery';
 import VideoShelf from '@/components/webshop/ExplainerVideo';
 
 /**
@@ -59,9 +60,16 @@ export default function ShippingReturnsPage() {
             Gratis verzending binnen Nederland vanaf <strong>{formatPrice(FREE_SHIPPING_FROM)}</strong>.
           </li>
           <li>
-            Levertijd: <strong>2 tot 3 werkdagen</strong>. Onze onderdelen komen van onze
-            leverancier in Duitsland; is een artikel daar niet op voorraad, dan laten wij
-            u dat dezelfde werkdag weten.
+            Artikelen op voorraad, zonder service: op een werkdag vóór {CUTOFF_HOUR}:00 besteld, meestal
+            dezelfde dag verzonden. Levertijd: <strong>{DELIVERY_WORDS}</strong>.
+          </li>
+          <li>
+            Met een service (frezen, elektronica overzetten of reparatie): wij verzenden nadat wij
+            de service hebben uitgevoerd. Dat kan later zijn dan de dag van uw bestelling.
+          </li>
+          <li>
+            Is een artikel niet op voorraad en moet het van onze leverancier in Duitsland komen, dan
+            verzenden wij later. Wij laten u dat dezelfde werkdag weten.
           </li>
           <li>
             Verzending naar België: <strong>{formatPrice(SHIPPING_COST_BE)}</strong> per bestelling, gratis vanaf{' '}
@@ -156,14 +164,9 @@ export default function ShippingReturnsPage() {
         </ol>
         <p style={p}>
           U kunt hiervoor het{' '}
-          <a
-            href="https://www.consuwijzer.nl/thema/modelformulier-voor-herroeping"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ color: 'var(--shop-accent)' }}
-          >
+          <Link href="/modelformulier-herroeping" style={{ color: 'var(--shop-accent)' }}>
             modelformulier voor herroeping
-          </a>{' '}
+          </Link>{' '}
           gebruiken, maar dat hoeft niet: een e-mail waarin u aangeeft de koop te ontbinden is
           genoeg.
         </p>
@@ -173,7 +176,8 @@ export default function ShippingReturnsPage() {
           Op alle elektronica geven wij <strong>12 maanden garantie</strong>. Werkt een sleutel,
           printplaat of transponder binnen die periode niet meer door een gebrek in het product,
           dan vervangen wij hem kosteloos. Uw wettelijke rechten (conformiteit, BW 7:17) blijven
-          daarnaast onverkort gelden — die vervallen niet na een jaar.
+          daarnaast onverkort gelden — die vervallen niet na een jaar. Zie{' '}
+          <Link href="/wettelijke-garantie" style={{ color: 'var(--shop-accent)' }}>uw recht op wettelijke garantie</Link>.
         </p>
         <p style={p}>
           Niet onder garantie vallen: batterijen, schade door vallen of vocht, sleutels die door

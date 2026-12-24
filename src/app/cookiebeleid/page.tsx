@@ -30,6 +30,8 @@ const CATEGORIES = [
       ['as24:auto (opslag in uw browser)', 'Autosleutel24', 'Onthoudt de auto en het kenteken die u invult, zodat u ze niet twee keer hoeft in te vullen', 'Tot u het tabblad sluit'],
       ['vak_session', 'Autosleutel24', 'Houdt u ingelogd met uw vakhandelaccount en toont uw prijzen; alleen als u inlogt', '30 dagen'],
       ['as24:welkom (opslag in uw browser)', 'Autosleutel24', 'Onthoudt dat u de welkomstkorting al heeft gezien, zodat die melding niet terugkomt', 'Tot u uw browsergegevens wist'],
+      ['as24_cart_v1, wishlist, as24-coupon (opslag in uw browser)', 'Autosleutel24', 'Onthoudt uw winkelmand, uw bewaarde artikelen en het e-mailadres waarop u een kortingscode aanvroeg', 'Tot u uw browsergegevens wist'],
+      ['as24-chat-v2, as24_review_buyer (opslag in uw browser)', 'Autosleutel24', 'Houdt uw chatgesprek vast en, tijdens het betalen, uw e-mailadres en land', 'Tot u het tabblad sluit'],
     ],
   },
   {
@@ -42,6 +44,7 @@ const CATEGORIES = [
       ['_clck', 'Microsoft Clarity', 'Koppelt sessies aan één bezoeker', '1 jaar'],
       ['_clsk', 'Microsoft Clarity', 'Bundelt paginaweergaven in één sessie', '1 dag'],
       ['CLID', 'Microsoft Clarity', 'Identificeert het apparaat', '1 jaar'],
+      ['as24_first_touch (opslag in uw browser)', 'Autosleutel24', 'Onthoudt via welke pagina of advertentie u binnenkwam; ook bij toestemming voor marketing', 'Tot u het tabblad sluit'],
     ],
   },
   {
@@ -54,6 +57,7 @@ const CATEGORIES = [
       ['IDE, test_cookie', 'Google DoubleClick', 'Advertentiemeting en -targeting', 'max. 1 jaar'],
       ['_uetsid, _uetvid, MUID', 'Microsoft Advertising (Bing)', 'Meet conversies uit advertenties', 'max. 13 maanden'],
       ['NID, __Secure-*', 'Google Klantenreviews', 'Vraagt na uw betaling of Google u na levering een korte enquête mag mailen; Google krijgt daarvoor uw e-mailadres, bestelnummer, land en verwachte leverdatum', 'max. 13 maanden'],
+      ['__oppref, __oppcref', 'OpenAI Ads', 'Meet conversies uit advertenties van OpenAI', '30 dagen'],
       ['_fbp, _fbc', 'Meta (Facebook en Instagram)', 'Meet conversies uit advertenties op Facebook en Instagram', '90 dagen'],
     ],
   },
@@ -156,7 +160,7 @@ export default function CookiePage() {
             Doorgifte en vragen
           </h2>
           <p style={{ lineHeight: 1.7, fontSize: '0.95rem' }}>
-            Google en Microsoft kunnen gegevens verwerken buiten de Europese
+            Google, Microsoft, Meta en OpenAI kunnen gegevens verwerken buiten de Europese
             Economische Ruimte. Meer over hoe wij met persoonsgegevens omgaan
             leest u in ons <Link href="/privacybeleid">privacybeleid</Link>.
             Vragen? Mail naar {SITE_CONFIG.email}. U kunt ook een klacht

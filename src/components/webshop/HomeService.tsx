@@ -1,3 +1,4 @@
+import { CUTOFF_TERMS, CUTOFF_TEXT } from '@/lib/delivery';
 import Link from 'next/link';
 import { formatPrice, FREE_SHIPPING_FROM } from '@/lib/money';
 import { withBase } from '@/lib/base';
@@ -28,8 +29,8 @@ const WHY: { img: string; alt: string; title: string; text: string; cta: string;
   {
     img: '/images/brand/bestelling-inpakken.webp',
     alt: 'Een bestelling met een autosleutel wordt ingepakt',
-    title: 'Vóór 17:00 besteld, vandaag verzonden',
-    text: `In 2–3 werkdagen in huis. Gratis verzending in Nederland vanaf ${formatPrice(FREE_SHIPPING_FROM)} en 14 dagen bedenktijd.`,
+    title: CUTOFF_TEXT,
+    text: `${CUTOFF_TERMS}. In 2–3 werkdagen in huis. Gratis verzending in Nederland vanaf ${formatPrice(FREE_SHIPPING_FROM)} en 14 dagen bedenktijd.`,
     cta: 'Verzending en retour',
     href: '/verzending-en-retour',
   },

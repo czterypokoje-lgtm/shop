@@ -71,7 +71,8 @@ export default function ProductCard({
   const amount = price ?? NaN;
   const reference = oldPrice ?? NaN;
 
-  // A struck-through price is a claim that this was once the price.
+  // A struck-through price is a claim that this was once the price: only our own lowest
+  // price of the last 30 days (price_history) may come in here, never shelfPrice().
   const hasReference =
     Number.isFinite(reference) && Number.isFinite(amount) && reference > amount;
 

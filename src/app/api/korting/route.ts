@@ -18,10 +18,11 @@ const EMAIL = /^[^\s@<>,;:"'()[\]\\]+@[a-z0-9.-]+\.[a-z]{2,}$/;
 const fail = (status: number, error: string) => NextResponse.json({ error }, { status });
 
 /**
- * "€5 korting": stores the address with the proof of consent and mails the code.
+ * "€5 korting": stores the address and mails the code. Ticking the box for tips
+ * and offers is optional; only then is consent stored, with its proof, and only
+ * then does anything follow the code.
  *
- * The permission is the reason the code exists, so it is stored first; without
- * it nothing is sent. The code is never in the answer: anybody can type an
+ * The address is stored first; if that fails nothing is sent. The code is never in the answer: anybody can type an
  * address, only its owner can read the mail. And the answer is the same for a
  * known, an unknown and an unsubscribed address, so nobody can use this to find
  * out who our customers are.
@@ -49,21 +50,25 @@ export async function POST(request: Request) {
   const { data: off } = await db.from('marketing_suppressions').select('email').in('email', [email, couponEmail(email)]).limit(1).maybeSingle();
   if (off) return NextResponse.json({ ok: true });
 
-  const consent = { ...consentColumns(true, ip === 'unknown' ? null : ip), consent_text_version: COUPON_CONSENT_VERSION };
+  const given = consentColumns(body.marketing, ip === 'unknown' ? null : ip);
+  const consent = given && { ...given, consent_text_version: COUPON_CONSENT_VERSION };
   const known = await db.from('leads').select('id, consent_marketing').eq('source', COUPON_SOURCE).eq('email', email).limit(1).maybeSingle();
-  // Permission given earlier keeps its own date and address: that is the proof.
-  const stored = known.data?.consent_marketing ? { data: known.data, error: null } : known.data
+  // Permission given earlier keeps its own date and address: that is the proof. Without a tick nothing about it changes.
+  const stored = known.data && consent && !known.data.consent_marketing
     ? await db.from('leads').update(consent).eq('id', known.data.id).select('id').single()
+    : known.data ? { data: known.data, error: null }
     // 'contacted': the code has been mailed and there is nobody to call back.
-    : await db.from('leads').insert([{ brand: 'Webshop', service: 'Kortingscode', email, source: COUPON_SOURCE, status: 'contacted', ...consent }]).select('id').single();
+    : await db.from('leads').insert([{ brand: 'Webshop', service: 'Kortingscode', email, source: COUPON_SOURCE, status: 'contacted', ...(consent ?? {}) }]).select('id').single();
   if (known.error || stored.error || !stored.data) {
-    console.error('Coupon consent not stored', known.error?.code ?? stored.error?.code);
+    console.error('Coupon request not stored', known.error?.code ?? stored.error?.code);
     return fail(503, sorry);
   }
 
+  // Without permission this one mail is all there is, so it has nothing to unsubscribe from.
+  const mayMail = Boolean(consent || known.data?.consent_marketing);
   const ref: Ref = { kind: 'l', id: stored.data.id };
-  const token = unsubscribeToken(unsubscribeSecret(), ref, email);
+  const token = mayMail ? unsubscribeToken(unsubscribeSecret(), ref, email) : null;
   const unsubscribeUrl = token ? `${SITE_CONFIG.domain}/afmelden/${formatRef(ref)}/${token}` : null;
-  const mailed = await sendMail({ to: email, ...couponMail(code, unsubscribeUrl), headers: unsubscribeUrl ? unsubscribeHeaders(unsubscribeUrl) : undefined });
+  const mailed = await sendMail({ to: email, ...couponMail(code, unsubscribeUrl, { campaign: 'coupon', mayMail }), headers: unsubscribeUrl ? unsubscribeHeaders(unsubscribeUrl) : undefined });
   return mailed ? NextResponse.json({ ok: true }) : fail(503, sorry);
 }

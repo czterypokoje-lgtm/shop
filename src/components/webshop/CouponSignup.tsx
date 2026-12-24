@@ -14,7 +14,7 @@ export const NOT_ON = /^\/(afrekenen|bedankt|bestelling|afmelden|review|herroepe
 /**
  * "€5 korting" for an e-mail address. A block in the page, and once in the welcome card (WelcomePrompt).
  * The code comes by mail only. The address stays in this browser, so the checkout
- * can fill it in. What the visitor agrees to stands below the button.
+ * can fill it in. Mailing more than the code needs the box below the button, which starts unticked.
  */
 export default function CouponSignup({ place = 'product' }: { place?: 'product' | 'band' | 'popup' }) {
   const id = useId();
@@ -35,7 +35,7 @@ export default function CouponSignup({ place = 'product' }: { place?: 'product' 
       const res = await fetch(withBase('/api/korting'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, company: fd.get('company') }),
+        body: JSON.stringify({ email, company: fd.get('company'), marketing: fd.get('marketing') === 'yes' }),
       });
       const json = await res.json();
       if (!res.ok) { setError(json.error ?? 'Het lukt nu niet. Probeer het later opnieuw.'); return; }
@@ -72,7 +72,12 @@ export default function CouponSignup({ place = 'product' }: { place?: 'product' 
             {/* Honeypot: hidden from people, tempting to bots. */}
             <input type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" className={styles.honeypot} />
             {error && <p role="alert" className={styles.error}>{error}</p>}
-            <p className={styles.consent}>{COUPON_CONSENT_TEXT} <Link href="/privacybeleid">Privacybeleid</Link></p>
+            {/* Never pre-tick this, and never make the code depend on it (Telecommunicatiewet 11.7). */}
+            <label className={`${styles.consent} ${styles.optIn}`}>
+              <input type="checkbox" name="marketing" value="yes" />
+              <span>{COUPON_CONSENT_TEXT}</span>
+            </label>
+            <p className={styles.consent}>Wij gebruiken uw adres om de code te sturen. <Link href="/privacybeleid">Privacybeleid</Link></p>
           </form>
         )}
       </div>

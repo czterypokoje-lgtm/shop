@@ -1,3 +1,4 @@
+import { CUTOFF_TERMS, CUTOFF_TEXT } from '@/lib/delivery';
 import { withBase } from '@/lib/base';
 import React from 'react';
 import Link from 'next/link';
@@ -14,7 +15,7 @@ type Products = Awaited<ReturnType<typeof getShopProducts>>;
 
 /* Every promise here is one the shop already makes elsewhere: 2-3 days, Mollie's methods, BW 6:230o. */
 const TRUST = [
-  { icon: 'truck', title: 'Vóór 17:00 besteld, vandaag verzonden', text: `2–3 werkdagen in huis · gratis in NL vanaf ${formatPrice(FREE_SHIPPING_FROM)}` },
+  { icon: 'truck', title: CUTOFF_TEXT, text: `${CUTOFF_TERMS} · 2–3 werkdagen in huis · gratis in NL vanaf ${formatPrice(FREE_SHIPPING_FROM)}` },
   { icon: 'chat', title: 'Hulp via WhatsApp', text: 'Twijfelt u welke sleutel past? Stuur een foto.' },
   { icon: 'lock', title: 'Veilig betalen', text: 'iDEAL, Bancontact of creditcard' },
   { icon: 'return', title: '14 dagen bedenktijd', text: 'Ongebruikt retour, geld terug' },

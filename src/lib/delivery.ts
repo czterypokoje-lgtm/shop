@@ -4,13 +4,17 @@
  *
  * Owner's decision (18 Dec 2026): ordered before 17:00 on a working day =
  * shipped the same day; delivered in 2–3 working days.
+ * Owner's addition (Dec 2026): an order with a service (cutting, transfer,
+ * repair, technician) may leave later, so it gets no date: see shipWait() in services.ts.
  */
 export const CUTOFF_HOUR = 17;
 export const DELIVERY_MIN = 2;
 export const DELIVERY_MAX = 3;
 export const DELIVERY_TEXT = `${DELIVERY_MIN}–${DELIVERY_MAX} werkdagen`;
 export const DELIVERY_WORDS = `${DELIVERY_MIN} tot ${DELIVERY_MAX} werkdagen`;
-export const CUTOFF_TEXT = `Vóór ${CUTOFF_HOUR}:00 besteld, vandaag verzonden`;
+export const CUTOFF_TEXT = `Op voorraad en vóór ${CUTOFF_HOUR}:00 besteld: meestal vandaag verzonden`;
+/** Goes with CUTOFF_TEXT wherever there is room for a second line. */
+export const CUTOFF_TERMS = 'Op werkdagen, bij artikelen zonder service';
 
 // ponytail: fixed list, add the next year's dates before 2028.
 const HOLIDAYS = new Set([

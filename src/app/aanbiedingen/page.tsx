@@ -11,23 +11,20 @@ import { getShopProducts } from '@/lib/shopCatalog';
  * The webshop menu has linked here since it was written; the route did not
  * exist, so "Aanbiedingen" was a 404 in the main navigation.
  *
- * What counts as an offer is a real, checkable fact and nothing else: the
- * office set a manual price in the CRM that is below what the margin rule
- * would have asked. That difference is a discount someone actually decided on,
- * and it is the only figure that may be shown struck through — an invented
- * "van/voor" price is a misleidende handelspraktijk (BW 6:193c), which is why
- * the `price * 1.4` reference prices came off the cards.
- *
- * With no such prices set, the page says so rather than filling itself with
- * ordinary products under an offers heading.
+ * Listed here: articles whose price the office set by hand below what the margin
+ * rule would have asked. That rule only picks the articles. Its outcome was never
+ * charged to anyone, so it is not a former price and is not shown: a crossed-out
+ * price or "afgeprijsd" needs our own lowest price of the 30 days before
+ * (Besluit prijsaanduiding producten; owner's decision, December 2026: hide it).
+ * price_history (supabase/0085) collects those prices.
  */
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: { absolute: 'Aanbiedingen — afgeprijsde autosleutels | Autosleutel24' },
+  title: { absolute: 'Aanbiedingen — autosleutels en onderdelen | Autosleutel24' },
   description:
-    'Autosleutels, behuizingen en printplaten die op dit moment onder onze normale prijs staan.',
+    'Een selectie autosleutels, behuizingen en printplaten uit onze webshop. Alle prijzen incl. btw.',
 };
 
 export default async function OffersPage() {
@@ -56,8 +53,8 @@ export default async function OffersPage() {
           <h1 style={{ fontSize: '2rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>Aanbiedingen</h1>
           <p style={{ color: '#475569', marginTop: '0.5rem', maxWidth: '62ch', lineHeight: 1.6 }}>
             {offers.length > 0
-              ? `${offers.length} ${offers.length === 1 ? 'artikel staat' : 'artikelen staan'} op dit moment onder onze normale prijs.`
-              : 'Op dit moment staat er niets afgeprijsd.'}
+              ? `Een selectie van ${offers.length} ${offers.length === 1 ? 'artikel' : 'artikelen'} uit onze webshop. Alle prijzen zijn inclusief btw.`
+              : 'Op dit moment staan hier geen artikelen.'}
           </p>
         </div>
       </div>
@@ -69,15 +66,14 @@ export default async function OffersPage() {
               Er lopen nu geen acties.
             </p>
             <p style={{ color: '#475569', marginTop: '0.75rem', lineHeight: 1.6 }}>
-              Wij zetten hier alleen artikelen neer die daadwerkelijk onder onze normale prijs
-              staan. Bekijk in de tussentijd de{' '}
+              Bekijk in de tussentijd de{' '}
               <Link href="/catalogus" style={{ color: 'var(--shop-accent)' }}>volledige catalogus</Link>,
               of geef uw kenteken door — dan zoeken wij de juiste sleutel voor u op.
             </p>
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            {offers.map(({ product, normal }) => (
+            {offers.map(({ product }) => (
               <ProductCardList
                 key={product.slug}
                 slug={product.slug}
@@ -89,9 +85,6 @@ export default async function OffersPage() {
                 category={product.category ?? 'Onderdeel'}
                 categorySlug={product.category} stock={product.stockQuantity}
                 price={product.price}
-                // The price this article stands at outside the action — a real
-                // figure from the margin rule, not a decorated one.
-                oldPrice={normal}
                 img={product.image || withBase('/images/product-placeholder.svg')}
               />
             ))}

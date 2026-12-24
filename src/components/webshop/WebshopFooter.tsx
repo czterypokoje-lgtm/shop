@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { CARRIERS, LOGOS } from '@/components/webshop/PaymentMethods';
+import { GUARANTEE_LABEL } from '@/components/webshop/GuaranteeNotice';
 import ConsentPreferencesButton from '@/components/ConsentBanner/ConsentPreferencesButton';
 import { SITE_CONFIG, WHATSAPP_URL } from '@/config/site.config';
 import { PAYMENT_METHODS } from '@/lib/payments';
@@ -38,6 +39,7 @@ const SERVICE: [string, string][] = [
   ['/bestelling-volgen', 'Bestelling volgen'],
   ['/verzending-en-retour#retour', 'Retourneren (14 dagen)'],
   ['/herroepen', 'Overeenkomst herroepen'],
+  ['/wettelijke-garantie', GUARANTEE_LABEL],
   ['/zakelijk-bestellen', 'Zakelijk bestellen'],
   ['/offerte', 'Prijsaanvraag'],
   ['/contact', 'Contact'],
@@ -144,8 +146,8 @@ export default function WebshopFooter() {
 
         <div className={styles.legal}>
           <p>
-            Deze webshop wordt geëxploiteerd door {SITE_CONFIG.fullName}, {SITE_CONFIG.address.street}, {SITE_CONFIG.address.postal} {SITE_CONFIG.address.city} (KvK {SITE_CONFIG.kvk}
-            {SITE_CONFIG.btw ? ` · btw ${SITE_CONFIG.btw}` : ''}). De mobiele sleutelservice is van Autosleutel24 (KvK 42123555).
+            Verkoper in deze webshop: {SITE_CONFIG.fullName}, {SITE_CONFIG.address.street}, {SITE_CONFIG.address.postal} {SITE_CONFIG.address.city} (KvK {SITE_CONFIG.kvk}
+            {SITE_CONFIG.btw ? ` · btw ${SITE_CONFIG.btw}` : ''}).
           </p>
           <p>Alle prijzen incl. btw · <a href={SITE_CONFIG.social.facebook} target="_blank" rel="noopener noreferrer">Facebook</a> · <a href={SITE_CONFIG.social.instagram} target="_blank" rel="noopener noreferrer">Instagram</a></p>
         </div>

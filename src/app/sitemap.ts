@@ -11,7 +11,7 @@ import { MAKE_CATEGORIES, makePages } from '@/lib/makeCategory';
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = SITE_CONFIG.domain;
   const pages = ['', '/catalogus', '/merken', '/aanbiedingen', '/reparatie', '/contact', '/verzending-en-retour', '/advies', '/veelgestelde-vragen', '/bestellen', '/betaalmethoden', '/over-ons', '/zakelijk-bestellen',
-    '/algemene-voorwaarden', '/privacybeleid', '/cookiebeleid'];
+    '/algemene-voorwaarden', '/privacybeleid', '/cookiebeleid', '/wettelijke-garantie', '/modelformulier-herroeping'];
   // Only what a car owner buys; workshop stock is for sale but not advertised.
   const products = (await getShopProducts()).filter(isConsumerProduct);
   const categories = [...new Set(products.map((p) => p.category).filter(Boolean))] as string[];

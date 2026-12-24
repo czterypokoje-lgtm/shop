@@ -5,7 +5,8 @@
 
 export const SITE_CONFIG = {
   name: 'Autosleutel24',
-  fullName: 'CarKey24', // legal entity for Mollie verification; switch back to Autosleutel24 after
+  /** The webshop's seller of record (KvK 42155437, confirmed by the owner 23 Dec 2026). Belongs with kvk, btw and address below: change them together or not at all. */
+  fullName: 'CarKey24',
   tagline: 'Mobiele Sleutelprogrammering — Alle Merken',
   // The shop runs on its own domain; set NEXT_PUBLIC_SITE_URL once it is chosen.
   /** Scheme + host only, for absolute links to files that already carry the base path (photos). */

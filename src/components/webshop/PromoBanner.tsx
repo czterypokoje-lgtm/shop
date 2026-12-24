@@ -12,11 +12,11 @@ import { getShopProducts } from '@/lib/shopCatalog';
  * placehold.co images and all linking back to /webshop. Six products that do
  * not exist, each carrying a price-drop claim.
  *
- * An article is on offer here on the same rule as /webshop/aanbiedingen: the
- * office set a price below what the margin rule asks, and the difference is
- * real. With nothing discounted the block does not render — an offers section
- * with no offers in it is the thing that produced the fake tiles in the first
- * place.
+ * Same articles as /webshop/aanbiedingen: the office set a price below what the
+ * margin rule asks. That rule only picks them; it is not a price we ever charged,
+ * so no percentage and no crossed-out price. With no such article the block does
+ * not render — an offers section with no offers in it is the thing that produced
+ * the fake tiles in the first place.
  */
 export default async function PromoBanner() {
   const products = await getShopProducts('public');
@@ -28,7 +28,7 @@ export default async function PromoBanner() {
         product.priceIsManual && product.price != null && normal != null && product.price < normal
           ? (normal - product.price) / normal
           : 0;
-      return { product, normal, discount };
+      return { product, discount };
     })
     .filter((o) => o.discount > 0)
     .sort((a, b) => b.discount - a.discount)
@@ -51,7 +51,7 @@ export default async function PromoBanner() {
           gap: '1rem',
         }}
       >
-        {offers.map(({ product, normal, discount }) => (
+        {offers.map(({ product }) => (
           <Link
             href={`/product/${product.urlSlug}`}
             key={product.slug}
@@ -61,16 +61,6 @@ export default async function PromoBanner() {
               textDecoration: 'none', border: '1px solid #e2e8f0',
             }}
           >
-            <div
-              style={{
-                background: '#dcfce7', color: '#166534', fontSize: '0.7rem', fontWeight: 700,
-                padding: '0.2rem 0.5rem', borderRadius: 4, alignSelf: 'flex-start',
-                marginBottom: '0.5rem',
-              }}
-            >
-              −{Math.round(discount * 100)}%
-            </div>
-
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={product.image ?? withBase('/images/product-placeholder.svg')}
@@ -82,12 +72,7 @@ export default async function PromoBanner() {
               {product.titleNl}
             </div>
 
-            <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'baseline', marginTop: '0.5rem' }}>
-              <span style={{ fontWeight: 700, color: '#0f172a' }}>{formatPrice(product.price)}</span>
-              <span style={{ fontSize: '0.8rem', color: '#94a3b8', textDecoration: 'line-through' }}>
-                {formatPrice(normal)}
-              </span>
-            </div>
+            <div style={{ fontWeight: 700, color: '#0f172a', marginTop: '0.5rem' }}>{formatPrice(product.price)}</div>
           </Link>
         ))}
       </div>

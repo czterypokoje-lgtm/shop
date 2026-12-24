@@ -2347,7 +2347,7 @@ summary:focus-visible,
  * Restricted to headings on purpose: serif body copy at 15px would hurt
  * scanning on a parts catalogue.
  */
-:root { --font-display: 'IBM Plex Serif', Georgia, 'Times New Roman', serif; }
+:root { --font-display: var(--font-plex-serif), Georgia, 'Times New Roman', serif; }
 
 h1, h2,
 .shop-section-title,
