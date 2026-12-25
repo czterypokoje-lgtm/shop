@@ -169,13 +169,23 @@ export default function CheckoutForm({
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    // A code that is filled in but not taken off would be paid for by somebody who thinks he has it.
+    /*
+     * A code that is filled in but not taken off would be paid for by somebody
+     * who thinks he has it, so that stops the order: but only when the code
+     * could have applied. Below the minimum it cannot, the note under the field
+     * says so in as many words and the total on screen is the full price. That
+     * case used to stop the order as well, and the only way on was to empty the
+     * field: with an average basket well under the minimum, most people who
+     * came with the welcome code hit that wall on the last step.
+     */
     if (code.trim() && !couponOn && !before.trade) {
-      failed('coupon_not_applied');
-      setError(enough
-        ? 'Uw kortingscode is nog niet toegepast. Klik op "Toepassen" of maak het veld leeg.'
-        : `Uw kortingscode geldt bij een bestelling vanaf ${formatPrice(couponFrom(code))}. Maak het veld leeg om zonder korting te bestellen.`);
-      return;
+      if (enough) {
+        failed('coupon_not_applied');
+        setError('Uw kortingscode is nog niet toegepast. Klik op "Toepassen" of maak het veld leeg.');
+        return;
+      }
+      // Not an error any more, but worth counting: how many orders come in below the minimum with a code in hand.
+      track('coupon_below_minimum', { value: before.subtotalInc });
     }
     setBusy(true);
     setError(null);
@@ -404,7 +414,8 @@ export default function CheckoutForm({
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (code.trim() && enough) void applyCode(email, code); } }} />
                 <button type="button" disabled={checking || !enough || !code.trim()} onClick={() => void applyCode(email, code)}>{checking ? 'Bezig…' : 'Toepassen'}</button>
               </span>
-              {!enough && (code.trim() || sentTo) && <p className={styles.couponNote}>Geldig vanaf {formatPrice(couponFrom(code))}: nog {formatPrice(couponFrom(code) - before.subtotalInc)} te gaan.</p>}
+              {!enough && code.trim() && <p className={styles.couponNote} role="status">Uw code geldt vanaf {formatPrice(couponFrom(code))} (nog {formatPrice(couponFrom(code) - before.subtotalInc)} te gaan) en wordt bij deze bestelling niet toegepast. U kunt gewoon bestellen: u betaalt het totaal hieronder, zonder korting.</p>}
+              {!enough && !code.trim() && sentTo && <p className={styles.couponNote}>Geldig vanaf {formatPrice(couponFrom(code))}: nog {formatPrice(couponFrom(code) - before.subtotalInc)} te gaan.</p>}
               {enough && sentTo && !code && <p className={styles.couponNote}>Uw code staat in de e-mail die wij u stuurden.</p>}
               {codeError && <p role="alert" className={styles.couponError}>{codeError}</p>}
             </>
