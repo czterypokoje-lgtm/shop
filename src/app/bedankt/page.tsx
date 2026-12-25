@@ -117,6 +117,9 @@ export default async function ThankYouPage({
   const sp = await searchParams;
   const number = (Array.isArray(sp.order) ? sp.order[0] : sp.order) ?? '';
   const order = await lookup(number);
+  // Only its shape is checked here; api/meta/purchase decides whether it is the real one.
+  const mt = (Array.isArray(sp.mt) ? sp.mt[0] : sp.mt) ?? '';
+  const metaToken = /^[A-Za-z0-9_-]{32}$/.test(mt) ? mt : undefined;
   const paid = order && ['paid', 'processing', 'shipped', 'delivered'].includes(order.status);
   const failed = order && ['canceled', 'cancelled', 'expired', 'failed'].includes(order.status);
 
@@ -147,6 +150,7 @@ export default async function ThankYouPage({
           <PaidEffects
             orderNumber={order.order_number}
             value={Number(order.total_inc)}
+            metaToken={metaToken}
             // 5 working days; longer when the old key has to reach us first or a technician comes by.
             deliveryDays={order.items.some((l) => l.service === 'mobile_tech' || (l.service && SERVICE_NEEDS[l.service]?.oldKey)) ? 21 : 7}
             items={order.items.map((l) => ({

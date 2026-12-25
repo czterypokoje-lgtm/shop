@@ -1,6 +1,7 @@
 'use client';
 
-import { PROD_HOSTNAMES, googleTag } from '@/lib/consent';
+import { PROD_HOSTNAMES, googleTag, readConsent } from '@/lib/consent';
+import { withBase } from '@/lib/base';
 
 /**
  * One way to report what a visitor does: GA4 (through gtag, which only exists
@@ -96,6 +97,29 @@ export function trackAdsConversion(sendTo: string, value: number, transactionId:
   });
   // The same sale for Microsoft Advertising (Bing); without marketing consent its tag never loads.
   (window.uetq ||= []).push('event', 'purchase', { revenue_value: value, currency: 'EUR', transaction_id: transactionId });
+}
+
+/**
+ * The same sale to Meta once more, from our own server (Conversions API), for
+ * the browsers where an ad blocker stopped the pixel above. Meta counts the
+ * pair once: both carry the order number as event id.
+ *
+ * Only after marketing consent, like the pixel; the server checks the consent
+ * cookie again and builds the event from the order row, so nothing personal is
+ * sent from here. `token` is the &mt= value of Mollie's redirect: without it
+ * (an old link, a shared order number) nothing is reported.
+ */
+export function reportMetaPurchase(orderNumber: string, token: string | undefined): void {
+  if (typeof window === 'undefined' || !token) return;
+  if (debug()) { console.info('[track] meta-server purchase', orderNumber); return; }
+  if (!PROD_HOSTNAMES.includes(window.location.hostname) || !readConsent()?.marketing) return;
+  void fetch(withBase('/api/meta/purchase'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ order: orderNumber, mt: token }),
+    // Survives the visitor closing the tab right after paying.
+    keepalive: true,
+  }).catch(() => {});
 }
 
 /** Ads conversion actions "Klik op telefoon" and "Klik op WhatsApp", shared with the service site. */

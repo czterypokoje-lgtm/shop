@@ -23,6 +23,14 @@ export const reviewTokenValid = (orderId: string, token: string) => valid('revie
 /** The order's status page and its invoice: /bestelling/<orderId>/<token>[/factuur[/pdf]]. */
 export const orderToken = (orderId: string) => sign('order', orderId);
 export const orderTokenValid = (orderId: string, token: string) => valid('order', orderId, token);
+/**
+ * /bedankt?order=…&mt=<token>: Mollie sends only the paying browser back to
+ * that address. The order number alone is not proof of that (people share it),
+ * so api/meta/purchase asks for this token before it reports the order to Meta.
+ */
+export const metaPurchaseToken = (orderId: string) => sign('meta-purchase', orderId);
+export const metaPurchaseTokenValid = (orderId: string, token: string) => valid('meta-purchase', orderId, token);
+
 export const orderUrl = (orderId: string, base: string): string | null => {
   const t = orderToken(orderId);
   return t ? `${base}/bestelling/${orderId}/${t}` : null;

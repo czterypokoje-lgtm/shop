@@ -32,6 +32,7 @@ import { rateLimit, rateLimitConfigured, getClientIp, tooManyRequests } from '@/
 import { consentColumns } from '@/lib/marketing/consent';
 import { recordOrderConsent } from '@/lib/marketing/store';
 import { storeOrderSource } from '@/lib/orderSource';
+import { metaPurchaseToken } from '@/lib/reviewToken';
 
 /**
  * Creates an order and starts a Mollie payment.
@@ -408,6 +409,8 @@ export async function POST(request: Request) {
      */
     await storeOrderSource(supabase, order.id, body.attr, request.headers.get('cookie'));
 
+    const metaToken = metaPurchaseToken(order.id);
+
     const payment = await fetch(MOLLIE_API, {
       method: 'POST',
       headers: {
@@ -420,7 +423,8 @@ export async function POST(request: Request) {
         // No method list: Mollie shows whatever is switched on in the profile. Asking for one that is
         // not active (e.g. creditcard before approval) made Mollie refuse the whole payment.
         locale: 'nl_NL',
-        redirectUrl: `${base}/bedankt?order=${order.order_number}`,
+        // &mt: proof for api/meta/purchase that this browser is the one that paid (lib/reviewToken.ts). Absent without a signing secret.
+        redirectUrl: `${base}/bedankt?order=${order.order_number}${metaToken ? `&mt=${metaToken}` : ''}`,
         // Mollie refuses a webhook it cannot reach; locally the webhook is called by hand.
         ...(/localhost|127\.0\.0\.1/.test(base) ? {} : { webhookUrl: `${base}/api/checkout/webhook` }),
         metadata: {
