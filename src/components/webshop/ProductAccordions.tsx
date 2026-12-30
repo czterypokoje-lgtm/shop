@@ -1,5 +1,6 @@
 import React from 'react';
 import type { ShopProduct } from '@/lib/shopCatalog';
+import { NOT_ORIGINAL } from '@/lib/partNumbers';
 
 /**
  * The detail blocks under the fold.
@@ -73,6 +74,8 @@ export default function ProductAccordions({ product }: { product: ShopProduct })
   const titleStyle = { fontSize: '1.25rem', fontWeight: 800, margin: 0, color: 'inherit' };
 
   const specs = product.specs ?? [];
+  // The supplier's own "kein Original" line: the sentence under the description says it for every product.
+  const supplierNote = (product.supplierNote ?? []).filter((line) => !/^Geen origineel onderdeel/.test(line));
 
   return (
     <div style={{ maxWidth: 1000, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
@@ -199,6 +202,9 @@ export default function ProductAccordions({ product }: { product: ShopProduct })
             </p>
           )}
 
+          {/* On every product, whatever the description above came from. */}
+          <p style={{ color: '#1a1a1a', fontSize: '0.95rem', lineHeight: 1.7, margin: '.75rem 0 0' }}>{NOT_ORIGINAL}</p>
+
           {/*
             What the supplier writes that we could not put into Dutch without
             guessing. Shown as their own words, marked as German, rather than
@@ -206,13 +212,13 @@ export default function ProductAccordions({ product }: { product: ShopProduct })
             and rather than half-translated, which is how "Werkzeug zur De- en
             Montage" reached this site once before.
           */}
-          {(product.supplierNote?.length ?? 0) > 0 && (
+          {supplierNote.length > 0 && (
             <div style={{ marginTop: '1.5rem', paddingTop: '1.25rem', borderTop: '1px solid #e2e8f0' }}>
               <p style={{ fontSize: '0.8rem', fontWeight: 700, color: '#64748b', margin: '0 0 .5rem', textTransform: 'uppercase', letterSpacing: '.04em' }}>
                 Goed om te weten
               </p>
               <ul lang="de" style={{ margin: 0, paddingLeft: '1.1rem', color: '#475569', fontSize: '0.88rem', lineHeight: 1.6 }}>
-                {product.supplierNote!.map((line) => (
+                {supplierNote.map((line) => (
                   <li key={line}>{line}</li>
                 ))}
               </ul>

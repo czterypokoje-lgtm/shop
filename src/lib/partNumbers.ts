@@ -8,6 +8,22 @@ import type { CatalogProduct } from '@/lib/catalog';
  */
 
 /**
+ * Said on every product, in these words everywhere: on the product page, in the
+ * Google feed and in the structured data. /verzending-en-retour tells the
+ * customer it "staat bij elk product vermeld", so it has to.
+ */
+export const NOT_ORIGINAL =
+  'Dit is geen origineel onderdeel van de autofabrikant (aftermarket) en er staat geen logo of embleem van het automerk op.';
+
+/** The text with that sentence after it, unless the text already says it in so many words. */
+export function withNotOriginal(text: string, max = Infinity): string {
+  if (text.includes(NOT_ORIGINAL)) return text.slice(0, max);
+  const before = text.slice(0, max - NOT_ORIGINAL.length - 2).trimEnd();
+  // A supplier's list line ends without a full stop ("Ook bekend als Silca TOY51TE").
+  return `${before}${!before || /[.!?]$/.test(before) ? '' : '.'} ${NOT_ORIGINAL}`.trim();
+}
+
+/**
  * The original number a key replaces, by our article code.
  *
  * Only where a second, independent listing of that number agrees on make,

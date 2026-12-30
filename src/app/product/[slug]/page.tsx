@@ -29,7 +29,7 @@ import { SITE_CONFIG } from '@/config/site.config';
 import { getShopProductBySlug, looseOf } from '@/lib/shopCatalog';
 import { productAnswer } from '@/lib/answers';
 import { isConsumerProduct } from '@/lib/focus';
-import { makerPartNumber } from '@/lib/partNumbers';
+import { makerPartNumber, withNotOriginal } from '@/lib/partNumbers';
 import ProductAnswers from '@/components/webshop/ProductAnswers';
 import { VideoSection, videoForCategory } from '@/components/webshop/ExplainerVideo';
 import { facetLabel, formatPrice, shippingFor } from '@/lib/catalog';
@@ -146,7 +146,8 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
     '@type': 'Product',
     '@id': `${SITE_CONFIG.domain}/product/${entry.urlSlug}#product`,
     name: entry.titleNl,
-    description: answer.summary,
+    // The same sentence as on the page and in the Google feed: not original, no emblem.
+    description: withNotOriginal(answer.summary),
     sku: entry.id,
     category: entry.category ?? undefined,
     image: entry.image

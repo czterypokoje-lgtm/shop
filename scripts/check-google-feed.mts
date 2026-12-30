@@ -32,7 +32,7 @@ const feed = await import('../src/lib/googleFeed.ts');
 const { getShopProducts } = await import('../src/lib/shopCatalog.ts');
 const { getProducts } = await import('../src/lib/catalog.ts');
 const { isConsumerProduct } = await import('../src/lib/focus.ts');
-const { replacesNumber } = await import('../src/lib/partNumbers.ts');
+const { replacesNumber, NOT_ORIGINAL } = await import('../src/lib/partNumbers.ts');
 const { SITE_CONFIG } = await import('../src/config/site.config.ts');
 
 let passed = 0;
@@ -242,6 +242,18 @@ const xml = feed.renderFeed(items);
 check('the shop catalogue loads without a database and the feed is not empty', () => {
   assert.ok(shop.length > 500, `only ${shop.length} shop products`);
   assert.ok(items.length > 500, `only ${items.length} feed items`);
+});
+
+check('every description says once that the part is not original and carries no emblem, also a very long one', () => {
+  for (const p of [product(), product({ articleCode: '13R1VV' }), product({ descriptionNl: `<p>${'lang '.repeat(2000)}</p>` }), product({ descriptionNl: `<p>Al gezegd. ${NOT_ORIGINAL}</p>` })]) {
+    const d = feed.feedItem(p, none).description;
+    assert.equal(d.split(NOT_ORIGINAL).length - 1, 1, d.slice(0, 80));
+    assert.ok(d.length <= 5000);
+  }
+});
+
+check('REAL: every item says that it is not original and carries no emblem', () => {
+  for (const i of items) assert.ok(i.description.includes(NOT_ORIGINAL), i.id);
 });
 
 check('REAL: every item id is unique (this was 12 repeated rows before)', () => {

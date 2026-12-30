@@ -3,7 +3,7 @@ import { getProducts, type CatalogProduct } from '@/lib/catalog';
 import { isConsumerProduct } from '@/lib/focus';
 import { byDemand, demandRank } from '@/lib/modelDemand';
 import { shippingFor } from '@/lib/money';
-import { bladeProfile, makerPartNumber, replacesNumber } from '@/lib/partNumbers';
+import { bladeProfile, makerPartNumber, NOT_ORIGINAL, replacesNumber, withNotOriginal } from '@/lib/partNumbers';
 import type { ShopProduct } from '@/lib/shopCatalog';
 
 /*
@@ -28,6 +28,8 @@ import type { ShopProduct } from '@/lib/shopCatalog';
  *    the car maker's number belongs to the original part, not to ours.
  *  - title / description: the number the part replaces and the blade profile, because
  *    people search on them and Google matches on the title.
+ *  - description: every item also says that the part is not original and carries no
+ *    car maker's logo (NOT_ORIGINAL), the same sentence as on the product page.
  *  - identifier_exists: "no" only for parts with no brand and no identifier, where we
  *    are certain there is nothing to submit. For a part with a known maker we do not
  *    claim that: the maker probably has a part number we simply do not hold, so the
@@ -165,11 +167,12 @@ function feedDescription(p: ShopFeedProduct): string {
   const text = plain(p.descriptionNl);
   const original = replacesNumber(p);
   const blade = bladeProfile(p);
-  return [
-    original && `Vervangt onderdeelnummer ${original}. Dit is geen origineel onderdeel van de autofabrikant.`,
+  // Every item says it: straight after the car maker's number where one is named, otherwise at the end.
+  return withNotOriginal([
+    original && `Vervangt onderdeelnummer ${original}. ${NOT_ORIGINAL}`,
     blade && !text.includes(blade) && `Sleutelbaard: ${blade}.`,
     text,
-  ].filter(Boolean).join(' ').slice(0, 5000);
+  ].filter(Boolean).join(' '), 5000);
 }
 
 /** Specification rows a buyer searches or filters on; the rest (article number, material) says nothing to Google. */

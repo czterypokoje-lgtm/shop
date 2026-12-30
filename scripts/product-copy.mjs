@@ -776,7 +776,8 @@ const LEAD = {
   noodsleutels: () =>
     'Noodsleutel: het mechanische blad uit de smart key. Opent het portier — de auto start er niet mee.',
   'universal-remotes': () =>
-    'Universele afstandsbediening. Wordt met een programmeerapparaat op uw auto gezet en daarna geleverd als een originele sleutel.',
+    // Not "geleverd als een originele sleutel": it is not an original key, and every product page says so.
+    'Universele afstandsbediening. Wordt met een programmeerapparaat op uw auto gezet.',
   behuizingen: () =>
     'Alleen de behuizing: u zet uw eigen elektronica en sleutelbaard erin. De auto hoeft daarna niet opnieuw geprogrammeerd te worden.',
   printplaten: () =>

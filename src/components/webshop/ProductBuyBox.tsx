@@ -17,6 +17,7 @@ import Link from 'next/link';
 import { SECOND_KEY_PERCENT, offersSecondKey, secondKeyDiscount, secondNoun } from '@/lib/services';
 import { SITE_CONFIG, WHATSAPP_URL } from '@/config/site.config';
 import GuaranteeNotice from './GuaranteeNotice';
+import { NOT_ORIGINAL } from '@/lib/partNumbers';
 import styles from './ProductBuyBox.module.css';
 
 /**
@@ -206,6 +207,8 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
               </>
             )}
           </div>
+          {/* Outside the part that folds: on every product, also with the description closed. */}
+          <p className={styles.origin}>{NOT_ORIGINAL}</p>
         </div>
 
         {/* Always visible: the reasons to buy from a small shop. Each one is in the terms. */}
